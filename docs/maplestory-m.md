@@ -74,25 +74,25 @@ API Key는 게임별로 발급됩니다. PC 메이플스토리용 API Key로 메
 
 ### 캐릭터 정보 (17개)
 
-| 게임에서 부르는 이름                        | SDK 메서드                                 | 주요 응답 필드                                                                       |
-| ------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
-| 캐릭터 기본 정보 (레벨·직업·최근 접속)      | `character.getBasic({ ocid })`             | `character_level`, `character_class`, `character_date_last_login`, `character_image` |
-| 스탯                                        | `character.getStat({ ocid })`              | `stat` (스탯 이름·값 목록)                                                           |
-| 하이퍼 스탯                                 | `character.getHyperStat({ ocid })`         | `use_preset_no`, `hyper_stat[].hyper_stat_info`                                      |
-| 가입한 길드                                 | `character.getGuild({ ocid })`             | `guild_name`                                                                         |
-| 장착 장비 (스타포스·잠재능력·소울·마스터리) | `character.getItemEquipment({ ocid })`     | `item_equipment` (장비 목록), `equipment_preset`, `soul_set_option`                  |
-| 캐시 아이템 (코디)                          | `character.getCashItemEquipment({ ocid })` | `cash_item_equipment`                                                                |
-| 심볼 (아케인심볼·어센틱심볼)                | `character.getSymbol({ ocid })`            | `arcane_symbol`, `authentic_symbol`                                                  |
-| 세트 효과                                   | `character.getSetEffect({ ocid })`         | `set_info`                                                                           |
-| 안드로이드                                  | `character.getAndroidEquipment({ ocid })`  | `android_equipment` (안드로이드), `heart_equipment` (기계 심장)                      |
-| 쥬얼                                        | `character.getJewel({ ocid })`             | `use_jewel_page_no`, `use_jewel_set_option`, `jewel_equipment`                       |
-| 헤어·성형·피부                              | `character.getBeautyEquipment({ ocid })`   | `character_hair`, `character_face`, `character_skin_name`                            |
-| 펫                                          | `character.getPetEquipment({ ocid })`      | `pet_1_name`, `pet_1_pet_type` (값이 없으면 `null`), `pet_set_option`                |
-| 장착 스킬                                   | `character.getSkillEquipment({ ocid })`    | `skill.equipment_skill`, `skill.preset`                                              |
-| 링크 스킬                                   | `character.getLinkSkill({ ocid })`         | `use_prest_no`, `link_skill[].link_skill_info`                                       |
-| V매트릭스                                   | `character.getVMatrix({ ocid })`           | `character_v_core_equipment`, `vmatrix_total_score`                                  |
-| HEXA매트릭스 > 스킬                         | `character.getHexaMatrixSkill({ ocid })`   | `hexamatrix_skill` (슬롯 레벨·스킬 이름), `hexamatrix_total_score`                   |
-| HEXA매트릭스 > HEXA 스탯                    | `character.getHexaMatrixStat({ ocid })`    | `hexamatrix_stat[].stat_info` (메인·서브 스탯과 강화 레벨)                           |
+| 게임에서 부르는 이름                        | SDK 메서드                                 | 주요 응답 필드                                                                                                           |
+| ------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| 캐릭터 기본 정보 (레벨·직업·최근 접속)      | `character.getBasic({ ocid })`             | `character_level`, `character_class`, `character_date_last_login`, `character_image`                                     |
+| 스탯                                        | `character.getStat({ ocid })`              | `stat` (스탯 이름·값 목록)                                                                                               |
+| 하이퍼 스탯                                 | `character.getHyperStat({ ocid })`         | `use_preset_no`, `hyper_stat[].hyper_stat_info`                                                                          |
+| 가입한 길드                                 | `character.getGuild({ ocid })`             | `guild_name`                                                                                                             |
+| 장착 장비 (스타포스·잠재능력·소울·마스터리) | `character.getItemEquipment({ ocid })`     | `item_equipment` (장비 목록), `equipment_preset`, `soul_set_option`, 장비별 `starforce_bonus_option` (스타포스 추가효과) |
+| 캐시 아이템 (코디)                          | `character.getCashItemEquipment({ ocid })` | `cash_item_equipment`                                                                                                    |
+| 심볼 (아케인심볼·어센틱심볼)                | `character.getSymbol({ ocid })`            | `arcane_symbol`, `authentic_symbol`                                                                                      |
+| 세트 효과                                   | `character.getSetEffect({ ocid })`         | `set_info`                                                                                                               |
+| 안드로이드                                  | `character.getAndroidEquipment({ ocid })`  | `android_equipment` (안드로이드), `heart_equipment` (기계 심장)                                                          |
+| 쥬얼                                        | `character.getJewel({ ocid })`             | `use_jewel_page_no`, `use_jewel_set_option`, `jewel_equipment`                                                           |
+| 헤어·성형·피부                              | `character.getBeautyEquipment({ ocid })`   | `character_hair`, `character_face`, `character_skin_name`                                                                |
+| 펫                                          | `character.getPetEquipment({ ocid })`      | `pet_1_name`, `pet_1_pet_type` (값이 없으면 `null`), `pet_1_world_share` (월드 공유 펫), `pet_set_option`                |
+| 장착 스킬                                   | `character.getSkillEquipment({ ocid })`    | `skill.equipment_skill`, `skill.preset`                                                                                  |
+| 링크 스킬                                   | `character.getLinkSkill({ ocid })`         | `use_prest_no`, `link_skill[].link_skill_info`                                                                           |
+| V매트릭스                                   | `character.getVMatrix({ ocid })`           | `character_v_core_equipment`, `vmatrix_total_score`                                                                      |
+| HEXA매트릭스 > 스킬                         | `character.getHexaMatrixSkill({ ocid })`   | `hexamatrix_skill` (슬롯 레벨·스킬 이름), `hexamatrix_total_score`                                                       |
+| HEXA매트릭스 > HEXA 스탯                    | `character.getHexaMatrixStat({ ocid })`    | `hexamatrix_stat[].stat_info` (메인·서브 스탯과 강화 레벨)                                                               |
 
 ### 유니온 (3개)
 

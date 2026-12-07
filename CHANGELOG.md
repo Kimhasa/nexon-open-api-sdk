@@ -11,6 +11,12 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
 
 ## [Unreleased]
 
+### Added
+
+- **메이플스토리M** 포털 스펙 변경(2026-12-03) 반영. 모두 optional 필드라 기존 코드는 그대로 동작한다.
+  - 장착 장비 `character.getItemEquipment()` — 스타포스 추가효과 `starforce_bonus_option` (장비 프리셋 포함)
+  - 장착 펫 `character.getPetEquipment()` — 월드 공유 펫 여부 `pet_1_world_share` ~ `pet_3_world_share`
+
 ## [0.2.0] - 2026-11-25
 
 ### Added
