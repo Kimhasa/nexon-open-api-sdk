@@ -193,6 +193,10 @@ jobs:
           HEAD_SHA: ${{ steps.validate.outputs.sha }}
         run: |
           failed=0
+          # Claude는 러너에서 Bash 샌드박스를 시작하지 못해 yarn format을 직접 실행할 수 없다.
+          # 표 열 너비 같은 서식 차이로 게이트가 실패하지 않도록 게이트 전에 정렬한다.
+          # 문법 오류 등으로 실패하면 아래 format:check 게이트가 잡는다.
+          corepack yarn format > "$RUNNER_TEMP/sdk-format.log" 2>&1 || tail -n 20 "$RUNNER_TEMP/sdk-format.log" >&2
           printf '| 명령 | 결과 |\n| --- | --- |\n' > "$RUNNER_TEMP/sdk-gates.md"
           for gate in type-check lint format:check test build check:exports examples:check docs:llms:check specs:drift; do
             log="$RUNNER_TEMP/sdk-${gate//:/-}.log"
