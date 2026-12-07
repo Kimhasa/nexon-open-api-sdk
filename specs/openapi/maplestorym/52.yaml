@@ -154,7 +154,7 @@ components:
           description: 길드 명
         world_name:
           type: string
-          description: 길드 명        
+          description: 월 명        
         guild_level:
           type: number
           format: int64

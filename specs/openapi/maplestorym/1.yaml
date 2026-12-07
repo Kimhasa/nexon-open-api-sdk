@@ -1208,6 +1208,21 @@ components:
                 type: number
                 format: int64
                 description: 남은 스타포스 확장 수
+              starforce_bonus_option:
+                type: array
+                description: 스타포스 추가효과
+                items:
+                  properties:
+                    option_no:
+                      type: number
+                      format: int64
+                      description: 옵션 번호
+                    option_name:
+                      type: string
+                      description: 옵션 명
+                    option_value:
+                      type: string
+                      description: 옵션 값
               equipment_level:
                 type: number
                 format: int64
@@ -1397,6 +1412,21 @@ components:
                       type: number
                       format: int64
                       description: 남은 스타포스 확장 수
+                    starforce_bonus_option:
+                      type: array
+                      description: 스타포스 추가효과
+                      items:
+                        properties:
+                          option_no:
+                            type: number
+                            format: int64
+                            description: 옵션 번호
+                          option_name:
+                            type: string
+                            description: 옵션 명
+                          option_value:
+                            type: string
+                            description: 옵션 값
                     equipment_level:
                       type: number
                       format: int64
@@ -2375,6 +2405,9 @@ components:
         pet_1_icon:
           type: string
           description: 펫1 아이콘
+        pet_1_world_share:
+          type: string
+          description: 펫1 월드 공유 펫 여부(1:월드 공유 펫, 0:일반펫)
         pet_2_name:
           type: string
           description: 펫2 명
@@ -2388,6 +2421,9 @@ components:
         pet_2_icon:
           type: string
           description: 펫2 아이콘
+        pet_2_world_share:
+          type: string
+          description: 펫2 월드 공유 펫 여부(1:월드 공유 펫, 0:일반펫)
         pet_3_name:
           type: string
           description: 펫3 명
@@ -2401,6 +2437,9 @@ components:
         pet_3_icon:
           type: string
           description: 펫3 아이콘
+        pet_3_world_share:
+          type: string
+          description: 펫3 월드 공유 펫 여부(1:월드 공유 펫, 0:일반펫)
         pet_set_option: 
           type: array
           description: 창작 펫 세트 정보

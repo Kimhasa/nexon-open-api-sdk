@@ -1002,7 +1002,7 @@
             "ko"
           ],
           "file": "maplestory/17.yaml",
-          "fileUrl": "https://openapi.nexon.com/static/api/maplestory/17_ko_script20261022040249.yaml",
+          "fileUrl": "https://openapi.nexon.com/static/api/maplestory/17_ko_script20261207054646.yaml",
           "id": 17,
           "language": "ko",
           "name": "확률 정보 조회",
@@ -1047,8 +1047,8 @@
           "servers": [
             "https://open.api.nexon.com"
           ],
-          "sha256": "49aabbdf34185e39a8d67f5ce8c431a2d1451a0b38012254f1ecf3bb32876765",
-          "timestamp": "20261022040249"
+          "sha256": "7459b7ef0bd74585a928a0f0ac3c8b2c37645acc104e27f34635808ee26b9da3",
+          "timestamp": "20261207054646"
         },
         {
           "availableLanguages": [
@@ -1246,7 +1246,7 @@
             "ko"
           ],
           "file": "maplestorym/1.yaml",
-          "fileUrl": "https://openapi.nexon.com/static/api/maplestorym/1_ko_script20261015010017.yaml",
+          "fileUrl": "https://openapi.nexon.com/static/api/maplestorym/1_ko_script20261203010004.yaml",
           "id": 1,
           "language": "ko",
           "name": "캐릭터 정보 조회",
@@ -1363,8 +1363,8 @@
           "servers": [
             "https://open.api.nexon.com"
           ],
-          "sha256": "f335f6ea469b34c3f00e291578504ddda7e155e567449dc50ecb7214930d50ca",
-          "timestamp": "20261015010017"
+          "sha256": "84674e7cb72645a24e1510ed08c0a2efaf7dfcc171384f9444b642d76e07a4ee",
+          "timestamp": "20261203010004"
         },
         {
           "availableLanguages": [
@@ -1424,7 +1424,7 @@
             "ko"
           ],
           "file": "maplestorym/52.yaml",
-          "fileUrl": "https://openapi.nexon.com/static/api/maplestorym/57_ko_script20260730023028.yaml",
+          "fileUrl": "https://openapi.nexon.com/static/api/maplestorym/57_ko_script20261203005239.yaml",
           "id": 52,
           "language": "ko",
           "name": "길드 정보 조회",
@@ -1445,8 +1445,8 @@
           "servers": [
             "https://open.api.nexon.com"
           ],
-          "sha256": "35f0296761e104809d6a5a4e11e31852648296fca1f1b2816ae11eb4f4cded13",
-          "timestamp": "20260730023028"
+          "sha256": "97491e0a43d7fab27e9d7528af116c4eccaa8a4af226820949eed539f9cceba1",
+          "timestamp": "20261203005239"
         },
         {
           "availableLanguages": [
