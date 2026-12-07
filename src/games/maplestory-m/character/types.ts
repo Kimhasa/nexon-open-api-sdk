@@ -149,6 +149,8 @@ export interface MItemEquipment {
   readonly starforce_upgrade: string | null;
   /** 남은 스타포스 확장 수 */
   readonly starforce_remain_count: number;
+  /** 스타포스 추가효과. 2026-12-03 포털 스펙에 추가 (실 API 미검증) */
+  readonly starforce_bonus_option?: MItemOption[] | null | undefined;
   /** 착용 가능 레벨 */
   readonly equipment_level: number;
   /** 착용 가능 성별 */
@@ -550,6 +552,8 @@ export interface MCharacterPetEquipment {
   readonly pet_1_date_expire: string | null;
   /** 펫1 아이콘. 펫 미장착 시 null */
   readonly pet_1_icon: string | null;
+  /** 펫1 월드 공유 펫 여부 ("1": 월드 공유 펫, "0": 일반 펫). 2026-12-03 포털 스펙에 추가 (실 API 미검증) */
+  readonly pet_1_world_share?: string | null | undefined;
   /** 펫2 명. 펫 미장착 시 null */
   readonly pet_2_name: string | null;
   /** 펫2 원더 펫 종류. 값이 없으면 null */
@@ -558,6 +562,8 @@ export interface MCharacterPetEquipment {
   readonly pet_2_date_expire: string | null;
   /** 펫2 아이콘. 펫 미장착 시 null */
   readonly pet_2_icon: string | null;
+  /** 펫2 월드 공유 펫 여부 ("1": 월드 공유 펫, "0": 일반 펫). 2026-12-03 포털 스펙에 추가 (실 API 미검증) */
+  readonly pet_2_world_share?: string | null | undefined;
   /** 펫3 명. 펫 미장착 시 null */
   readonly pet_3_name: string | null;
   /** 펫3 원더 펫 종류. 값이 없으면 null */
@@ -566,6 +572,8 @@ export interface MCharacterPetEquipment {
   readonly pet_3_date_expire: string | null;
   /** 펫3 아이콘. 펫 미장착 시 null */
   readonly pet_3_icon: string | null;
+  /** 펫3 월드 공유 펫 여부 ("1": 월드 공유 펫, "0": 일반 펫). 2026-12-03 포털 스펙에 추가 (실 API 미검증) */
+  readonly pet_3_world_share?: string | null | undefined;
   /** 창작 펫 세트 정보 */
   readonly pet_set_option: MPetSetOption[];
 }
