@@ -87,45 +87,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorMessage'                
-  /static/fconline/meta/seasonid.json: 
-    get:
-      tags:
-        - MetaData
-      summary: 시즌 아이디(seasonId) 메타데이터 조회
-      description: 시즌 아이디는 선수가 속한 클래스를 나타냅니다.<br> 클래스(class) 메타데이터 조회 API로 대체됩니다 <br> 해당 메타데이터는 2026년 11월 19일 이후 제공이 종료될 예정입니다.
-      operationId: fconline_get_seasonid
-      responses:
-        '200':
-          description: SUCCESS
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SeasonIdMeta'    
-        '400':
-          description: Bad Request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorMessage'
-        '403':
-          description: Forbidden
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorMessage'
-        '429':
-          description: Too Many Requests
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorMessage'
-        '500':
-          description: Internal Server Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorMessage'                
+                $ref: '#/components/schemas/ErrorMessage'            
   /static/fconline/meta/spposition.json:
     get:
       tags:
@@ -342,22 +304,6 @@ components:
             type: string
             description: 선수명
             example: "앨런 시어러"
-    SeasonIdMeta:
-      type: array
-      items:
-        properties:
-          seasonId:
-            type: integer
-            description: 시즌아이디<br> 시즌정보는 시즌(season) 메타데이터 조회 API에서 확인할 수 있습니다. <br> 해당 메타데이터는 2026년 11월 19일 이후 제공이 종료될 예정입니다.
-            example: "100"
-          className:
-            type: string
-            description: 선수가 속한 클래스
-            example: "ICONTM (ICON The Moment)"
-          seasonImg:
-            type: string
-            description: 이미지 경로
-            example: "https://ssl.nexon.com/s2/game/fc/online/obt/externalAssets/season/icontm.png"  
     SppositionMeta:
       type: array
       items:
