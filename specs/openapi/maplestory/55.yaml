@@ -1845,7 +1845,7 @@ components:
           properties:
             pet_activate_flag:
               type: string
-              description: 활성화된 펫 유형 (0:캐릭터 펫, 1:월드 공유 펫)
+              description: 활성화된 펫 유형 (0:캐릭터 펫, 1:월드 공유 펫, 2:월드 링크 펫)
             pet_1_name:
               type: string
               description: 펫1 명
@@ -2332,9 +2332,270 @@ components:
             world_share_pet_3_date_expire:
               type: string
               description: 월드 공유 펫3 마법의 시간 (KST, 시간 단위 데이터로 분은 일괄 0으로 표기)         
+            world_link_pet_1_name:
+              type: string
+              description: 월드 링크 펫1 명 (null:링크 없음, 챌린저스 외 월드, 이벤트 기간 외)
+            world_link_pet_1_nickname:
+              type: string
+              description: 월드 링크 펫1 닉네임
+            world_link_pet_1_icon:
+              type: string
+              description: 월드 링크 펫1 아이콘
+            world_link_pet_1_description:
+              type: string
+              description: 월드 링크 펫1 설명
+            world_link_pet_1_pet_type:
+              type: string
+              description: 월드 링크 펫1 원더 펫 종류
+            world_link_pet_1_equipment:
+              type: object
+              description: 월드 링크 펫1 장착 정보
+              properties:
+                item_name:
+                  type: string
+                  description: 아이템 명
+                item_icon:
+                  type: string
+                  description: 아이템 아이콘
+                item_description:
+                  type: string
+                  description: 아이템 설명
+                item_option:
+                  type: array
+                  description: 아이템의 표기상 옵션
+                  items:
+                    type: object
+                    properties:
+                      option_type:
+                        type: string
+                        description: 옵션 타입
+                      option_value:
+                        type: string
+                        description: 옵션 값
+                scroll_upgrade:
+                  type: number
+                  format: int64
+                  description: 주문서 횟수
+                scroll_upgradable:
+                  type: number
+                  format: int64
+                  description: 주문서 잔여 횟수
+                item_shape:
+                  type: string
+                  description: 아이템 외형
+                item_shape_icon:
+                  type: string
+                  description: 아이템 외형 아이콘
+                item_date_expire:
+                  type: string
+                  description: 아이템 만료시간 (KST, 분 단위는 일괄 0으로 표기, null:무제한, -1:미착용)
+            world_link_pet_1_auto_skill:
+              type: object
+              description: 월드 링크 펫1 버프 자동스킬 정보
+              properties:
+                skill_1:
+                  type: string
+                  description: 첫 번째 슬롯에 등록된 자동 스킬 명
+                skill_1_icon:
+                  type: string
+                  description: 첫 번째 슬롯에 등록된 자동 스킬의 아이콘
+                skill_2:
+                  type: string
+                  description: 두 번째 슬롯에 등록된 자동 스킬 명
+                skill_2_icon:
+                  type: string
+                  description: 두 번째 슬롯에 등록된 자동 스킬 아이콘
+            world_link_pet_1_skill:
+              type: array
+              description: 월드 링크 펫1 펫 보유 스킬
+              items:
+                type: string
+            world_link_pet_1_date_expire:
+              type: string
+              description: 월드 링크 펫1 마법의 시간 (KST, 시간 단위 데이터로 분은 일괄 0으로 표기)
+            world_link_pet_2_name:
+              type: string
+              description: 월드 링크 펫2 명 (null:링크 없음, 챌린저스 외 월드, 이벤트 기간 외)
+            world_link_pet_2_nickname:
+              type: string
+              description: 월드 링크 펫2 닉네임
+            world_link_pet_2_icon:
+              type: string
+              description: 월드 링크 펫2 아이콘
+            world_link_pet_2_description:
+              type: string
+              description: 월드 링크 펫2 설명
+            world_link_pet_2_pet_type:
+              type: string
+              description: 월드 링크 펫2 원더 펫 종류
+            world_link_pet_2_equipment:
+              type: object
+              description: 월드 링크 펫2 장착 정보
+              properties:
+                item_name:
+                  type: string
+                  description: 아이템 명
+                item_icon:
+                  type: string
+                  description: 아이템 아이콘
+                item_description:
+                  type: string
+                  description: 아이템 설명
+                item_option:
+                  type: array
+                  description: 아이템의 표기상 옵션
+                  items:
+                    type: object
+                    properties:
+                      option_type:
+                        type: string
+                        description: 옵션 타입
+                      option_value:
+                        type: string
+                        description: 옵션 값
+                scroll_upgrade:
+                  type: number
+                  format: int64
+                  description: 주문서 횟수
+                scroll_upgradable:
+                  type: number
+                  format: int64
+                  description: 주문서 잔여 횟수
+                item_shape:
+                  type: string
+                  description: 아이템 외형
+                item_shape_icon:
+                  type: string
+                  description: 아이템 외형 아이콘
+                item_date_expire:
+                  type: string
+                  description: 아이템 만료시간 (KST, 분 단위는 일괄 0으로 표기, null:무제한, -1:미착용)
+            world_link_pet_2_auto_skill:
+              type: object
+              description: 월드 링크 펫2 버프 자동스킬 정보
+              properties:
+                skill_1:
+                  type: string
+                  description: 첫 번째 슬롯에 등록된 자동 스킬 명
+                skill_1_icon:
+                  type: string
+                  description: 첫 번째 슬롯에 등록된 자동 스킬의 아이콘
+                skill_2:
+                  type: string
+                  description: 두 번째 슬롯에 등록된 자동 스킬 명
+                skill_2_icon:
+                  type: string
+                  description: 두 번째 슬롯에 등록된 자동 스킬 아이콘
+            world_link_pet_2_skill:
+              type: array
+              description: 월드 링크 펫2 펫 보유 스킬
+              items:
+                type: string
+            world_link_pet_2_date_expire:
+              type: string
+              description: 월드 링크 펫2 마법의 시간 (KST, 시간 단위 데이터로 분은 일괄 0으로 표기)
+            world_link_pet_3_name:
+              type: string
+              description: 월드 링크 펫3 명 (null:링크 없음, 챌린저스 외 월드, 이벤트 기간 외)
+            world_link_pet_3_nickname:
+              type: string
+              description: 월드 링크 펫3 닉네임
+            world_link_pet_3_icon:
+              type: string
+              description: 월드 링크 펫3 아이콘
+            world_link_pet_3_description:
+              type: string
+              description: 월드 링크 펫3 설명
+            world_link_pet_3_pet_type:
+              type: string
+              description: 월드 링크 펫3 원더 펫 종류
+            world_link_pet_3_equipment:
+              type: object
+              description: 월드 링크 펫3 장착 정보
+              properties:
+                item_name:
+                  type: string
+                  description: 아이템 명
+                item_icon:
+                  type: string
+                  description: 아이템 아이콘
+                item_description:
+                  type: string
+                  description: 아이템 설명
+                item_option:
+                  type: array
+                  description: 아이템의 표기상 옵션
+                  items:
+                    type: object
+                    properties:
+                      option_type:
+                        type: string
+                        description: 옵션 타입
+                      option_value:
+                        type: string
+                        description: 옵션 값
+                scroll_upgrade:
+                  type: number
+                  format: int64
+                  description: 주문서 횟수
+                scroll_upgradable:
+                  type: number
+                  format: int64
+                  description: 주문서 잔여 횟수
+                item_shape:
+                  type: string
+                  description: 아이템 외형 명
+                item_shape_icon:
+                  type: string
+                  description: 아이템 외형 아이콘
+                item_date_expire:
+                  type: string
+                  description: 아이템 만료시간 (KST, 분 단위는 일괄 0으로 표기, null:무제한, -1:미착용)
+            world_link_pet_3_auto_skill:
+              type: object
+              description: 월드 링크 펫3 버프 자동스킬 정보
+              properties:
+                skill_1:
+                  type: string
+                  description: 첫 번째 슬롯에 등록된 자동 스킬 명
+                skill_1_icon:
+                  type: string
+                  description: 첫 번째 슬롯에 등록된 자동 스킬의 아이콘
+                skill_2:
+                  type: string
+                  description: 두 번째 슬롯에 등록된 자동 스킬 명
+                skill_2_icon:
+                  type: string
+                  description: 두 번째 슬롯에 등록된 자동 스킬 아이콘
+            world_link_pet_3_skill:
+              type: array
+              description: 월드 링크 펫3 펫 보유 스킬
+              items:
+                type: string
+            world_link_pet_3_date_expire:
+              type: string
+              description: 월드 링크 펫3 마법의 시간 (KST, 시간 단위 데이터로 분은 일괄 0으로 표기)
             petite_luna_pet_skill:
               type: array
               description: 루나 쁘띠 펫 스킬 정보
+              items:
+                type: object
+                properties:
+                  skill_name:
+                    type: string
+                    description: 스킬 명
+                  skill_description:
+                    type: string
+                    description: 스킬 설명
+                  skill_effect:
+                    type: string
+                    description: 스킬 효과 설명
+                  skill_icon:
+                    type: string
+                    description: 스킬 아이콘
+            world_link_petite_luna_pet_skill:
+              type: array
+              description: 월드 링크 루나 쁘띠 펫 스킬 정보 (null:링크 없음, 챌린저스 외 월드, 이벤트 기간 외)
               items:
                 type: object
                 properties:
@@ -2558,6 +2819,36 @@ components:
                 character_hexa_stat_core_3:
                   type: array
                   description: HEXA 스탯 III 코어 정보
+                  items:
+                    type: object
+                    properties:
+                      slot_id:
+                        type: string
+                        description: 슬롯 인덱스
+                      main_stat_name:
+                        type: string
+                        description: 메인 스탯 명
+                      sub_stat_name_1:
+                        type: string
+                        description: 첫 번째 서브 명
+                      sub_stat_name_2:
+                        type: string
+                        description: 두 번째 서브 명
+                      main_stat_level:
+                        type: number
+                        description: 메인 스탯 레벨
+                      sub_stat_level_1:
+                        type: number
+                        description: 첫 번째 서브 레벨
+                      sub_stat_level_2:
+                        type: number
+                        description: 두 번째 서브 레벨
+                      stat_grade:
+                        type: number
+                        description: 스텟 코어 등급
+                character_hexa_stat_core_4:
+                  type: array
+                  description: HEXA 스탯 IV 코어 정보
                   items:
                     type: object
                     properties:
