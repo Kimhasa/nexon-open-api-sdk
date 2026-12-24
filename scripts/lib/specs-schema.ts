@@ -15,6 +15,14 @@ export interface Shape {
   properties: Map<string, Field>;
   items: Shape | undefined;
   unsupported: string | undefined;
+  /** OpenAPI `deprecated: true` 표시 */
+  deprecated: boolean;
+  /** 공백을 한 칸으로 줄인 `description`. 포털은 미사용 안내와 null 응답을 설명 문장으로만 알리기도 한다. */
+  description: string | undefined;
+  minimum: number | undefined;
+  maximum: number | undefined;
+  /** `default` 값의 정규화한 표기 */
+  defaultValue: string | undefined;
 }
 
 export interface Parameter extends Field {
@@ -27,6 +35,9 @@ export interface Operation {
   readonly key: string;
   readonly parameters: ReadonlyMap<string, Parameter>;
   readonly responses: ReadonlyMap<string, Shape>;
+  readonly deprecated: boolean;
+  readonly summary: string | undefined;
+  readonly description: string | undefined;
 }
 
 export function compareText(a: string, b: string): number {
@@ -50,7 +61,45 @@ export function emptyShape(): Shape {
     properties: new Map(),
     items: undefined,
     unsupported: undefined,
+    deprecated: false,
+    description: undefined,
+    minimum: undefined,
+    maximum: undefined,
+    defaultValue: undefined,
   };
+}
+
+/** 줄바꿈과 들여쓰기만 다른 설명을 같은 값으로 보도록 공백을 한 칸으로 줄인다. */
+function documentText(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const text = value.replace(/\s+/g, ' ').trim();
+  return text === '' ? undefined : text;
+}
+
+// 포털은 필드를 지우기 전에 설명 문장으로 먼저 알린다 (한국어, 영어, 번체 중국어 스펙).
+// "(0:미사용, 1:사용)"이나 "0:停用" 같은 코드값 설명은 안내가 아니므로 낱말 하나가 아니라 문장 꼴로 찾는다.
+const RETIREMENT_NOTICES = [
+  /사용하지\s*않는\s*(?:항목|파라미터|필드|값)/,
+  /(?:삭제|제거)\s*(?:될|할)?\s*예정/,
+  /(?:제공|지원)(?:이|을|은)?\s*(?:종료|중단)/,
+  /더\s*이상\s*(?:사용|제공|지원)/,
+  /\bdeprecated\b/i,
+  /\bwill be (?:removed|discontinued|retired)\b/i,
+  /\bno longer (?:used|in use|supported|provided|available)\b/i,
+  /\bdiscontinued\b/i,
+  /(?:預計|即將|將)[^。<]{0,20}(?:移除|刪除|停止提供|終止)/,
+  /不再(?:使用|提供|支援)/,
+  /已(?:棄用|廢棄)/,
+];
+
+/** 설명이 미사용, 제공 종료, 삭제 예정을 알리는지 확인한다. */
+export function hasRetirementNotice(description: string | undefined): boolean {
+  return description !== undefined && RETIREMENT_NOTICES.some((notice) => notice.test(description));
+}
+
+/** 설명이 null 응답을 언급하는지 확인한다 (예: "null로 응답됩니다", "null:무제한"). */
+export function mentionsNull(description: string | undefined): boolean {
+  return description !== undefined && /(?<![\w-])null(?![\w-])/i.test(description);
 }
 
 function canonicalValue(value: unknown): string {
@@ -114,6 +163,11 @@ class OpenApiDocument {
     if (typeof format === 'string') shape.format = format;
     const values = node['enum'];
     if (Array.isArray(values)) shape.enumValues = [...new Set(values.map(canonicalValue))].sort();
+    shape.deprecated = node['deprecated'] === true;
+    shape.description = documentText(node['description']);
+    if (typeof node['minimum'] === 'number') shape.minimum = node['minimum'];
+    if (typeof node['maximum'] === 'number') shape.maximum = node['maximum'];
+    if (node['default'] !== undefined) shape.defaultValue = canonicalValue(node['default']);
     for (const keyword of ['allOf', 'oneOf', 'anyOf', 'not', 'additionalProperties']) {
       if (Object.hasOwn(node, keyword)) {
         shape.unsupported = [shape.unsupported, keyword].filter(Boolean).join(', ');
@@ -146,11 +200,18 @@ class OpenApiDocument {
         if (typeof name !== 'string' || typeof location !== 'string') {
           throw new Error(`파라미터 name/in이 없습니다: ${this.label}`);
         }
+        const shape =
+          parameter['schema'] === undefined ? emptyShape() : this.shape(parameter['schema']);
         parameters.set(`${location}:${name}`, {
           name,
           location,
           required: parameter['required'] === true || location === 'path',
-          shape: parameter['schema'] === undefined ? emptyShape() : this.shape(parameter['schema']),
+          // 파라미터의 설명과 deprecated 표시는 스키마 바깥에 적히므로 응답 필드처럼 shape에 모은다.
+          shape: {
+            ...shape,
+            deprecated: parameter['deprecated'] === true || shape.deprecated,
+            description: documentText(parameter['description']) ?? shape.description,
+          },
         });
       }
     }
@@ -199,6 +260,9 @@ export function readOperations(game: string, label: string, yaml: Buffer | strin
         key: `${method.toUpperCase()} ${path.trim()}`,
         parameters: document.parameters(item, operation),
         responses: document.responses(operation),
+        deprecated: operation['deprecated'] === true,
+        summary: documentText(operation['summary']),
+        description: documentText(operation['description']),
       });
     }
   }
