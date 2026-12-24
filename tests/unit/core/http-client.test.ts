@@ -1,5 +1,8 @@
-import { describe, it, expect, vi } from 'vitest';
-import { http, HttpResponse } from 'msw';
+import { createServer } from 'node:http';
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { afterAll, beforeAll, beforeEach, describe, it, expect, vi } from 'vitest';
+import { http, HttpResponse, passthrough } from 'msw';
 import { server } from '../../mocks/server.js';
 import { HttpClient } from '../../../src/core/http/HttpClient.js';
 import { NexonError } from '../../../src/core/errors/NexonError.js';
@@ -131,6 +134,145 @@ describe('HttpClient', () => {
       expect(url.searchParams.get('ocid')).toBe('abc');
       expect(url.searchParams.has('date')).toBe(false);
     });
+
+    it('null 값의 파라미터도 제거한다 (문자열 "null" 로 보내지 않는다)', async () => {
+      let capturedUrl = '';
+      const onRequest = vi.fn();
+      server.use(
+        http.get(TEST_URL, ({ request }) => {
+          capturedUrl = request.url;
+          return HttpResponse.json({ ok: true });
+        }),
+      );
+
+      const client = createClient({ logger: { onRequest } });
+      await client.get(TEST_URL, { ocid: 'abc', date: null, page: 0, exact: false });
+
+      const url = new URL(capturedUrl);
+      expect(url.searchParams.get('ocid')).toBe('abc');
+      expect(url.searchParams.has('date')).toBe(false);
+      // 0 과 false 는 값이 있는 것이므로 그대로 보낸다
+      expect(url.searchParams.get('page')).toBe('0');
+      expect(url.searchParams.get('exact')).toBe('false');
+      expect(onRequest.mock.calls[0]?.[0]).toMatchObject({
+        params: { ocid: 'abc', page: '0', exact: 'false' },
+      });
+    });
+
+    it('남는 파라미터가 없으면 쿼리 없이 요청한다', async () => {
+      let capturedUrl = '';
+      server.use(
+        http.get(TEST_URL, ({ request }) => {
+          capturedUrl = request.url;
+          return HttpResponse.json({ ok: true });
+        }),
+      );
+
+      await createClient().get(TEST_URL, { date: null, cursor: undefined });
+
+      expect(capturedUrl).toBe(TEST_URL);
+    });
+  });
+
+  describe('성공 응답의 본문을 읽지 못할 때', () => {
+    it.each([
+      ['HTML 본문', '<html><body>점검 중</body></html>'],
+      ['빈 본문', ''],
+    ])('200 응답이 %s 이면 status 와 원인을 담은 NexonError 를 던진다', async (_label, body) => {
+      const handler = vi.fn(() => new HttpResponse(body, { status: 200 }));
+      server.use(http.get(TEST_URL, handler));
+
+      const err: unknown = await createClient({ retryBaseDelayMs: 1 })
+        .get(TEST_URL)
+        .catch((e: unknown) => e);
+
+      expect(err).toBeInstanceOf(NexonError);
+      expect((err as NexonError).constructor).toBe(NexonError);
+      expect((err as NexonError).status).toBe(200);
+      expect((err as NexonError).message).toContain('JSON');
+      expect((err as NexonError).message).toContain('→');
+      expect((err as NexonError).cause).toBeInstanceOf(SyntaxError);
+      // 서버가 정상 응답이라고 답한 것이므로 다시 부르지 않는다
+      expect(handler).toHaveBeenCalledOnce();
+    });
+
+    describe('실제 연결에서', () => {
+      // MSW 가 만든 응답은 타임아웃 신호가 본문 읽기까지 전달되지 않는다.
+      // 그래서 이 묶음만 로컬 서버를 띄우고 MSW 는 그대로 통과시킨다.
+      let slowServer: Server;
+      let origin = '';
+
+      beforeAll(async () => {
+        slowServer = createServer((request, response) => {
+          if (request.url === '/slow-body') {
+            // 헤더와 본문 앞부분만 보내고 끝내지 않는다
+            response.writeHead(200, { 'Content-Type': 'application/json' });
+            response.write('{"ok":');
+          } else if (request.url === '/cut-body') {
+            response.writeHead(200, { 'Content-Type': 'application/json' });
+            response.write('{"ok":');
+            setTimeout(() => response.destroy(), 20);
+          }
+          // 그 밖의 경로는 헤더도 보내지 않는다
+        });
+        await new Promise<void>((resolve) => slowServer.listen(0, '127.0.0.1', resolve));
+        origin = `http://127.0.0.1:${(slowServer.address() as AddressInfo).port}`;
+      });
+
+      beforeEach(() => {
+        server.use(http.get(`${origin}/*`, () => passthrough()));
+      });
+
+      afterAll(async () => {
+        slowServer.closeAllConnections();
+        await new Promise((resolve) => slowServer.close(resolve));
+      });
+
+      it('헤더는 왔지만 본문 전송이 timeoutMs 를 넘기면 타임아웃 NexonError 를 던진다', async () => {
+        const onResponse = vi.fn();
+        const err: unknown = await createClient({ timeoutMs: 150, logger: { onResponse } })
+          .get(`${origin}/slow-body`)
+          .catch((e: unknown) => e);
+
+        // 헤더는 받았으므로 응답은 200 으로 기록된다
+        expect(onResponse.mock.calls[0]?.[0]).toHaveProperty('status', 200);
+        expect(err).toBeInstanceOf(NexonError);
+        expect((err as NexonError).message).toContain('요청 타임아웃 (150ms)');
+        expect((err as NexonError).message).toContain('timeoutMs');
+        expect((err as NexonError).status).toBeUndefined();
+        expect((err as NexonError).cause).toHaveProperty('name', 'TimeoutError');
+      });
+
+      it('본문을 받는 중에 연결이 끊기면 네트워크 오류 NexonError 를 던진다', async () => {
+        const err: unknown = await createClient({ timeoutMs: 2_000 })
+          .get(`${origin}/cut-body`)
+          .catch((e: unknown) => e);
+
+        expect(err).toBeInstanceOf(NexonError);
+        expect((err as NexonError).message).toContain('네트워크 오류');
+        expect((err as NexonError).status).toBeUndefined();
+      });
+
+      it('헤더가 timeoutMs 안에 오지 않으면 타임아웃 NexonError 를 던진다', async () => {
+        const err: unknown = await createClient({ timeoutMs: 100 })
+          .get(`${origin}/no-response`)
+          .catch((e: unknown) => e);
+
+        expect(err).toBeInstanceOf(NexonError);
+        expect((err as NexonError).message).toContain('요청 타임아웃 (100ms)');
+        expect((err as NexonError).status).toBeUndefined();
+      });
+    });
+
+    it('본문을 읽지 못한 요청도 Response 인터셉터와 로거에는 200 으로 기록된다', async () => {
+      server.use(http.get(TEST_URL, () => new HttpResponse('not json', { status: 200 })));
+      const onResponse = vi.fn();
+      const client = createClient({ logger: { onResponse } });
+
+      await expect(client.get(TEST_URL)).rejects.toThrow(NexonError);
+      expect(onResponse).toHaveBeenCalledOnce();
+      expect(onResponse.mock.calls[0]?.[0]).toHaveProperty('status', 200);
+    });
   });
 
   describe('기본 디버그 로거', () => {
@@ -167,6 +309,103 @@ describe('HttpClient', () => {
       } finally {
         debug.mockRestore();
         warn.mockRestore();
+      }
+    });
+  });
+
+  describe('debug 와 logger 를 함께 줄 때', () => {
+    it('사용자가 준 함수는 그 이벤트의 기본 출력을 대신하고 나머지는 기본 디버그 출력을 쓴다', async () => {
+      const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const onResponseShapeMismatch = vi.fn();
+      server.use(http.get(TEST_URL, () => HttpResponse.json({ unexpected: 1 })));
+
+      try {
+        const client = createClient({
+          debug: true,
+          responseValidation: true,
+          logger: { onResponseShapeMismatch },
+        });
+        await client.get(TEST_URL, undefined, { expectedKeys: { ouid: 'string' } });
+
+        expect(onResponseShapeMismatch).toHaveBeenCalledOnce();
+        expect(onResponseShapeMismatch.mock.calls[0]?.[0]).toMatchObject({
+          missingKeys: ['ouid'],
+          unexpectedKeys: ['unexpected'],
+        });
+        // 사용자가 받은 이벤트는 콘솔에 다시 찍지 않는다
+        expect(warn).not.toHaveBeenCalled();
+        // 사용자가 주지 않은 요청과 응답 이벤트는 기본 디버그 출력을 쓴다
+        expect(debug).toHaveBeenCalledWith(`[nexon-sdk] → GET ${TEST_URL}`);
+        expect(debug).toHaveBeenCalledWith(
+          expect.stringMatching(/^\[nexon-sdk\] ← 200 \(\d+ms\)$/),
+        );
+      } finally {
+        debug.mockRestore();
+        warn.mockRestore();
+      }
+    });
+
+    it('값이 비어 있는 logger 항목은 기본 디버그 출력을 지우지 않는다', async () => {
+      const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+      const onResponse = vi.fn();
+      server.use(http.get(TEST_URL, () => HttpResponse.json({ ok: true })));
+
+      try {
+        const client = createClient({ debug: true, logger: { onRequest: undefined, onResponse } });
+        await client.get(TEST_URL);
+
+        expect(debug.mock.calls).toEqual([[`[nexon-sdk] → GET ${TEST_URL}`]]);
+        expect(onResponse).toHaveBeenCalledOnce();
+      } finally {
+        debug.mockRestore();
+      }
+    });
+
+    it('클래스 인스턴스로 만든 logger 도 메서드와 this 를 그대로 쓴다', async () => {
+      const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+      class RetryCounter {
+        retries = 0;
+        onRetry(): void {
+          this.retries += 1;
+        }
+      }
+      const counter = new RetryCounter();
+      let calls = 0;
+      server.use(
+        http.get(TEST_URL, () => {
+          calls += 1;
+          return calls === 1
+            ? HttpResponse.json({ error: { name: 'OPENAPI00007', message: 'x' } }, { status: 429 })
+            : HttpResponse.json({ ok: true });
+        }),
+      );
+
+      try {
+        const client = createClient({ debug: true, retryBaseDelayMs: 1, logger: counter });
+        await client.get(TEST_URL);
+
+        expect(counter.retries).toBe(1);
+        // 재시도 이벤트는 사용자가 받았으므로 기본 출력에는 요청과 응답만 남는다
+        expect(debug.mock.calls.flat().join('\n')).not.toContain('retry');
+        expect(debug).toHaveBeenCalledWith(`[nexon-sdk] → GET ${TEST_URL}`);
+      } finally {
+        debug.mockRestore();
+      }
+    });
+
+    it('debug 가 꺼져 있으면 사용자 logger 만 쓴다', async () => {
+      const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+      const onRequest = vi.fn();
+      server.use(http.get(TEST_URL, () => HttpResponse.json({ ok: true })));
+
+      try {
+        await createClient({ debug: false, logger: { onRequest } }).get(TEST_URL);
+
+        expect(onRequest).toHaveBeenCalledOnce();
+        expect(debug).not.toHaveBeenCalled();
+      } finally {
+        debug.mockRestore();
       }
     });
   });
@@ -314,6 +553,101 @@ describe('HttpClient', () => {
       const client = createClient({ retryBaseDelayMs: 10 });
       await expect(client.get(TEST_URL)).rejects.toThrow();
       expect(callCount).toBe(1);
+    });
+  });
+
+  describe('Retry-After 헤더', () => {
+    const respondWith = (status: number, retryAfter: string): (() => Response) => {
+      const name = status === 429 ? 'OPENAPI00007' : 'OPENAPI00011';
+      return () =>
+        HttpResponse.json(
+          { error: { name, message: 'Raw server text' } },
+          { status, headers: { 'Retry-After': retryAfter } },
+        );
+    };
+    const httpDate = (offsetMs: number): string => new Date(Date.now() + offsetMs).toUTCString();
+
+    it('초 숫자를 밀리초로 바꿔 NexonRateLimitError.retryAfterMs 에 담는다', async () => {
+      server.use(http.get(TEST_URL, respondWith(429, '2')));
+
+      const err: unknown = await createClient({ maxRetries: 0 })
+        .get(TEST_URL)
+        .catch((e: unknown) => e);
+
+      expect(err).toBeInstanceOf(NexonRateLimitError);
+      expect((err as NexonRateLimitError).retryAfterMs).toBe(2000);
+    });
+
+    it('HTTP 날짜 형식이면 그 시각까지 남은 시간을 담는다', async () => {
+      server.use(http.get(TEST_URL, respondWith(429, httpDate(60_000))));
+
+      const err: unknown = await createClient({ maxRetries: 0 })
+        .get(TEST_URL)
+        .catch((e: unknown) => e);
+
+      expect(err).toBeInstanceOf(NexonRateLimitError);
+      const { retryAfterMs } = err as NexonRateLimitError;
+      // HTTP 날짜는 초 단위라 1초까지 짧아질 수 있다
+      expect(retryAfterMs).toBeGreaterThan(58_000);
+      expect(retryAfterMs).toBeLessThanOrEqual(60_000);
+    });
+
+    it('이미 지난 HTTP 날짜는 기다리지 않고 재시도한다', async () => {
+      const handler = vi.fn(respondWith(429, httpDate(-60_000)));
+      server.use(http.get(TEST_URL, handler));
+      const onRetry = vi.fn();
+
+      const client = createClient({ maxRetries: 2, retryBaseDelayMs: 60_000 });
+      client.addRetryInterceptor(onRetry);
+      const err: unknown = await client.get(TEST_URL).catch((e: unknown) => e);
+
+      expect(err).toBeInstanceOf(NexonRateLimitError);
+      expect((err as NexonRateLimitError).retryAfterMs).toBe(0);
+      expect(onRetry.mock.calls.map(([info]) => (info as { waitMs: number }).waitMs)).toEqual([
+        0, 0,
+      ]);
+      expect(handler).toHaveBeenCalledTimes(3);
+    });
+
+    it.each([
+      ['날짜가 아닌 글자', 'soon'],
+      ['음수', '-5'],
+      ['시간대가 없는 날짜', '2026-12-25 00:00:00'],
+    ])(
+      '읽을 수 없는 값(%s)이면 기본 백오프로 재시도하고 retryAfterMs 는 undefined 다',
+      async (_label, retryAfter) => {
+        const handler = vi.fn(respondWith(429, retryAfter));
+        server.use(http.get(TEST_URL, handler));
+        const onRetry = vi.fn();
+
+        const client = createClient({ maxRetries: 2, retryBaseDelayMs: 4, logger: { onRetry } });
+        const err: unknown = await client.get(TEST_URL).catch((e: unknown) => e);
+
+        expect(err).toBeInstanceOf(NexonRateLimitError);
+        expect((err as NexonRateLimitError).retryAfterMs).toBeUndefined();
+        const waits = onRetry.mock.calls.map(([info]) => (info as { waitMs: number }).waitMs);
+        // 지수 백오프: 4 * 2^(n-1) 에 0~4ms 를 더한 값
+        expect(waits).toHaveLength(2);
+        expect(waits[0]).toBeGreaterThanOrEqual(4);
+        expect(waits[0]).toBeLessThanOrEqual(8);
+        expect(waits[1]).toBeGreaterThanOrEqual(8);
+        expect(waits[1]).toBeLessThanOrEqual(12);
+        expect(handler).toHaveBeenCalledTimes(3);
+      },
+    );
+
+    it('503 응답의 Retry-After 도 대기 시간으로 쓰고 에러 분류는 그대로다', async () => {
+      const handler = vi.fn(respondWith(503, '0'));
+      server.use(http.get(TEST_URL, handler));
+      const onRetry = vi.fn();
+
+      const client = createClient({ maxRetries: 1, retryBaseDelayMs: 60_000 });
+      client.addRetryInterceptor(onRetry);
+      const err: unknown = await client.get(TEST_URL).catch((e: unknown) => e);
+
+      expect(err).toBeInstanceOf(NexonMaintenanceError);
+      expect(onRetry.mock.calls[0]?.[0]).toHaveProperty('waitMs', 0);
+      expect(handler).toHaveBeenCalledTimes(2);
     });
   });
 

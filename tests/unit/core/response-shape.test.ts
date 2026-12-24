@@ -113,11 +113,60 @@ describe('validateShape', () => {
     expect(validateShape(TEST_URL, data, basicShape)).toBeNull();
   });
 
-  it('data가 null이면 전체 missingKeys를 반환한다', () => {
+  it('data가 null이면 전체 missingKeys를 반환하고 실제 타입을 null 로 알린다', () => {
     const result = validateShape(TEST_URL, null, basicShape);
     expect(result).not.toBeNull();
+    expect(result!.missingKeys).toEqual(Object.keys(basicShape.expectedKeys));
+    expect(result!.typeMismatches).toEqual([{ key: '(root)', expected: 'object', actual: 'null' }]);
+  });
+
+  it('객체 shape 에 배열이 오면 인덱스 키 대신 루트 타입 불일치 한 건으로 알린다', () => {
+    const data = [{ character_name: '테스트' }, { character_name: '테스트2' }];
+    const result = validateShape(TEST_URL, data, basicShape);
+    expect(result).toEqual({
+      url: TEST_URL,
+      unexpectedKeys: [],
+      missingKeys: Object.keys(basicShape.expectedKeys),
+      typeMismatches: [{ key: '(root)', expected: 'object', actual: 'array' }],
+    });
+  });
+
+  it('필수 키가 없는 객체 shape 에 빈 배열이 와도 루트 타입 불일치로 알린다', () => {
+    const result = validateShape(TEST_URL, [], { expectedKeys: { extra_info: 'optional' } });
+    expect(result?.typeMismatches).toEqual([
+      { key: '(root)', expected: 'object', actual: 'array' },
+    ]);
+  });
+
+  it.each([
+    ['string', 'character_name'],
+    ['number', 'character_level'],
+    ['array', 'character_skills'],
+  ] as const)('%s 로 선언한 키에 null 이 오면 실제 타입을 null 로 알린다', (expected, key) => {
+    const data = {
+      character_name: '테스트',
+      character_level: 250,
+      world_name: '스카니아',
+      character_skills: [],
+      extra_info: {},
+      [key]: null,
+    };
+    const result = validateShape(TEST_URL, data, basicShape);
+    expect(result).not.toBeNull();
+    expect(result!.typeMismatches).toEqual([{ key, expected, actual: 'null' }]);
+  });
+
+  it('object 로 선언한 키에 배열이 오면 실제 타입을 array 로 알린다', () => {
+    const data = {
+      character_name: '테스트',
+      character_level: 250,
+      world_name: '스카니아',
+      character_skills: [],
+      extra_info: [],
+    };
+    const result = validateShape(TEST_URL, data, basicShape);
     expect(result!.typeMismatches).toEqual([
-      { key: '(root)', expected: 'object', actual: 'object' },
+      { key: 'extra_info', expected: 'object', actual: 'array' },
     ]);
   });
 
@@ -150,6 +199,56 @@ describe('validateShape', () => {
     // old_field는 deprecated이므로 unexpectedKeys에 포함되지 않음
     expect(result).toBeNull();
     expect(spy).toHaveBeenCalledWith('[nexon-sdk] DEPRECATED: old_field는 제거 예정입니다.');
+  });
+
+  describe('deprecated 키 경고의 중복 제거', () => {
+    const BASE = 'https://open.api.nexon.com/maplestorym/v1';
+    const raiderShape: ShapeDescriptor = {
+      expectedKeys: {},
+      deprecatedKeys: { use_preset_no: '유니온 공격대의 use_preset_no는 제거되었습니다.' },
+    };
+    const otherShape: ShapeDescriptor = {
+      expectedKeys: {},
+      deprecatedKeys: { use_preset_no: '다른 조회의 use_preset_no는 제거되었습니다.' },
+    };
+    const data = { use_preset_no: 1 };
+
+    it('다른 API의 같은 이름 키는 따로 경고한다', () => {
+      const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      validateShape(`${BASE}/user/union-raider?ocid=aaa`, data, raiderShape);
+      validateShape(`${BASE}/character/other?ocid=aaa`, data, otherShape);
+
+      expect(spy.mock.calls).toEqual([
+        ['[nexon-sdk] DEPRECATED: 유니온 공격대의 use_preset_no는 제거되었습니다.'],
+        ['[nexon-sdk] DEPRECATED: 다른 조회의 use_preset_no는 제거되었습니다.'],
+      ]);
+    });
+
+    it('같은 API는 조회한 캐릭터가 달라도 한 번만 경고한다', () => {
+      const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      validateShape(`${BASE}/user/union-raider?ocid=aaa`, data, raiderShape);
+      validateShape(`${BASE}/user/union-raider?ocid=bbb`, data, raiderShape);
+      validateShape(`${BASE}/user/union-raider`, data, raiderShape);
+
+      expect(spy).toHaveBeenCalledOnce();
+    });
+
+    it('URL 로 해석할 수 없는 주소도 쿼리를 뺀 경로로 구분한다', () => {
+      const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      validateShape('/user/union-raider?ocid=aaa', data, raiderShape);
+      validateShape('/user/union-raider?ocid=bbb', data, raiderShape);
+      validateShape('/character/other?ocid=aaa', data, otherShape);
+
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
+
+    it('배열 응답의 항목에 있는 deprecated 키도 한 번만 경고한다', () => {
+      const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const result = validateShape(`${BASE}/list`, [data, data], arrayOf(raiderShape));
+
+      expect(result).toBeNull();
+      expect(spy).toHaveBeenCalledOnce();
+    });
   });
 
   it('url 필드가 결과에 포함된다', () => {

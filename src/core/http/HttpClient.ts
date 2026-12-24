@@ -5,7 +5,7 @@ import { invalidInput } from '../validation/input.js';
 import { validateShape } from '../validation/response-shape.js';
 import type { ShapeDescriptor, ShapeMismatch } from '../validation/response-shape.js';
 import { maskIdentifiers, readableUrl } from './mask.js';
-import { computeRetryDelay, isRetryableStatus, sleep } from './retry.js';
+import { computeRetryDelay, isRetryableStatus, parseRetryAfter, sleep } from './retry.js';
 import type {
   HttpClientConfig,
   HttpLogger,
@@ -60,11 +60,9 @@ export class HttpClient {
     this.retryBaseDelayMs = config.retryBaseDelayMs ?? DEFAULT_RETRY_BASE_DELAY_MS;
     this.responseValidation = config.responseValidation ?? false;
 
-    if (config.debug === true) {
-      this.logger = defaultDebugLogger;
-    } else {
-      this.logger = config.logger;
-    }
+    // debug 와 logger 를 함께 주면 사용자가 준 함수가 그 이벤트의 기본 디버그 출력을 대신한다.
+    // 예전에는 debug 가 켜지면 logger 를 통째로 버려서 onResponseShapeMismatch 같은 사용자 함수가 불리지 않았다
+    this.logger = config.debug === true ? withDebugDefaults(config.logger) : config.logger;
   }
 
   /**
@@ -95,7 +93,7 @@ export class HttpClient {
    * GET 요청을 수행하고 JSON 응답을 반환한다.
    *
    * @param url - 완전한 URL 문자열
-   * @param params - URL 쿼리 파라미터
+   * @param params - URL 쿼리 파라미터. 값이 `undefined` 나 `null` 인 항목은 보내지 않는다
    * @param shape - 응답 shape descriptor (`responseValidation: true` 시에만 사용)
    * @param options - 요청별 옵션. `headers` 로 이 요청의 헤더를 추가·덮어쓰기·제거한다.
    *   인터셉터, 재시도, 타임아웃, 로거, shape 검증은 옵션과 무관하게 똑같이 적용된다
@@ -113,7 +111,7 @@ export class HttpClient {
    */
   async get<T>(
     url: string,
-    params?: Record<string, string | number | boolean | undefined>,
+    params?: Record<string, string | number | boolean | null | undefined>,
     shape?: ShapeDescriptor,
     options?: HttpRequestOptions,
   ): Promise<T> {
@@ -158,16 +156,7 @@ export class HttpClient {
         signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch (err) {
-      // 타임아웃 또는 네트워크 에러
-      if (err instanceof Error && err.name === 'TimeoutError') {
-        throw new NexonError(
-          `요청 타임아웃 (${this.timeoutMs}ms)\n→ timeoutMs 옵션을 늘리거나 네트워크를 확인하세요.`,
-          { cause: err },
-        );
-      }
-      throw new NexonError(`네트워크 오류: ${err instanceof Error ? err.message : String(err)}`, {
-        cause: err,
-      });
+      throw this.transportError(err);
     }
 
     const durationMs = Date.now() - startTime;
@@ -186,7 +175,7 @@ export class HttpClient {
 
     // 성공 응답
     if (response.ok) {
-      const data: unknown = await response.json();
+      const data = await this.readJsonBody(response);
 
       if (this.responseValidation && shape) {
         const mismatch = validateShape(requestInfo.url, data, shape);
@@ -206,9 +195,8 @@ export class HttpClient {
       // 응답 바디가 JSON이 아닌 경우 무시
     }
 
-    // Retry-After 헤더 파싱
-    const retryAfterHeader = response.headers.get('Retry-After');
-    const retryAfterMs = retryAfterHeader ? parseInt(retryAfterHeader, 10) * 1000 : undefined;
+    // 초 숫자와 HTTP 날짜를 모두 읽는다. 읽을 수 없으면 undefined 라서 아래에서 지수 백오프를 쓴다
+    const retryAfterMs = parseRetryAfter(response.headers.get('Retry-After'));
 
     // 재시도 가능한 경우
     if (isRetryableStatus(response.status) && attempt < this.maxRetries) {
@@ -233,6 +221,79 @@ export class HttpClient {
 
     throw classifyError(response.status, payload, retryAfterMs, { url: requestInfo.url });
   }
+
+  /**
+   * 성공 응답의 본문을 JSON 으로 읽는다.
+   *
+   * 헤더가 온 뒤에도 본문을 받는 중에 타임아웃이 나거나 연결이 끊길 수 있고,
+   * 중간 장비가 200 과 함께 HTML 이나 빈 본문을 돌려줄 수도 있다.
+   * 이때 나오는 DOMException, SyntaxError 를 그대로 두면 사용자의 `err instanceof NexonError` 분기를 지나치므로 NexonError 로 바꾼다.
+   */
+  private async readJsonBody(response: Response): Promise<unknown> {
+    try {
+      return (await response.json()) as unknown;
+    } catch (err) {
+      if (errorName(err) === 'SyntaxError') {
+        throw new NexonError(
+          `응답 본문을 JSON으로 읽을 수 없습니다 (HTTP ${response.status}).\n` +
+            '→ NEXON Open API가 JSON이 아닌 응답을 돌려줬습니다. 잠시 뒤 다시 조회하세요. ' +
+            '계속되면 프록시나 보안 프로그램이 응답을 바꾸고 있지 않은지 확인하세요.',
+          { status: response.status, cause: err },
+        );
+      }
+      throw this.transportError(err);
+    }
+  }
+
+  /** fetch 와 본문 읽기에서 난 타임아웃, 네트워크 오류를 NexonError 로 바꾼다. */
+  private transportError(err: unknown): NexonError {
+    if (errorName(err) === 'TimeoutError') {
+      return new NexonError(
+        `요청 타임아웃 (${this.timeoutMs}ms)\n→ timeoutMs 옵션을 늘리거나 네트워크를 확인하세요.`,
+        { cause: err },
+      );
+    }
+    return new NexonError(`네트워크 오류: ${err instanceof Error ? err.message : String(err)}`, {
+      cause: err,
+    });
+  }
+}
+
+/**
+ * 던져진 값의 `name` 을 읽는다.
+ *
+ * `instanceof` 대신 이름으로 구분한다. 테스트 러너나 fetch 폴리필이 다른 실행 영역의 에러를 던지면
+ * `instanceof SyntaxError` 가 false 가 되기 때문이다.
+ */
+function errorName(err: unknown): string | undefined {
+  if (typeof err !== 'object' || err === null) return undefined;
+  const name: unknown = (err as { name?: unknown }).name;
+  return typeof name === 'string' ? name : undefined;
+}
+
+/**
+ * 기본 디버그 로거에 사용자 로거를 겹친다. 사용자가 함수를 준 이벤트만 사용자 쪽으로 보낸다.
+ *
+ * 객체 전개(`{ ...custom }`)를 쓰지 않는 이유는 두 가지다. 클래스 인스턴스로 만든 로거는 메서드가
+ * 프로토타입에 있어 전개하면 사라지고, `{ onRequest: undefined }` 처럼 값이 비어 있는 항목은 기본 출력을 지운다.
+ * 사용자 함수는 `custom` 을 거쳐 불러 `this` 를 지킨다.
+ */
+function withDebugDefaults(custom: Partial<HttpLogger> | undefined): Partial<HttpLogger> {
+  if (!custom) return defaultDebugLogger;
+  const merged: Partial<HttpLogger> = { ...defaultDebugLogger };
+  if (typeof custom.onRequest === 'function') {
+    merged.onRequest = (info) => custom.onRequest?.(info);
+  }
+  if (typeof custom.onResponse === 'function') {
+    merged.onResponse = (info) => custom.onResponse?.(info);
+  }
+  if (typeof custom.onRetry === 'function') {
+    merged.onRetry = (info) => custom.onRetry?.(info);
+  }
+  if (typeof custom.onResponseShapeMismatch === 'function') {
+    merged.onResponseShapeMismatch = (mismatch) => custom.onResponseShapeMismatch?.(mismatch);
+  }
+  return merged;
 }
 
 /**
@@ -265,14 +326,19 @@ function buildUrl(baseUrl: string, params?: Record<string, string>): string {
   return `${baseUrl}?${qs}`;
 }
 
-/** undefined 값을 제거하고 모든 값을 문자열로 변환한다. */
+/**
+ * undefined 와 null 값을 제거하고 나머지 값을 문자열로 변환한다.
+ *
+ * null 을 `String(null)` 로 바꾸면 쿼리에 문자열 "null" 이 실려 서버가 엉뚱한 값을 조회한다.
+ * JavaScript 사용자는 "값 없음"을 null 로 넘기는 일이 흔하므로 undefined 와 똑같이 뺀다.
+ */
 function cleanParams(
-  params?: Record<string, string | number | boolean | undefined>,
+  params?: Record<string, string | number | boolean | null | undefined>,
 ): Record<string, string> | undefined {
   if (!params) return undefined;
   const result: Record<string, string> = {};
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined) {
+    if (value !== undefined && value !== null) {
       result[key] = String(value);
     }
   }

@@ -5,6 +5,8 @@ const DATE_HINT = "실제로 존재하는 'YYYY-MM-DD' 날짜, 유효한 Date �
 export const KST_OFFSET_MINUTES = 540;
 export const UTC_PLUS_8_OFFSET_MINUTES = 480;
 const DAY_MS = 24 * 60 * 60 * 1000;
+// 시각 없이 연, 월, 일만 적은 문자열. 월과 일은 한 자리도 받고 구분자는 '-', '/', '.' 를 받는다
+const DATE_ONLY_PATTERN = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/;
 
 /**
  * 날짜를 NEXON Open API 형식(YYYY-MM-DD)으로 변환한다.
@@ -13,12 +15,21 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * - KMS / M: UTC+9 (540분) → `timezoneOffset: 540`
  * - SEA / TW: UTC+8 (480분) → `timezoneOffset: 480`
  *
+ * 문자열은 두 가지로 나누어 읽는다.
+ * - 날짜만 있는 문자열(`'2024-01-15'`, `'2024/1/15'`, `'2024.01.15'`, 앞뒤 공백 포함)은 달력 날짜로 보고
+ *   `timezoneOffset` 과 실행 기기의 시간대에 관계없이 그 날짜를 돌려준다.
+ * - 시각이 있는 문자열은 그 순간을 `timezoneOffset` 기준 날짜로 바꾼다. `Z` 나 `+09:00` 같은 시간대 표기를 붙여야 한다.
+ *   표기가 없으면(`'2024-01-15T00:00:00'`) 실행 기기의 시간대로 해석되어 기기마다 결과가 달라질 수 있다.
+ *
+ * @param date - `Date` 객체, 날짜 문자열 또는 `'today'`
+ * @param timezoneOffset - 게임 지역 시각의 UTC 기준 차이 (분). 한국 시각은 540, UTC+8 은 480
  * @throws {NexonBadRequestError} 날짜를 파싱할 수 없거나 달력에 없는 날짜일 때
  *
  * @example
  * ```ts
  * toNexonDate(new Date(), 540);          // 'YYYY-MM-DD' (KST 기준)
  * toNexonDate('2024-01-15', 540);        // '2024-01-15' (그대로 사용)
+ * toNexonDate('2024/1/15', 480);         // '2024-01-15' (날짜만 있으면 달력 날짜 그대로)
  * toNexonDate('today', 540);             // 오늘 날짜 (KST 기준)
  * ```
  */
@@ -32,13 +43,22 @@ export function toNexonDate(
 
   let time: number;
   if (typeof date === 'string') {
+    // 날짜만 있는 문자열은 Date.parse 에 넘기지 않는다. 정확히 'YYYY-MM-DD' 가 아니면 Date.parse 가
+    // 실행 기기의 시간대 자정으로 해석해서, 기기 시간대가 게임 시간대보다 앞서면 하루 전 날짜가 나온다
+    const dateOnly = DATE_ONLY_PATTERN.exec(date.trim());
+    if (dateOnly) {
+      const [, year = '', month = '', day = ''] = dateOnly;
+      const calendarDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+      if (!isCalendarDate(calendarDate)) {
+        invalidInput(`date 값 "${date.trim()}"은 달력에 없는 날짜입니다.`, DATE_HINT);
+      }
+      return calendarDate as NexonDate;
+    }
+
     // Date의 ISO 파서가 일부 잘못된 날짜를 다음 달로 넘겨 처리하므로 원래 날짜를 검사합니다.
     const calendarDay = /^\s*(\d{4}-\d{2}-\d{2})(?!\d)/.exec(date)?.[1];
-    if (calendarDay !== undefined) {
-      if (!isCalendarDate(calendarDay)) {
-        invalidInput(`date 값 "${calendarDay}"은 달력에 없는 날짜입니다.`, DATE_HINT);
-      }
-      if (calendarDay === date) return date as NexonDate;
+    if (calendarDay !== undefined && !isCalendarDate(calendarDay)) {
+      invalidInput(`date 값 "${calendarDay}"은 달력에 없는 날짜입니다.`, DATE_HINT);
     }
     time = Date.parse(date);
   } else {
@@ -166,7 +186,7 @@ function assertRecentDate(date: string, apiLabel: string, firstDate?: string): v
   const earliest = firstDate === undefined || firstDate < cutoff ? cutoff : firstDate;
   if (date < earliest || date > today) {
     invalidInput(
-      `${apiLabel} 조회에 ${date} 날짜를 사용할 수 없습니다.`,
+      `${apiLabel} 조회의 date 값 "${date}"은 조회할 수 없는 날짜입니다.`,
       `${earliest}부터 ${today}까지의 날짜를 입력하세요.`,
     );
   }
@@ -204,7 +224,7 @@ export function schedulerDate(date: string | undefined): string | undefined {
   const earliest = formatDateWithOffset(midnight - 14 * DAY_MS, 0);
   if (date < earliest || date > today) {
     invalidInput(
-      `스케줄러 조회에 ${date} 날짜를 사용할 수 없습니다.`,
+      `스케줄러 조회의 date 값 "${date}"은 조회할 수 없는 날짜입니다.`,
       `${earliest}부터 ${today}까지의 날짜를 입력하거나, 오늘 수행 현황을 보려면 date를 생략하세요.`,
     );
   }

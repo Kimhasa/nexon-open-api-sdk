@@ -24,9 +24,56 @@ export function isRetryableStatus(status: number): boolean {
   return status === 429 || (status >= 500 && status < 600);
 }
 
+// 'Fri, 25 Dec 2026 00:00:00 GMT' 와 예전 형식 'Friday, 25-Dec-26 00:00:00 GMT'
+const HTTP_DATE_PATTERN = /^[A-Za-z]+, \d{1,2}[ -][A-Za-z]{3}[ -]\d{2,4} \d{2}:\d{2}:\d{2} GMT$/i;
+
+/**
+ * `Retry-After` 헤더 값을 대기 시간(밀리초)으로 바꾼다.
+ *
+ * 헤더는 초 숫자(`120`)와 HTTP 날짜(`Fri, 25 Dec 2026 00:00:00 GMT`) 두 형식으로 올 수 있다 (RFC 9110).
+ * 읽을 수 없는 값은 `undefined` 로 돌려주어 호출한 쪽이 지수 백오프를 쓰게 한다.
+ * NaN 을 그대로 대기 시간으로 쓰면 `setTimeout` 이 1ms 로 처리해 재시도 횟수를 대기 없이 다 써 버린다.
+ *
+ * @param header - 헤더 값. 헤더가 없으면 `null`
+ * @param now - 남은 시간을 셀 기준 시각 (밀리초, 기본값은 현재 시각)
+ * @returns 0 이상의 대기 시간 (밀리초). 헤더가 없거나 읽을 수 없으면 `undefined`
+ *
+ * @example
+ * ```ts
+ * parseRetryAfter('2'); // 2000
+ * parseRetryAfter('Fri, 25 Dec 2026 00:00:00 GMT'); // 그 시각까지 남은 밀리초 (지났으면 0)
+ * parseRetryAfter('soon'); // undefined
+ * ```
+ */
+export function parseRetryAfter(
+  header: string | null | undefined,
+  now: number = Date.now(),
+): number | undefined {
+  const value = typeof header === 'string' ? header.trim() : '';
+  if (value === '') return undefined;
+
+  if (/^\d+(?:\.\d+)?$/.test(value)) {
+    // 서버가 알려 준 시간보다 일찍 재시도하지 않도록 올림한다
+    const ms = Math.ceil(Number(value) * 1000);
+    return Number.isFinite(ms) ? ms : undefined;
+  }
+
+  // HTTP 날짜는 요일로 시작해 GMT 로 끝난다. 그 밖의 날짜 문자열은 Date.parse 가 실행 기기의 시간대로
+  // 해석하거나 엔진마다 다르게 읽어서 기기마다 대기 시간이 달라지므로 읽지 않는다.
+  if (!HTTP_DATE_PATTERN.test(value)) return undefined;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? Math.max(0, time - now) : undefined;
+}
+
+// setTimeout 이 받을 수 있는 최댓값 (2^31 - 1 밀리초, 약 24.8일)
+const MAX_TIMER_MS = 2_147_483_647;
+
 /**
  * Promise 기반 sleep 유틸리티.
+ *
+ * `setTimeout` 은 최댓값을 넘는 시간을 1ms 로 바꿔 버린다. 서버가 아주 큰 `Retry-After` 를 보냈을 때
+ * 대기 없이 재시도하지 않도록 최댓값으로 맞춘다.
  */
 export function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, Math.min(ms, MAX_TIMER_MS)));
 }

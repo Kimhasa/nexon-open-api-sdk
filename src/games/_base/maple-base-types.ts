@@ -46,15 +46,15 @@ export interface OcidDateRequest {
    *
    * 날짜와 시각의 기준은 게임 지역 시각입니다 (메이플스토리는 KST, MapleStorySEA·MapleStoryTaiwan은 UTC+8).
    */
-  readonly date?: NexonDate | string;
+  readonly date?: NexonDate | string | undefined;
 }
 
-/** 길드 ID 기반 기본 요청 파라미터 */
+/** 길드 식별자(oguild_id) 기반 기본 요청 파라미터 */
 export interface GuildIdRequest {
   readonly oguild_id: GuildId;
 }
 
-/** 길드 ID + 날짜 기반 요청 파라미터 */
+/** 길드 식별자(oguild_id)와 날짜 기반 요청 파라미터 */
 export interface GuildIdDateRequest {
   readonly oguild_id: GuildId;
   /**
@@ -66,5 +66,5 @@ export interface GuildIdDateRequest {
    *
    * 날짜와 시각의 기준은 게임 지역 시각입니다 (메이플스토리는 KST, MapleStorySEA·MapleStoryTaiwan은 UTC+8).
    */
-  readonly date?: NexonDate | string;
+  readonly date?: NexonDate | string | undefined;
 }

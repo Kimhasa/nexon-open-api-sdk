@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { classifyError } from '../../../src/core/errors/classify-error.js';
 import { lookupByName, requireFoundId } from '../../../src/core/errors/name-lookup.js';
 import { NexonBadRequestError } from '../../../src/core/errors/NexonBadRequestError.js';
 import { NexonNotFoundError } from '../../../src/core/errors/NexonNotFoundError.js';
@@ -31,6 +32,19 @@ describe('lookupByName', () => {
     });
     expect((error as Error).message).toContain("'캐릭터명' 캐릭터를 찾을 수 없습니다.");
     expect((error as Error).message).toContain('→ 캐릭터 이름의 띄어쓰기');
+  });
+
+  it('넥슨이 원문 없이 OPENAPI00004 만 준 경우 nexonMessage 는 대체 문구가 아니라 undefined 다', async () => {
+    const payload = { error: { name: 'OPENAPI00004' } } as unknown as Parameters<
+      typeof classifyError
+    >[1];
+    const original = classifyError(400, payload);
+    const error: unknown = await lookupByName(() => Promise.reject(original), notFound).catch(
+      (err: unknown) => err,
+    );
+    expect(error).toBeInstanceOf(NexonNotFoundError);
+    expect(error).toMatchObject({ code: 'OPENAPI00004', status: 400, cause: original });
+    expect((error as NexonNotFoundError).nexonMessage).toBeUndefined();
   });
 
   it('다른 에러는 그대로 던진다', async () => {
