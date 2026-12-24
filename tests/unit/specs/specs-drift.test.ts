@@ -196,6 +196,74 @@ describe('SDK drift', () => {
     }
   });
 
+  it('compares both forms of a response field typed as a single object or a list of it', () => {
+    const root = mkdtempSync(join(tmpdir(), 'nexon-sdk-drift-'));
+    try {
+      const folder = join(root, 'src', 'games', 'fixture');
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(
+        join(root, 'tsconfig.json'),
+        JSON.stringify({
+          compilerOptions: { strict: true, target: 'ES2022', types: [] },
+          include: ['src'],
+        }),
+      );
+      writeFileSync(
+        join(folder, 'Client.ts'),
+        [
+          'class HttpClient {',
+          '  get<T>(_url: string, _query?: object): Promise<T> { throw new Error(); }',
+          '}',
+          'interface Preset { readonly name: string; readonly sdkOnly: number }',
+          'interface Other { readonly name: string }',
+          'interface PresetResponse {',
+          '  readonly preset?: Preset[] | Preset | null;',
+          '  readonly listed: readonly Preset[] | Preset;',
+          '  readonly mixed: Other[] | Preset;',
+          '}',
+          'class Client {',
+          '  private readonly http = new HttpClient();',
+          "  async getPreset(): Promise<PresetResponse> { return this.http.get('/fixture/v1/preset'); }",
+          '}',
+        ].join('\n'),
+      );
+      const preset =
+        '{ type: object, properties: { name: { type: string }, portalOnly: { type: string } } }';
+      const spec = [
+        'openapi: 3.0.3',
+        'paths:',
+        '  /fixture/v1/preset:',
+        '    get:',
+        '      responses:',
+        "        '200':",
+        '          content:',
+        '            application/json:',
+        '              schema:',
+        '                type: object',
+        '                properties:',
+        `                  preset: ${preset}`,
+        `                  listed: { type: array, items: ${preset} }`,
+        `                  mixed: ${preset}`,
+      ].join('\n');
+      const operations = readOperations('fixture', 'spec.yaml', spec);
+      const snapshot = new Map([['fixture', new Map(operations.map((op) => [op.key, op]))]]);
+      const report = buildDriftReport(snapshot, analyzeSdk(root), parseBaseline([]), 'fixture');
+      const game = report.games[0];
+      expect(game?.findings.map(({ path, kind, sdk }) => [path, kind, sdk])).toEqual([
+        ['response.listed', 'type-mismatch', 'array | object'],
+        ['response.listed[].portalOnly', 'missing-sdk-field', undefined],
+        ['response.listed[].sdkOnly', 'missing-spec-field', undefined],
+        ['response.preset', 'type-mismatch', 'array | object'],
+        ['response.preset.portalOnly', 'missing-sdk-field', undefined],
+        ['response.preset.sdkOnly', 'missing-spec-field', undefined],
+      ]);
+      // 원소 타입이 다른 유니온은 어느 쪽을 대조할지 정할 수 없다.
+      expect(game?.unresolved.map(({ path }) => path)).toEqual(['response.mixed']);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('requires a reason for baseline entries', () => {
     expect(() =>
       parseBaseline([

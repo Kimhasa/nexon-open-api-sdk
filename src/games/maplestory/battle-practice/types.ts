@@ -390,7 +390,7 @@ export interface BattlePracticeCashItem {
 
 /** 연무장 펫 정보 (펫 미장착 슬롯은 null) */
 export interface BattlePracticePet {
-  /** 활성화된 펫 유형 ("0": 캐릭터 펫, "1": 월드 공유 펫). 일반 캐릭터 조회에는 있지만 2026-11-24 연무장 리플레이 실제 응답에는 없었다 */
+  /** 활성화된 펫 유형 ("0": 캐릭터 펫, "1": 월드 공유 펫, "2": 월드 링크 펫). 일반 캐릭터 조회에는 있지만 2026-11-24 연무장 리플레이 실제 응답에는 없었다 */
   readonly pet_activate_flag?: string | undefined;
   /** 펫1 명 */
   readonly pet_1_name: string | null;

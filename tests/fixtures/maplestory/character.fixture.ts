@@ -19,7 +19,11 @@ import type {
   CharacterSkill,
   CharacterStat,
   CharacterSymbolEquipment,
+  CharacterSymbolInfo,
   CharacterVMatrix,
+  PetLookSlot,
+  SymbolAuthenticSpectrum,
+  WorldSharePetEquipmentPreset,
 } from '../../../src/games/maplestory/character/types.js';
 
 /** GET /maplestory/v1/character/popularity — 포털 스펙 스키마로 합성한 응답 */
@@ -1190,6 +1194,34 @@ export const characterCashitemEquipmentFixture: CharacterCashItemEquipment = {
   ],
 };
 
+/** 프라임 어센틱 심볼의 어센틱 스펙트럼 스탯. 포털 스펙에 예시 값이 없어 타입에 맞춰 합성했다 */
+const symbolAuthenticSpectrumFixture: SymbolAuthenticSpectrum = {
+  stat_name: '샘플 스펙트럼 스탯',
+  stat_level: 10,
+  stat_value: '10',
+};
+
+/** 어센틱 스펙트럼이 있는 심볼 (스펙 설명: 프라임 어센틱 심볼만 해당) */
+const primeAuthenticSymbolFixture: CharacterSymbolInfo = {
+  symbol_name: '샘플 프라임 어센틱 심볼',
+  symbol_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+  symbol_description: '설명 텍스트',
+  symbol_other_effect_description: null,
+  symbol_force: '10',
+  symbol_level: 10,
+  symbol_str: '10',
+  symbol_dex: '10',
+  symbol_int: '10',
+  symbol_luk: '10',
+  symbol_hp: '10',
+  symbol_drop_rate: '10',
+  symbol_meso_rate: '10',
+  symbol_exp_rate: '10',
+  symbol_growth_count: 1,
+  symbol_require_growth_count: 1,
+  symbol_authentic_spectrum: [symbolAuthenticSpectrumFixture],
+};
+
 /** GET /maplestory/v1/character/symbol-equipment — 포털 스펙 스키마로 합성한 응답 */
 export const characterSymbolEquipmentFixture: CharacterSymbolEquipment = {
   date: '2023-12-21T00:00+09:00',
@@ -1212,7 +1244,9 @@ export const characterSymbolEquipmentFixture: CharacterSymbolEquipment = {
       symbol_exp_rate: '10',
       symbol_growth_count: 1,
       symbol_require_growth_count: 1,
+      symbol_authentic_spectrum: null,
     },
+    primeAuthenticSymbolFixture,
   ],
 };
 
@@ -1446,6 +1480,52 @@ export const characterAndroidEquipmentFixture: CharacterAndroidEquipment = {
   },
 };
 
+/** 월드 링크 펫 장착 아이템 프리셋 한 건. 포털 스펙에 예시 값이 없어 타입에 맞춰 합성했다 */
+export const worldLinkPetEquipmentPresetFixture: WorldSharePetEquipmentPreset = {
+  preset_no: 1,
+  slot_no: 1,
+  item_name: '샘플 아이템',
+  item_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+  item_description: '설명 텍스트',
+  item_option: [
+    {
+      option_type: '공격력 +10',
+      option_value: '10',
+    },
+  ],
+  scroll_upgrade: 1,
+  scroll_upgradable: 1,
+  item_shape: '샘플',
+  item_shape_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+  item_date_expire: null,
+};
+
+/** 펫과 펫장비가 모두 있는 펫 외형 슬롯. 포털 스펙에 예시 값이 없어 타입에 맞춰 합성했다 */
+const petLookSlotFixture: PetLookSlot = {
+  pet_name: '샘플 외형 슬롯 펫',
+  pet_nickname: '샘플 외형 슬롯 펫 닉네임',
+  pet_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+  pet_appearance: '샘플',
+  pet_appearance_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+  item_name: '샘플 아이템',
+  item_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+  item_shape: '샘플',
+  item_shape_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+};
+
+/** 펫만 있고 펫장비는 없는 펫 외형 슬롯 */
+const petLookSlotWithoutItemFixture: PetLookSlot = {
+  pet_name: '샘플 외형 슬롯 펫',
+  pet_nickname: '샘플 외형 슬롯 펫 닉네임',
+  pet_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+  pet_appearance: null,
+  pet_appearance_icon: null,
+  item_name: null,
+  item_icon: null,
+  item_shape: null,
+  item_shape_icon: null,
+};
+
 /** GET /maplestory/v1/character/pet-equipment — 포털 스펙 스키마로 합성한 응답 */
 export const characterPetEquipmentFixture: CharacterPetEquipment = {
   date: '2023-12-21T00:00+09:00',
@@ -1665,6 +1745,131 @@ export const characterPetEquipmentFixture: CharacterPetEquipment = {
       skill_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
     },
   ],
+  // 월드 링크 펫은 1번만 있고 2번과 3번은 비어 있는(null) 경우
+  world_link_pet_1_name: '샘플 월드 링크 펫1',
+  world_link_pet_1_nickname: '샘플 월드 링크 펫1 닉네임',
+  world_link_pet_1_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+  world_link_pet_1_description: '설명 텍스트',
+  world_link_pet_1_pet_type: '샘플',
+  world_link_pet_1_equipment_preset_no: 1,
+  world_link_pet_1_equipment: {
+    item_name: '샘플 아이템',
+    item_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+    item_description: '설명 텍스트',
+    item_option: [
+      {
+        option_type: '공격력 +10',
+        option_value: '10',
+      },
+    ],
+    scroll_upgrade: 1,
+    scroll_upgradable: 1,
+    item_shape: '샘플',
+    item_shape_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+    item_date_expire: '2026-12-23T00:00+09:00',
+  },
+  world_link_pet_1_auto_skill: {
+    skill_1: '샘플',
+    skill_1_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+    skill_2: '샘플',
+    skill_2_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+  },
+  world_link_pet_1_skill: ['샘플'],
+  world_link_pet_1_date_expire: '2026-12-23T00:00+09:00',
+  world_link_pet_1_appearance: '샘플',
+  world_link_pet_1_appearance_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+  world_link_pet_2_name: null,
+  world_link_pet_2_nickname: null,
+  world_link_pet_2_icon: null,
+  world_link_pet_2_description: null,
+  world_link_pet_2_pet_type: null,
+  world_link_pet_2_equipment_preset_no: null,
+  world_link_pet_2_equipment: null,
+  world_link_pet_2_auto_skill: null,
+  world_link_pet_2_skill: null,
+  world_link_pet_2_date_expire: null,
+  world_link_pet_2_appearance: null,
+  world_link_pet_2_appearance_icon: null,
+  world_link_pet_3_name: null,
+  world_link_pet_3_nickname: null,
+  world_link_pet_3_icon: null,
+  world_link_pet_3_description: null,
+  world_link_pet_3_pet_type: null,
+  world_link_pet_3_equipment_preset_no: null,
+  world_link_pet_3_equipment: null,
+  world_link_pet_3_auto_skill: null,
+  world_link_pet_3_skill: null,
+  world_link_pet_3_date_expire: null,
+  world_link_pet_3_appearance: null,
+  world_link_pet_3_appearance_icon: null,
+  // 포털 스펙에 적힌 객체 꼴. 배열 꼴은 단위 테스트에서 따로 다룬다
+  world_link_pet_equipment_preset: worldLinkPetEquipmentPresetFixture,
+  world_link_petite_luna_pet_skill: [
+    {
+      skill_name: '샘플 스킬',
+      skill_description: '설명 텍스트',
+      skill_effect: '공격력 +10',
+      skill_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+    },
+  ],
+  pet_look_slot_activate_flag: '1',
+  pet_look_apply_flag: '1',
+  pet_1_look: petLookSlotFixture,
+  pet_2_look: petLookSlotWithoutItemFixture,
+  pet_3_look: null,
+};
+
+/**
+ * GET /maplestory/v1/character/pet-equipment 중 월드 링크 펫이 없고 펫 외형 슬롯도 쓰지 않는 캐릭터의 응답.
+ * 포털 스펙은 링크가 없거나 챌린저스 외 월드, 이벤트 기간 외면 월드 링크 펫 필드가 null 이라고 적는다.
+ * 펫 외형 슬롯 필드의 null 은 스펙에 없고, SDK 타입이 허용하는 경우를 다루려고 넣었다.
+ */
+export const characterPetEquipmentNoWorldLinkFixture: CharacterPetEquipment = {
+  ...characterPetEquipmentFixture,
+  pet_activate_flag: '0',
+  world_link_pet_1_name: null,
+  world_link_pet_1_nickname: null,
+  world_link_pet_1_icon: null,
+  world_link_pet_1_description: null,
+  world_link_pet_1_pet_type: null,
+  world_link_pet_1_equipment_preset_no: null,
+  world_link_pet_1_equipment: null,
+  world_link_pet_1_auto_skill: null,
+  world_link_pet_1_skill: null,
+  world_link_pet_1_date_expire: null,
+  world_link_pet_1_appearance: null,
+  world_link_pet_1_appearance_icon: null,
+  world_link_pet_2_name: null,
+  world_link_pet_2_nickname: null,
+  world_link_pet_2_icon: null,
+  world_link_pet_2_description: null,
+  world_link_pet_2_pet_type: null,
+  world_link_pet_2_equipment_preset_no: null,
+  world_link_pet_2_equipment: null,
+  world_link_pet_2_auto_skill: null,
+  world_link_pet_2_skill: null,
+  world_link_pet_2_date_expire: null,
+  world_link_pet_2_appearance: null,
+  world_link_pet_2_appearance_icon: null,
+  world_link_pet_3_name: null,
+  world_link_pet_3_nickname: null,
+  world_link_pet_3_icon: null,
+  world_link_pet_3_description: null,
+  world_link_pet_3_pet_type: null,
+  world_link_pet_3_equipment_preset_no: null,
+  world_link_pet_3_equipment: null,
+  world_link_pet_3_auto_skill: null,
+  world_link_pet_3_skill: null,
+  world_link_pet_3_date_expire: null,
+  world_link_pet_3_appearance: null,
+  world_link_pet_3_appearance_icon: null,
+  world_link_pet_equipment_preset: null,
+  world_link_petite_luna_pet_skill: null,
+  pet_look_slot_activate_flag: null,
+  pet_look_apply_flag: null,
+  pet_1_look: null,
+  pet_2_look: null,
+  pet_3_look: null,
 };
 
 /** GET /maplestory/v1/character/skill — 포털 스펙 스키마로 합성한 응답 */
@@ -1870,6 +2075,18 @@ export const characterHexamatrixStatFixture: CharacterHexaMatrixStat = {
       stat_grade: 1,
     },
   ],
+  character_hexa_stat_core_4: [
+    {
+      slot_id: '10',
+      main_stat_name: '샘플 메인 스탯',
+      sub_stat_name_1: '샘플 첫 번째 서브',
+      sub_stat_name_2: '샘플 두 번째 서브',
+      main_stat_level: 10,
+      sub_stat_level_1: 10,
+      sub_stat_level_2: 10,
+      stat_grade: 1,
+    },
+  ],
   preset_hexa_stat_core: [
     {
       slot_id: '10',
@@ -1906,6 +2123,8 @@ export const characterHexamatrixStatFixture: CharacterHexaMatrixStat = {
       stat_grade: 1,
     },
   ],
+  // SDK 타입이 허용하는 null 인 경우
+  preset_hexa_stat_core_4: null,
 };
 
 /** GET /maplestory/v1/character/dojang — 포털 스펙 스키마로 합성한 응답 */

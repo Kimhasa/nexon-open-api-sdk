@@ -32,7 +32,7 @@ export class MapleStoryUnionClient {
   constructor(private readonly http: HttpClient) {}
 
   /**
-   * 유니온 레벨·등급과 아티팩트 레벨·포인트를 조회한다.
+   * 유니온 레벨과 등급, 아티팩트 레벨과 경험치를 조회한다.
    *
    * 2023년 12월 21일 데이터부터 조회할 수 있습니다.
    *

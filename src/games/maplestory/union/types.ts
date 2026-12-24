@@ -12,8 +12,11 @@ export interface Union {
   readonly union_artifact_level: number;
   /** 보유 아티팩트 경험치 */
   readonly union_artifact_exp: number;
-  /** 보유 아티팩트 포인트 */
-  readonly union_artifact_point: number;
+  /**
+   * 보유 아티팩트 포인트
+   * @deprecated 2026년 12월 17일 점검 이후 사용하지 않는 항목이다. 12월 17일 이전 데이터는 그때 쌓인 값으로, 이후 데이터는 null로 온다 (포털 스펙 설명 기준, 실 API 확인 전).
+   */
+  readonly union_artifact_point: number | null;
 }
 
 // ─── GET /maplestory/v1/user/union-raider ────────────────────────────────────
@@ -120,9 +123,15 @@ export interface UnionArtifactEffect {
 export interface UnionArtifactCrystal {
   /** 아티팩트 크리스탈 명 */
   readonly name: string;
-  /** 능력치 유효 여부 ("0": 유효, "1": 유효하지 않음) */
-  readonly validity_flag: string;
-  /** 능력치 유효 기간 ("expired": 만료, null: 무제한) (KST) */
+  /**
+   * 능력치 유효 여부 ("0": 유효, "1": 유효하지 않음)
+   * @deprecated 2026년 12월 17일 점검 이후 사용하지 않는 항목이다. 12월 17일 이전 데이터는 그때 쌓인 값으로, 이후 데이터는 null로 온다 (포털 스펙 설명 기준, 실 API 확인 전).
+   */
+  readonly validity_flag: string | null;
+  /**
+   * 능력치 유효 기간 (KST). 2026년 12월 17일 이전 데이터에서만 "expired" 가 만료, null 이 무제한을 뜻한다
+   * @deprecated 2026년 12월 17일 점검 이후 사용하지 않는 항목이다. 이후 데이터는 항상 null로 오므로 null을 무제한으로 읽으면 안 된다 (포털 스펙 설명 기준, 실 API 확인 전).
+   */
   readonly date_expire: string | null;
   /** 아티팩트 크리스탈 등급 */
   readonly level: number;

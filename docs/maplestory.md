@@ -6,7 +6,7 @@
 
 ## 시작하기
 
-캐릭터 이름으로 **캐릭터 식별자(ocid)**를 조회한 다음, 해당 식별자로 캐릭터 정보를 조회합니다.
+캐릭터 이름으로 **캐릭터 식별자**(ocid)를 조회한 다음, 해당 식별자로 캐릭터 정보를 조회합니다.
 
 ```js
 import { NexonClient, NexonNotFoundError } from 'nexon-open-api';
@@ -160,7 +160,7 @@ API Key는 게임별로 발급됩니다. 발급 및 설치 방법은 [시작 가
 ### 식별자
 
 - **캐릭터 식별자(ocid).** 캐릭터마다 부여되는 값입니다. `getOcid('캐릭터명')`으로 먼저 받아 두고, 캐릭터·유니온·연무장·스케줄러 정보를 조회할 때 넣습니다. 넥슨은 게임 콘텐츠가 바뀌면 OCID가 바뀔 수 있다고 안내합니다. 오래 저장한 식별자로 조회가 실패하면 캐릭터 이름으로 다시 조회해 주세요.
-- ** 길드 식별자(`oguild_id`).** 길드 이름과 월드 이름으로 `guild.getId()`에서 받습니다.
+- **길드 식별자(`oguild_id`).** 길드 이름과 월드 이름으로 `guild.getId()`에서 받습니다.
 - **연무장 리플레이 식별자(`replay_id`).** `battlePractice.getReplayId()`로 받습니다.
 - **계정 식별자(`ouid`).** API Key를 발급받은 넥슨 계정의 식별자입니다. 캐릭터 조회에는 사용하지 않습니다.
 
@@ -214,6 +214,7 @@ API Key는 게임별로 발급됩니다. 발급 및 설치 방법은 [시작 가
   - `ranking.getGuild()`의 `ocid` — 넥슨이 지원을 끝냈습니다. 넣으면 경고를 한 번 띄우고 무시합니다. 특정 길드는 `guild_name`으로 찾으세요.
   - 캐시 장비의 `cash_item_skills` — `skills`를 쓰세요.
   - V매트릭스의 `slot_level`, `v_core_skill_1`~`3` — 2025년 12월 18일 점검 뒤로는 값이 채워지지 않습니다 (`0` / `null`).
+  - 유니온의 `union_artifact_point`, 아티팩트 크리스탈의 `validity_flag`와 `date_expire`: 2026년 12월 17일 점검 뒤로는 값이 채워지지 않습니다 (`null`).
   - 에반 드래곤 장비(`dragon_equipment`)·메카닉 장비(`mechanic_equipment`)의 잠재능력·소울 잠재능력 필드 — 넥슨 문서에 없는 필드라 값이 없을 수 있습니다.
 
 ## 카테고리별 사용법
@@ -320,8 +321,8 @@ console.log(skill.character_skill.map((s) => `${s.skill_name} Lv.${s.skill_level
 - `getLinkSkill()`의 `character_link_skill`은 이 캐릭터가 **장착한** 링크 스킬, `character_owned_link_skill`은 이 캐릭터가 **다른 캐릭터에게 주는** 링크 스킬입니다.
 - `getHexaMatrixStat()`의 `character_hexa_stat_core`, `_2`, `_3`, `_4`는 각각 HEXA 스탯 I, II, III, IV 입니다. `main_stat_name`·`main_stat_level`이 메인 스탯입니다. 프리셋은 `preset_hexa_stat_core` ~ `_4` 입니다.
 - `getSymbolEquipment()`의 `symbol[].symbol_authentic_spectrum`은 프라임 어센틱 심볼의 어센틱 스펙트럼(`stat_name`·`stat_level`·`stat_value`)입니다.
-- `getPetEquipment()`에는 월드 링크 펫(`world_link_pet_1_*` ~ `world_link_pet_3_*`, 링크가 없거나 챌린저스 외 월드·이벤트 기간 외면 `null`)과 펫 외형 슬롯(`pet_look_slot_activate_flag`, `pet_look_apply_flag`, `pet_1_look` ~ `pet_3_look`)이 있습니다. 연무장 `getCharacterInfo()`의 `pet_object`에도 월드 링크 펫이 들어 있습니다.
-- 유니온 아티팩트 `union.getArtifact()`는 적용 중인 프리셋 번호 `use_preset_no`와 프리셋별 정보 `union_artifact_preset_1` ~ `_3`을 함께 줍니다.
+- `getPetEquipment()`에는 월드 링크 펫(`world_link_pet_1_*` ~ `world_link_pet_3_*`)과 펫 외형 슬롯(`pet_look_slot_activate_flag`, `pet_look_apply_flag`, `pet_1_look` ~ `pet_3_look`)이 있습니다. 월드 링크 펫 필드는 링크가 없거나 챌린저스 외 월드, 이벤트 기간 외면 `null` 입니다. `pet_activate_flag`는 활성화된 펫 유형으로, `"0"`은 캐릭터 펫, `"1"`은 월드 공유 펫, `"2"`는 월드 링크 펫입니다. 연무장 `getCharacterInfo()`의 `pet_object`에도 월드 링크 펫이 들어 있습니다.
+- 월드 링크 펫 장비 프리셋 `world_link_pet_equipment_preset`은 배열일 수도, 객체 하나일 수도 있습니다. 넥슨 문서에는 객체 하나로 적혀 있지만, 같은 꼴인 월드 공유 펫 장비 프리셋 `world_share_pet_equipment_preset`이 실제로는 배열로 오기 때문에 SDK가 둘 다 받습니다. 링크가 없거나 챌린저스 외 월드, 이벤트 기간 외면 `null` 이므로, 값이 있는지 먼저 확인한 뒤 `Array.isArray()`로 구분해 주세요.
 - 심볼은 `getSymbolEquipment()`의 `symbol[]`에 아케인심볼과 어센틱심볼이 함께 들어 있습니다. `symbol_force`는 심볼로 오르는 포스(아케인포스 등)입니다.
 
 ### 유니온
@@ -346,6 +347,9 @@ console.log('점령 효과:', raider.union_occupied_stat);
 - `use_preset_no`, `union_raider_preset_1`~`5` — 유니온 프리셋
 
 유니온 레벨·등급은 `union.getUnion()`, 아티팩트는 `union.getArtifact()`, 챔피언은 `union.getChampion()` 입니다.
+
+- **아티팩트 프리셋은 공격대 프리셋과 따로 있습니다.** `union.getArtifact()`의 `use_preset_no`는 적용 중인 아티팩트 프리셋 번호이고, `union_artifact_preset_1`~`3`에는 프리셋마다 아티팩트 효과, 크리스탈, 잔여 아티팩트 AP가 들어 있습니다. 위 목록의 `use_preset_no`는 `union.getRaider()`가 주는 공격대 프리셋 번호이니 서로 바꿔 쓰지 않도록 주의해 주세요.
+- **2026년 12월 17일 점검 이후 쓰이지 않는 필드가 있습니다.** `union.getUnion()`의 보유 아티팩트 포인트 `union_artifact_point`와 `union.getArtifact()`의 크리스탈 `validity_flag`, `date_expire`입니다. 넥슨 문서는 12월 17일 이전 데이터에는 그때 쌓인 값이, 이후 데이터에는 `null`이 온다고 안내합니다.
 
 ### 길드
 

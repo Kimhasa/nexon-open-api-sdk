@@ -1287,7 +1287,7 @@ export interface CharacterPetEquipment {
   readonly pet_3_appearance: string;
   /** 펫3 외형 아이콘 */
   readonly pet_3_appearance_icon: string;
-  /** 활성화된 펫 유형 ("0": 캐릭터 펫, "1": 월드 공유 펫) */
+  /** 활성화된 펫 유형 ("0": 캐릭터 펫, "1": 월드 공유 펫, "2": 월드 링크 펫) */
   readonly pet_activate_flag?: string | undefined;
   /** 월드 공유 펫1 명 */
   readonly world_share_pet_1_name?: string | null | undefined;
@@ -1437,8 +1437,16 @@ export interface CharacterPetEquipment {
   readonly world_link_pet_3_appearance?: string | null | undefined;
   /** 월드 링크 펫3 외형 아이콘 */
   readonly world_link_pet_3_appearance_icon?: string | null | undefined;
-  /** 월드 링크 펫 장착 아이템 프리셋 정보 (포털 스펙 기준 객체, 실 API 미검증) */
-  readonly world_link_pet_equipment_preset?: WorldSharePetEquipmentPreset | null | undefined;
+  /**
+   * 월드 링크 펫 장착 아이템 프리셋 정보 (링크가 없거나 챌린저스 외 월드, 이벤트 기간 외면 null).
+   * 포털 스펙은 객체로 적지만, 스펙 정의가 같은 `world_share_pet_equipment_preset` 은 2026-11-24 실측에서 배열로 왔다.
+   * 실 API로 확인하기 전이라 배열과 객체를 모두 받는다. 쓸 때는 `Array.isArray()` 로 구분한다.
+   */
+  readonly world_link_pet_equipment_preset?:
+    | WorldSharePetEquipmentPreset[]
+    | WorldSharePetEquipmentPreset
+    | null
+    | undefined;
   /** 월드 링크 루나 쁘띠 펫 스킬 정보 */
   readonly world_link_petite_luna_pet_skill?: PetiteLunaPetSkill[] | null | undefined;
   /** 펫 외형 슬롯 활성 여부 ("0": 비활성, "1": 활성) */
