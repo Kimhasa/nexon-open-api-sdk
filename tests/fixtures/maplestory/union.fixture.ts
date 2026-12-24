@@ -1,6 +1,8 @@
 import type {
   Union,
   UnionArtifact,
+  UnionArtifactPreset,
+  UnionArtifactPresetCrystal,
   UnionChampion,
   UnionRaider,
 } from '../../../src/games/maplestory/union/types.js';
@@ -12,6 +14,16 @@ export const unionFixture: Union = {
   union_artifact_level: 10,
   union_artifact_exp: 500,
   union_artifact_point: 30,
+};
+
+/**
+ * GET /maplestory/v1/user/union 중 2026년 12월 17일 점검 이후 데이터.
+ * 포털 스펙 설명대로 보유 아티팩트 포인트가 null 이다.
+ */
+export const unionAfterArtifactPointRetiredFixture: Union = {
+  ...unionFixture,
+  date: '2026-12-23T00:00+09:00',
+  union_artifact_point: null,
 };
 
 /** GET /maplestory/v1/user/union-raider — 포털 스펙 스키마로 합성한 응답 */
@@ -188,6 +200,27 @@ export const unionRaiderFixture: UnionRaider = {
   },
 };
 
+/** 아티팩트 프리셋의 크리스탈. 포털 스펙에 예시 값이 없어 타입에 맞춰 합성했다 */
+const unionArtifactPresetCrystalFixture: UnionArtifactPresetCrystal = {
+  name: '샘플 아티팩트 크리스탈',
+  level: 10,
+  crystal_option_name_1: '샘플 아티팩트 크리스탈 첫 번째 옵션',
+  crystal_option_name_2: '샘플 아티팩트 크리스탈 두 번째 옵션',
+  crystal_option_name_3: '샘플 아티팩트 크리스탈 세 번째 옵션',
+};
+
+/** 아티팩트 프리셋 한 개 */
+const unionArtifactPresetFixture: UnionArtifactPreset = {
+  union_artifact_effect: [
+    {
+      name: '샘플 아티팩트 효과',
+      level: 10,
+    },
+  ],
+  union_artifact_crystal: [unionArtifactPresetCrystalFixture],
+  union_artifact_remain_ap: 1,
+};
+
 /** GET /maplestory/v1/user/union-artifact — 포털 스펙 스키마로 합성한 응답 */
 export const unionArtifactFixture: UnionArtifact = {
   date: '2023-12-21T00:00+09:00',
@@ -209,6 +242,35 @@ export const unionArtifactFixture: UnionArtifact = {
     },
   ],
   union_artifact_remain_ap: 1,
+  use_preset_no: 1,
+  union_artifact_preset_1: unionArtifactPresetFixture,
+  union_artifact_preset_2: unionArtifactPresetFixture,
+  union_artifact_preset_3: null,
+};
+
+/**
+ * GET /maplestory/v1/user/union-artifact 중 2026년 12월 17일 점검 이후 데이터.
+ * 포털 스펙 설명대로 크리스탈의 validity_flag 와 date_expire 가 null 이다.
+ * 프리셋 필드의 null 은 스펙에 없고, SDK 타입이 허용하는 경우를 다루려고 넣었다.
+ */
+export const unionArtifactAfterCrystalFieldsRetiredFixture: UnionArtifact = {
+  ...unionArtifactFixture,
+  date: '2026-12-23T00:00+09:00',
+  union_artifact_crystal: [
+    {
+      name: '샘플 아티팩트 크리스탈',
+      validity_flag: null,
+      date_expire: null,
+      level: 10,
+      crystal_option_name_1: '샘플 아티팩트 크리스탈 첫 번째 옵션',
+      crystal_option_name_2: '샘플 아티팩트 크리스탈 두 번째 옵션',
+      crystal_option_name_3: '샘플 아티팩트 크리스탈 세 번째 옵션',
+    },
+  ],
+  use_preset_no: null,
+  union_artifact_preset_1: null,
+  union_artifact_preset_2: null,
+  union_artifact_preset_3: null,
 };
 
 /** GET /maplestory/v1/user/union-champion — 포털 스펙 스키마로 합성한 응답 */

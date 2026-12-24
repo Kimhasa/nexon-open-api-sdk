@@ -157,7 +157,7 @@ console.log(official?.division); // 등급 번호. 기록이 없으면 undefined
 ### 더 이상 권장하지 않는 메서드
 
 - **`getAllMatchList()` — 쓸 수 없습니다.** 모든 구단주의 경기 목록을 주던 기능으로, 넥슨이 2026년 7월 7일에 제공을 끝냈습니다 ([넥슨 공지](https://openapi.nexon.com/support/notice/3495136/)). 호출하면 경고가 뜨고 넥슨 서버가 오류를 돌려줍니다. 구단주별 경기 목록은 `getMatchList({ ouid, matchtype })`로 받으세요.
-- **`getSeasonIdMeta()` — `getClassMeta()`로 바꾸세요.** 이름과 달리 공식경기 시즌이 아니라 선수 클래스 목록을 예전 형식으로 주던 기능입니다. 넥슨이 2026년 11월 19일 이후 제공을 끝낸다고 공지했습니다 ([넥슨 공지](https://openapi.nexon.com/ko/game/fconline/?id=3)). 클래스 이름과 아이콘은 `getClassMeta()`, 공식경기의 현재 시즌은 `getSeasonMeta()` 입니다.
+- **`getSeasonIdMeta()`는 `getClassMeta()`로 바꿔 주세요.** 이름과 달리 공식경기 시즌이 아니라 선수 클래스 목록을 예전 형식으로 주던 기능입니다. 넥슨이 2026년 11월 19일 이후 제공을 끝낸다고 공지했습니다 ([넥슨 공지](https://openapi.nexon.com/ko/game/fconline/?id=3)). 2026년 12월 현재 넥슨 문서에서도 이 경로가 빠졌습니다. 2026년 12월 24일에 확인했을 때 파일은 아직 응답했지만, 제공 종료가 공지된 만큼 언제까지 응답할지는 알 수 없습니다. 클래스 이름과 아이콘은 `getClassMeta()`, 공식경기의 현재 시즌은 `getSeasonMeta()` 입니다.
 
 ## 카테고리별 사용법
 
@@ -303,26 +303,26 @@ console.log((await findPlayerImage(101000001)) ?? '기본 이미지 사용');
 
 경기·구단주 정보와 이름표는 `https://open.api.nexon.com`, 선수 이미지는 `https://fco.dn.nexoncdn.co.kr`에서 받습니다.
 
-| SDK 메서드             | 경로                                                             |
-| ---------------------- | ---------------------------------------------------------------- |
-| `getOuid`              | `GET /fconline/v1/id`                                            |
-| `getBasic`             | `GET /fconline/v1/user/basic`                                    |
-| `getMaxDivision`       | `GET /fconline/v1/user/maxdivision`                              |
-| `getMatchList`         | `GET /fconline/v1/user/match`                                    |
-| `getTradeList`         | `GET /fconline/v1/user/trade`                                    |
-| `getMatchDetail`       | `GET /fconline/v1/match-detail`                                  |
-| `getAllMatchList`      | `GET /fconline/v1/match` (제공 종료)                             |
-| `getRankerStats`       | `GET /fconline/v1/ranker-stats`                                  |
-| `getMatchTypeMeta`     | `GET /static/fconline/meta/matchtype.json`                       |
-| `getSpidMeta`          | `GET /static/fconline/meta/spid.json`                            |
-| `getSeasonIdMeta`      | `GET /static/fconline/meta/seasonid.json` (제공 종료 예고)       |
-| `getSpPositionMeta`    | `GET /static/fconline/meta/spposition.json`                      |
-| `getDivisionMeta`      | `GET /static/fconline/meta/division.json`                        |
-| `getDivisionVoltaMeta` | `GET /static/fconline/meta/division-volta.json`                  |
-| `getSeasonMeta`        | `GET /static/fconline/meta/season.json`                          |
-| `getClassMeta`         | `GET /static/fconline/meta/class.json`                           |
-| `getActionShotUrl`     | `/live/externalAssets/common/playersAction/p{spid 또는 pid}.png` |
-| `getPlayerImageUrl`    | `/live/externalAssets/common/players/p{spid 또는 pid}.png`       |
+| SDK 메서드             | 경로                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| `getOuid`              | `GET /fconline/v1/id`                                                          |
+| `getBasic`             | `GET /fconline/v1/user/basic`                                                  |
+| `getMaxDivision`       | `GET /fconline/v1/user/maxdivision`                                            |
+| `getMatchList`         | `GET /fconline/v1/user/match`                                                  |
+| `getTradeList`         | `GET /fconline/v1/user/trade`                                                  |
+| `getMatchDetail`       | `GET /fconline/v1/match-detail`                                                |
+| `getAllMatchList`      | `GET /fconline/v1/match` (제공 종료)                                           |
+| `getRankerStats`       | `GET /fconline/v1/ranker-stats`                                                |
+| `getMatchTypeMeta`     | `GET /static/fconline/meta/matchtype.json`                                     |
+| `getSpidMeta`          | `GET /static/fconline/meta/spid.json`                                          |
+| `getSeasonIdMeta`      | `GET /static/fconline/meta/seasonid.json` (제공 종료 예고, 넥슨 문서에서 빠짐) |
+| `getSpPositionMeta`    | `GET /static/fconline/meta/spposition.json`                                    |
+| `getDivisionMeta`      | `GET /static/fconline/meta/division.json`                                      |
+| `getDivisionVoltaMeta` | `GET /static/fconline/meta/division-volta.json`                                |
+| `getSeasonMeta`        | `GET /static/fconline/meta/season.json`                                        |
+| `getClassMeta`         | `GET /static/fconline/meta/class.json`                                         |
+| `getActionShotUrl`     | `/live/externalAssets/common/playersAction/p{spid 또는 pid}.png`               |
+| `getPlayerImageUrl`    | `/live/externalAssets/common/players/p{spid 또는 pid}.png`                     |
 
 메서드는 18개이고, 이미지 메서드 2개가 넥슨 문서의 이미지 경로 4개(spid용·pid용)를 함께 맡습니다.
 

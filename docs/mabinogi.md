@@ -1,8 +1,8 @@
 # 마비노기 — nexon-open-api
 
-> `client.mabinogi` · API 5개 · [넥슨 공식 문서](https://openapi.nexon.com/ko/game/mabinogi/)
+> `client.mabinogi` · API 8개 · [넥슨 공식 문서](https://openapi.nexon.com/ko/game/mabinogi/)
 
-에린의 경매장 시세표, 채널별 NPC 상점 알림 봇, 서버별 거대한 외침의 뿔피리 소식판을 만들 수 있습니다.
+에린의 경매장 시세표, 채널별 NPC 상점 알림 봇, 서버별 거대한 외침의 뿔피리 소식판, 던전 보상 기록장을 만들 수 있습니다.
 
 ## 시작하기
 
@@ -44,12 +44,19 @@ try {
 | 경매장 최근 1시간 거래 내역 | `auction.listHistory({ auction_item_category, item_name, cursor })` | `auction_history` (판매가와 거래 시각), `next_cursor` (다음 페이지 번호표)       |
 | 경매장 키워드 검색          | `auction.listByKeyword({ keyword, cursor })`                        | `auction_item` (검색어가 모두 일치하는 매물), `next_cursor` (다음 페이지 번호표) |
 | 거대한 외침의 뿔피리 기록   | `hornBugleWorld.getHistory(serverName)`                             | `horn_bugle_world_history` (서버의 모든 채널에 보낸 메시지)                      |
+| 내 캐릭터 목록              | `character.getList()`                                               | `account_list[].character_list[]` (식별자 `ocid`, 캐릭터 이름, 서버 이름)        |
+| 던전 개인 보상 획득 내역    | `dungeon.listRewards({ ocid, count, date, cursor })`                | `dungeon_reward_history` (던전, 난이도, `reward_info`), `next_cursor`            |
+| 던전 공용 상자 분배 보상    | `dungeon.listSharedRewards({ ocid, count, date, cursor })`          | `dungeon_shared_reward_history` (획득 아이템과 수량), `next_cursor`              |
 
 ## 알아두기
 
 - NPC 상점은 NPC 이름(`npc_name`), 서버 이름(`server_name`), 채널 번호(`channel`)가 필요합니다. 채널은 1 이상의 정수입니다. 서버는 `류트`, `만돌린`, `하프`, `울프`이며, 지원하는 NPC와 서버 이름은 `MabinogiNpcName`과 `MabinogiServerName`에서 확인할 수 있습니다.
 - 게임 데이터는 평균 10분 뒤에 볼 수 있습니다. NPC 상점은 36분마다 바뀌며, 조회 시각과 다음 갱신 시각은 UTC 기준입니다.
 - 경매장 검색어(`keyword`)는 한글·영문·숫자로 구성된 단어 1~10개를 쉼표로 구분합니다. 서버는 공백과 특수 문자도 구분자로 처리합니다. 모든 검색어가 아이템 이름 속 단어와 정확히 일치해야 합니다.
+- 캐릭터 목록과 던전 보상은 API Key를 발급한 넥슨 계정의 캐릭터만 조회됩니다. 캐릭터가 보이지 않으면 해당 캐릭터로 게임에 접속한 뒤 다시 조회해 주세요.
+- 던전 보상은 2026년 12월 10일 데이터부터 최대 2년 치만 제공됩니다. 공용 상자 분배 보상은 최대 30분 뒤에 확인할 수 있습니다.
+- 던전 보상 조회에는 결과 개수 `count`(10~1000)가 필요하고, 조회 기준일 `date`(KST, `YYYY-MM-DD`)와 `cursor` 중 하나 이상을 넣어야 합니다. 빈 값, 달력에 없는 날짜, 2026-12-10보다 이른 날짜에는 SDK가 요청 전에 `NexonBadRequestError`(`OPENAPI00004`)를 던집니다.
+- 새로 추가된 아이템은 일정 기간 동안 던전 보상의 아이템 이름(`item_name`)이 `Unknown`으로 조회될 수 있습니다.
 
 ## 카테고리별 사용법
 
@@ -118,16 +125,49 @@ for (const entry of horn_bugle_world_history) {
 - `message`는 뿔피리 내용입니다. 넥슨은 큰따옴표와 역슬래시를 제거한 뒤 제공합니다.
 - `date_send`는 외친 시각(UTC)입니다.
 
+### 던전 보상
+
+시작 예제에서 만든 `client`를 사용합니다. `character.getList()` 로 얻은 식별자(`ocid`)로 던전 개인 보상과 공용 상자 분배 보상을 따로 조회합니다. 개인 보상에는 공용 상자 분배 보상이 들어 있지 않습니다.
+
+```ts
+// 던전 보상 기록장에서 12월 10일에 얻은 보상을 표시
+const { account_list } = await client.mabinogi.character.getList();
+const ocid = account_list[0]?.character_list[0]?.ocid;
+if (ocid) {
+  const personal = await client.mabinogi.dungeon.listRewards({
+    ocid,
+    count: 100,
+    date: '2026-12-10',
+  });
+  for (const entry of personal.dungeon_reward_history) {
+    console.log(entry.dungeon_name, entry.dungeon_difficulty, entry.reward_info);
+  }
+  const shared = await client.mabinogi.dungeon.listSharedRewards({
+    ocid,
+    count: 100,
+    date: '2026-12-10',
+  });
+  console.log(shared.dungeon_shared_reward_history.map((e) => `${e.item_name} x${e.item_count}`));
+}
+```
+
+- 다음 페이지는 응답의 `next_cursor`를 `cursor`로 넣어 조회합니다. `next_cursor`가 `null`이면 마지막 페이지입니다.
+- `date_create`는 보상을 얻은 시각(KST)입니다.
+- 식별자(`ocid`)의 타입은 마비노기 전용인 `MabinogiOCID`입니다. 다른 게임의 식별자(ocid)와 섞어 쓸 수 없습니다.
+
 <details>
 <summary>NEXON Open API 경로</summary>
 
-| SDK 메서드                  | NEXON Open API 경로                         |
-| --------------------------- | ------------------------------------------- |
-| `npcShop.getList`           | `GET /mabinogi/v1/npcshop/list`             |
-| `auction.listItems`         | `GET /mabinogi/v1/auction/list`             |
-| `auction.listHistory`       | `GET /mabinogi/v1/auction/history`          |
-| `auction.listByKeyword`     | `GET /mabinogi/v1/auction/keyword-search`   |
-| `hornBugleWorld.getHistory` | `GET /mabinogi/v1/horn-bugle-world/history` |
+| SDK 메서드                  | NEXON Open API 경로                              |
+| --------------------------- | ------------------------------------------------ |
+| `npcShop.getList`           | `GET /mabinogi/v1/npcshop/list`                  |
+| `auction.listItems`         | `GET /mabinogi/v1/auction/list`                  |
+| `auction.listHistory`       | `GET /mabinogi/v1/auction/history`               |
+| `auction.listByKeyword`     | `GET /mabinogi/v1/auction/keyword-search`        |
+| `hornBugleWorld.getHistory` | `GET /mabinogi/v1/horn-bugle-world/history`      |
+| `character.getList`         | `GET /mabinogi/v1/character/list`                |
+| `dungeon.listRewards`       | `GET /mabinogi/v1/history/dungeon-reward`        |
+| `dungeon.listSharedRewards` | `GET /mabinogi/v1/history/dungeon-shared-reward` |
 
 </details>
 
@@ -136,6 +176,7 @@ for (const entry of horn_bugle_world_history) {
 - **에린 시세표** · 매물의 개당 가격과 최근 1시간 거래가를 함께 표시합니다.
 - **채널 상점 알림** · 서버와 채널을 골라 판매 목록을 표시하고, 다음 갱신 시각에 새로 가져옵니다.
 - **서버 소식판** · 거대한 외침의 뿔피리 메시지를 서버별로 시간순 정렬합니다.
+- **던전 보상 기록장**: 내 캐릭터의 던전 개인 보상과 공용 상자 분배 보상을 날짜별로 모아 표시합니다.
 
 ## 참고
 

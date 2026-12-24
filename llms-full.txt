@@ -73,7 +73,7 @@ try {
 - `client.maplestory.character.getDojang(params: OcidDateRequest): Promise<CharacterDojang>` — 무릉도장 최고 기록(최고 층수와 클리어 시간)을 조회한다.
 - `client.maplestory.character.getOtherStat(params: OcidDateRequest): Promise<CharacterOtherStat>` — 다른 조회에서는 확인하기 어려운, 능력치에 영향을 주는 기타 요소를 조회한다.
 - `client.maplestory.character.getRingReserveSkillEquipment(params: OcidDateRequest): Promise<CharacterRingReserveSkillEquipment>` — 예비 특수 반지 슬롯에 장착한 특수 반지를 조회한다.
-- `client.maplestory.union.getUnion(params: OcidDateRequest): Promise<Union>` — 유니온 레벨·등급과 아티팩트 레벨·포인트를 조회한다.
+- `client.maplestory.union.getUnion(params: OcidDateRequest): Promise<Union>` — 유니온 레벨과 등급, 아티팩트 레벨과 경험치를 조회한다.
 - `client.maplestory.union.getRaider(params: OcidDateRequest): Promise<UnionRaider>` — 유니온 공격대 배치(블록 위치, 공격대원 효과, 공격대 점령 효과, 프리셋)를 조회한다.
 - `client.maplestory.union.getArtifact(params: OcidDateRequest): Promise<UnionArtifact>` — 유니온 아티팩트(효과 레벨과 크리스탈 옵션)를 조회한다.
 - `client.maplestory.union.getChampion(params: OcidDateRequest): Promise<UnionChampion>` — 유니온 챔피언(챔피언 캐릭터·등급·휘장 효과)을 조회한다.
@@ -347,6 +347,9 @@ try {
 
 문서: https://github.com/Kimhasa/nexon-open-api-sdk/blob/main/docs/mabinogi.md
 
+- `client.mabinogi.character.getList(): Promise<MabinogiCharacterList>` — 내 넥슨 계정에 연결된 마비노기 계정별 캐릭터 목록을 조회한다.
+- `client.mabinogi.dungeon.listRewards(params: MabinogiDungeonRewardRequest): Promise<MabinogiDungeonReward>` — 던전을 이용하고 개인 보상으로 얻은 아이템 내역을 한 페이지 조회한다.
+- `client.mabinogi.dungeon.listSharedRewards(params: MabinogiDungeonRewardRequest): Promise<MabinogiDungeonSharedReward>` — 던전 공용 상자 분배로 얻은 보상 아이템 내역을 한 페이지 조회한다.
 - `client.mabinogi.npcShop.getList({ npc_name, server_name, channel, }: MabinogiNpcShopListRequest): Promise<MabinogiNpcShopList>` — 서버와 채널을 골라 NPC 상점의 탭별 판매 목록을 조회한다.
 - `client.mabinogi.auction.listItems({ auction_item_category, item_name, cursor, }: MabinogiAuctionFilters = {}): Promise<MabinogiAuctionList>` — 경매장에서 판매 중인 매물을 한 페이지 조회한다.
 - `client.mabinogi.auction.listHistory({ auction_item_category, item_name, cursor, }: MabinogiAuctionFilters = {}): Promise<MabinogiAuctionHistory>` — 경매장에서 최근 1시간 동안 거래된 아이템 내역을 한 페이지 조회한다.
@@ -400,4 +403,4 @@ try {
 - `summarizeItemOptions(items: readonly MaplePotentialItem[]): MapleItemOptionSummary` — 장착 장비 전체의 잠재능력과 에디셔널 잠재능력을 같은 옵션끼리 합산한다 — "STR% 총합", "보스 데미지 총합" 을 한 번에 구한다.
 - `toNexonDate(date: Date | NexonDate | 'today' | string, timezoneOffset: number): NexonDate` — 날짜를 NEXON Open API 형식(YYYY-MM-DD)으로 변환한다.
 
-(공개 메서드 266개, 도우미 함수 11개. 더 이상 권장하지 않는 메서드는 뺐다. 이 파일은 `scripts/build-llms.ts` 가 소스에서 만든다.)
+(공개 메서드 269개, 도우미 함수 11개. 더 이상 권장하지 않는 메서드는 뺐다. 이 파일은 `scripts/build-llms.ts` 가 소스에서 만든다.)

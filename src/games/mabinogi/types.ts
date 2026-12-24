@@ -1,3 +1,13 @@
+import type { Brand } from '../../core/types/branded.js';
+
+/**
+ * 마비노기 캐릭터 식별자(ocid).
+ *
+ * 캐릭터 목록 조회 `client.mabinogi.character.getList()` 로 얻는다.
+ * 마비노기 전용 브랜드 타입이라 다른 게임의 ocid 와 섞어 쓸 수 없다.
+ */
+export type MabinogiOCID = Brand<string, 'MabinogiOCID'>;
+
 export const MABINOGI_SERVERS = ['류트', '만돌린', '하프', '울프'] as const;
 
 export type MabinogiServerName = (typeof MABINOGI_SERVERS)[number];

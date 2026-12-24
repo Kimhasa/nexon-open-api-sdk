@@ -1,6 +1,10 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import type { JsonBodyType } from 'msw';
+import { SPECS_DIR } from '../../../scripts/lib/specs-portal.js';
+import { jsonResponse, readOperations } from '../../../scripts/lib/specs-schema.js';
 import { server } from '../../mocks/server.js';
 import { _resetDeprecationWarnings } from '../../../src/core/deprecation/deprecation.js';
 import { HttpClient } from '../../../src/core/http/HttpClient.js';
@@ -36,6 +40,7 @@ import {
   characterOtherStatEmptyFixture,
   characterOtherStatFixture,
   characterPetEquipmentFixture,
+  characterPetEquipmentNoWorldLinkFixture,
   characterPopularityFixture,
   characterPropensityFixture,
   characterRingExchangeSkillEquipmentFixture,
@@ -46,6 +51,7 @@ import {
   characterStatFixture,
   characterSymbolEquipmentFixture,
   characterVmatrixFixture,
+  worldLinkPetEquipmentPresetFixture,
 } from '../../fixtures/maplestory/character.fixture.js';
 import {
   achievementFixture,
@@ -54,6 +60,8 @@ import {
   ouidFixture,
 } from '../../fixtures/maplestory/user.fixture.js';
 import {
+  unionAfterArtifactPointRetiredFixture,
+  unionArtifactAfterCrystalFieldsRetiredFixture,
   unionArtifactFixture,
   unionChampionFixture,
   unionFixture,
@@ -126,6 +134,24 @@ function captureRequest(
     return captured;
   };
   return { url: () => new URL(get().url), headers: () => get().headers };
+}
+
+/**
+ * 포털 스펙(`specs/openapi/maplestory`)에서 경로마다 200 응답의 최상위 필드 이름을 읽는다.
+ * 키는 `/maplestory/v1/character/basic` 같은 URL 경로다.
+ */
+function readSpecResponseKeys(): Map<string, readonly string[]> {
+  const directory = resolve(SPECS_DIR, 'maplestory');
+  const keys = new Map<string, readonly string[]>();
+  for (const file of readdirSync(directory)) {
+    const operations = readOperations('maplestory', file, readFileSync(resolve(directory, file)));
+    for (const operation of operations) {
+      const [method, path] = operation.key.split(' ');
+      const response = jsonResponse(operation);
+      if (method === 'GET' && path && response) keys.set(path, [...response.properties.keys()]);
+    }
+  }
+  return keys;
 }
 
 /** [메서드 표기, 호출, 기대 응답] — public API 메서드 56개 전부 */
@@ -417,6 +443,39 @@ describe('MapleStoryClient', () => {
       await call(client);
       expect(mismatches).toEqual([]);
     });
+  });
+
+  describe('포털 스펙 대조', () => {
+    const specResponseKeys = readSpecResponseKeys();
+
+    // 포털 스펙에 응답 필드가 늘었는데 shapes.ts 에 넣지 않으면 responseValidation 이 정상 응답마다 경고한다.
+    // 스펙의 최상위 필드를 모두 담은 응답을 돌려주고, shape 검증이 모르는 키로 보고하는 필드가 없는지 본다.
+    // 값은 전부 null 이라 타입 불일치는 보고될 수 있다. 여기서는 모르는 키만 본다.
+    it.each(METHOD_CASES)(
+      '%s: 스펙 200 응답의 최상위 필드를 shape descriptor가 모두 안다',
+      async (_n, call) => {
+        let path: string | undefined;
+        server.use(
+          http.get(`${ROOT}/*`, ({ request }) => {
+            path = new URL(request.url).pathname;
+            const keys = specResponseKeys.get(path) ?? [];
+            return HttpResponse.json(Object.fromEntries(keys.map((key) => [key, null])));
+          }),
+        );
+        const mismatches: ShapeMismatch[] = [];
+        const client = createMapleStoryClient({
+          responseValidation: true,
+          logger: { onResponseShapeMismatch: (m) => mismatches.push(m) },
+        });
+        // 값이 null 인 응답이라 식별자 조회 메서드는 에러를 던진다. shape 검증은 그 전에 끝난다.
+        await call(client).catch(() => undefined);
+
+        expect(path !== undefined && specResponseKeys.has(path), `스펙에 없는 경로: ${path}`).toBe(
+          true,
+        );
+        expect(mismatches.flatMap((m) => m.unexpectedKeys)).toEqual([]);
+      },
+    );
   });
 
   describe('요청 파라미터 — 스펙 이름 그대로 전달', () => {
@@ -746,6 +805,99 @@ describe('MapleStoryClient', () => {
       const result = await createMapleStoryClient().character.getPetEquipment({ ocid: TEST_OCID });
 
       expect(result.world_share_pet_equipment_preset?.[0]?.preset_no).toBe(1);
+    });
+
+    it('character.getPetEquipment: 월드 링크 펫이 없으면 null 필드를 shape 경고 없이 반환한다', async () => {
+      server.use(
+        http.get(`${ROOT}/v1/character/pet-equipment`, () =>
+          HttpResponse.json(characterPetEquipmentNoWorldLinkFixture),
+        ),
+      );
+      const mismatches: ShapeMismatch[] = [];
+      const result = await createMapleStoryClient({
+        responseValidation: true,
+        logger: { onResponseShapeMismatch: (m) => mismatches.push(m) },
+      }).character.getPetEquipment({ ocid: TEST_OCID });
+
+      expect(result.world_link_pet_1_name).toBeNull();
+      expect(result.world_link_pet_equipment_preset).toBeNull();
+      expect(result.world_link_petite_luna_pet_skill).toBeNull();
+      expect(result.pet_1_look).toBeNull();
+      expect(mismatches).toEqual([]);
+    });
+
+    // 포털 스펙은 객체로 적지만 스펙 정의가 같은 world_share_pet_equipment_preset 은 실측에서 배열이었다.
+    // 실 API로 확인하기 전이라 두 꼴을 모두 받는다.
+    it.each([
+      ['객체', worldLinkPetEquipmentPresetFixture],
+      ['배열', [worldLinkPetEquipmentPresetFixture]],
+    ])(
+      'character.getPetEquipment: 월드 링크 펫 장비 프리셋을 %s 꼴로 받아도 shape 경고가 없다',
+      async (_form, preset) => {
+        server.use(
+          http.get(`${ROOT}/v1/character/pet-equipment`, () =>
+            HttpResponse.json({
+              ...characterPetEquipmentFixture,
+              world_link_pet_equipment_preset: preset,
+            }),
+          ),
+        );
+        const mismatches: ShapeMismatch[] = [];
+        const result = await createMapleStoryClient({
+          responseValidation: true,
+          logger: { onResponseShapeMismatch: (m) => mismatches.push(m) },
+        }).character.getPetEquipment({ ocid: TEST_OCID });
+
+        const received = result.world_link_pet_equipment_preset;
+        const first = Array.isArray(received) ? received[0] : received;
+        expect(first?.preset_no).toBe(1);
+        expect(mismatches).toEqual([]);
+      },
+    );
+
+    it('union.getUnion: 2026년 12월 17일 점검 이후 데이터의 null 아티팩트 포인트를 shape 경고 없이 반환한다', async () => {
+      server.use(
+        http.get(`${ROOT}/v1/user/union`, () =>
+          HttpResponse.json(unionAfterArtifactPointRetiredFixture),
+        ),
+      );
+      const mismatches: ShapeMismatch[] = [];
+      const result = await createMapleStoryClient({
+        responseValidation: true,
+        logger: { onResponseShapeMismatch: (m) => mismatches.push(m) },
+      }).union.getUnion({ ocid: TEST_OCID });
+
+      expect(result.union_artifact_point).toBeNull();
+      expect(result.union_artifact_level).toBe(10);
+      expect(mismatches).toEqual([]);
+    });
+
+    it('union.getArtifact: 2026년 12월 17일 점검 이후 데이터의 null 크리스탈 필드와 null 프리셋을 shape 경고 없이 반환한다', async () => {
+      server.use(
+        http.get(`${ROOT}/v1/user/union-artifact`, () =>
+          HttpResponse.json(unionArtifactAfterCrystalFieldsRetiredFixture),
+        ),
+      );
+      const mismatches: ShapeMismatch[] = [];
+      const result = await createMapleStoryClient({
+        responseValidation: true,
+        logger: { onResponseShapeMismatch: (m) => mismatches.push(m) },
+      }).union.getArtifact({ ocid: TEST_OCID });
+
+      const [crystal] = result.union_artifact_crystal;
+      expect(crystal?.validity_flag).toBeNull();
+      expect(crystal?.date_expire).toBeNull();
+      expect(result.use_preset_no).toBeNull();
+      expect(result.union_artifact_preset_1).toBeNull();
+      expect(mismatches).toEqual([]);
+    });
+
+    it('union.getArtifact: 아티팩트 프리셋과 적용 중인 프리셋 번호를 반환한다', async () => {
+      const result = await createMapleStoryClient().union.getArtifact({ ocid: TEST_OCID });
+
+      expect(result.use_preset_no).toBe(1);
+      expect(result.union_artifact_preset_1?.union_artifact_crystal[0]?.level).toBe(10);
+      expect(result.union_artifact_preset_3).toBeNull();
     });
   });
 

@@ -1,9 +1,13 @@
 import type {
   MabinogiAuctionHistory,
   MabinogiAuctionList,
+  MabinogiCharacterList,
+  MabinogiDungeonReward,
+  MabinogiDungeonSharedReward,
   MabinogiHornBugleWorldHistory,
   MabinogiItemOption,
   MabinogiNpcShopList,
+  MabinogiOCID,
 } from '../../../src/games/mabinogi/index.js';
 
 const itemOption: MabinogiItemOption = {
@@ -100,6 +104,59 @@ export const mabinogiHornBugleWorldFixture: MabinogiHornBugleWorldHistory = {
       character_name: '합성테스트캐릭터',
       message: '뿔피리 테스트 메시지',
       date_send: '2024-09-01T08:28:350Z',
+    },
+  ],
+};
+
+export const mabinogiCharacterListFixture: MabinogiCharacterList = {
+  account_list: [
+    {
+      account_id: 'test-account-id',
+      character_list: [
+        {
+          ocid: 'test-ocid-0001' as MabinogiOCID,
+          character_name: '합성테스트캐릭터',
+          world_name: '류트',
+        },
+      ],
+    },
+  ],
+};
+
+export const mabinogiDungeonRewardFixture: MabinogiDungeonReward = {
+  count: 1,
+  next_cursor: 'test-dungeon-reward-next',
+  dungeon_reward_history: [
+    {
+      character_name: '합성테스트캐릭터',
+      world_name: '류트',
+      date_create: '2026-12-10T12:34:56.000+09:00',
+      dungeon_name: '테스트 던전',
+      dungeon_difficulty: '1단계',
+      reward_info: [{ item_type: '재료', item_name: '테스트 재료', item_count: 3 }],
+    },
+  ],
+};
+
+/** 위 fixture 의 `next_cursor` 로 조회한 마지막 페이지. 다음 페이지가 없으면 `next_cursor` 가 null 이다. */
+export const mabinogiDungeonRewardLastPageFixture: MabinogiDungeonReward = {
+  count: 0,
+  next_cursor: null,
+  dungeon_reward_history: [],
+};
+
+export const mabinogiDungeonSharedRewardFixture: MabinogiDungeonSharedReward = {
+  count: 1,
+  next_cursor: null,
+  dungeon_shared_reward_history: [
+    {
+      character_name: '합성테스트캐릭터',
+      world_name: '류트',
+      date_create: '2026-12-10T12:34:56.000+09:00',
+      dungeon_name: '테스트 던전',
+      dungeon_difficulty: '1단계',
+      item_name: '테스트 장비',
+      item_count: 1,
     },
   ],
 };

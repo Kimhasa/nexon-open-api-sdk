@@ -100,7 +100,7 @@ API 키는 게임마다 따로 발급됩니다. 실 키로 확인한 뒤에는 `
 ## 릴리즈 절차
 
 1. `CHANGELOG.md` 를 정리하고 [SEMVER.md](SEMVER.md)에 따라 버전을 정합니다.
-2. `package.json` 의 `version` 을 직접 올립니다. `yarn release` 는 버전을 바꾸지 않습니다.
+2. `package.json` 의 `version` 을 직접 올립니다. `yarn release` 는 버전을 바꾸지 않습니다. 같은 커밋에서 `src/core/metadata/api-metadata.ts` 의 `sdkVersionAtVerification` 도 맞춥니다. 지난 릴리즈 뒤에 `lastVerifiedAt` 이 바뀐 게임은 새 버전으로 바꿉니다.
 3. 위의 검사 명령과 `yarn test:live`, `yarn test:package` 를 통과시킵니다.
 4. 배포는 아래 둘 중 **한 가지 경로만** 씁니다. 같은 버전에 둘을 함께 쓰지 않습니다.
    - **태그 push (권장)** — `v{version}` 태그를 push하면 CI의 publish job이 태그와 `package.json` 버전이 같은지 확인한 뒤 `npm publish` 를 실행합니다. 이미 게시된 버전이면 건너뜁니다.

@@ -17,6 +17,18 @@ export const AUCTION_HISTORY_SHAPE: ShapeDescriptor = {
   expectedKeys: { auction_history: 'array', next_cursor: 'any' },
 };
 
+export const CHARACTER_LIST_SHAPE: ShapeDescriptor = {
+  expectedKeys: { account_list: 'array' },
+};
+
+export const DUNGEON_REWARD_SHAPE: ShapeDescriptor = {
+  expectedKeys: { count: 'number', next_cursor: 'any', dungeon_reward_history: 'array' },
+};
+
+export const DUNGEON_SHARED_REWARD_SHAPE: ShapeDescriptor = {
+  expectedKeys: { count: 'number', next_cursor: 'any', dungeon_shared_reward_history: 'array' },
+};
+
 export const HORN_BUGLE_WORLD_HISTORY_SHAPE: ShapeDescriptor = {
   expectedKeys: { horn_bugle_world_history: 'array' },
 };

@@ -887,6 +887,22 @@ export interface SymbolInfo {
   readonly symbol_other_effect_description?: string | null | undefined;
 }
 
+/** 장착 심볼 조회 응답의 심볼 한 개. 프라임 어센틱 심볼은 어센틱 스펙트럼을 함께 준다. */
+export interface CharacterSymbolInfo extends SymbolInfo {
+  /** 어센틱 스펙트럼 정보 (프라임 어센틱 심볼만 해당) */
+  readonly symbol_authentic_spectrum?: SymbolAuthenticSpectrum[] | null | undefined;
+}
+
+/** 프라임 어센틱 심볼의 어센틱 스펙트럼 스탯 */
+export interface SymbolAuthenticSpectrum {
+  /** 스펙트럼 스탯 명 */
+  readonly stat_name: string;
+  /** 스펙트럼 스탯 레벨 */
+  readonly stat_level: number;
+  /** 스펙트럼 스탯 수치 */
+  readonly stat_value: string;
+}
+
 /** 장착 심볼 — `client.maplestory.character.getSymbolEquipment()` 의 응답. */
 export interface CharacterSymbolEquipment {
   /** 조회 기준일 (KST). `date` 를 생략해 가장 최근 데이터를 조회하면 null */
@@ -894,7 +910,7 @@ export interface CharacterSymbolEquipment {
   /** 캐릭터 직업 */
   readonly character_class: string;
   /** 심볼 정보 */
-  readonly symbol: SymbolInfo[];
+  readonly symbol: CharacterSymbolInfo[];
 }
 
 // ─── GET /maplestory/v1/character/set-effect ─────────────────────────────────
@@ -1179,6 +1195,28 @@ export interface PetAutoSkill {
   readonly skill_2_icon: string | null;
 }
 
+/** 펫 외형 슬롯 정보 */
+export interface PetLookSlot {
+  /** 외형 슬롯 펫 명 */
+  readonly pet_name?: string | null | undefined;
+  /** 외형 슬롯 펫 닉네임 */
+  readonly pet_nickname?: string | null | undefined;
+  /** 외형 슬롯 펫 아이콘 */
+  readonly pet_icon?: string | null | undefined;
+  /** 외형 슬롯 펫 외형 명 */
+  readonly pet_appearance?: string | null | undefined;
+  /** 외형 슬롯 펫 외형 아이콘 */
+  readonly pet_appearance_icon?: string | null | undefined;
+  /** 외형 슬롯 펫장비 명 */
+  readonly item_name?: string | null | undefined;
+  /** 외형 슬롯 펫장비 아이콘 */
+  readonly item_icon?: string | null | undefined;
+  /** 외형 슬롯 펫장비 외형 */
+  readonly item_shape?: string | null | undefined;
+  /** 외형 슬롯 펫장비 외형 아이콘 */
+  readonly item_shape_icon?: string | null | undefined;
+}
+
 /** 장착 펫과 펫 장비·펫 스킬 — `client.maplestory.character.getPetEquipment()` 의 응답. */
 export interface CharacterPetEquipment {
   /** 조회 기준일 (KST). `date` 를 생략해 가장 최근 데이터를 조회하면 null */
@@ -1249,7 +1287,7 @@ export interface CharacterPetEquipment {
   readonly pet_3_appearance: string;
   /** 펫3 외형 아이콘 */
   readonly pet_3_appearance_icon: string;
-  /** 활성화된 펫 유형 ("0": 캐릭터 펫, "1": 월드 공유 펫) */
+  /** 활성화된 펫 유형 ("0": 캐릭터 펫, "1": 월드 공유 펫, "2": 월드 링크 펫) */
   readonly pet_activate_flag?: string | undefined;
   /** 월드 공유 펫1 명 */
   readonly world_share_pet_1_name?: string | null | undefined;
@@ -1327,6 +1365,100 @@ export interface CharacterPetEquipment {
   readonly world_share_pet_equipment_preset?: WorldSharePetEquipmentPreset[] | null | undefined;
   /** 루나 쁘띠 펫 스킬 정보 */
   readonly petite_luna_pet_skill?: PetiteLunaPetSkill[] | undefined;
+  /** 월드 링크 펫1 명 (링크가 없거나 챌린저스 외 월드, 이벤트 기간 외면 null) */
+  readonly world_link_pet_1_name?: string | null | undefined;
+  /** 월드 링크 펫1 닉네임 */
+  readonly world_link_pet_1_nickname?: string | null | undefined;
+  /** 월드 링크 펫1 아이콘 */
+  readonly world_link_pet_1_icon?: string | null | undefined;
+  /** 월드 링크 펫1 설명 */
+  readonly world_link_pet_1_description?: string | null | undefined;
+  /** 월드 링크 펫1 원더 펫 종류 */
+  readonly world_link_pet_1_pet_type?: string | null | undefined;
+  /** 월드 링크 펫1 장착 프리셋 번호 */
+  readonly world_link_pet_1_equipment_preset_no?: number | null | undefined;
+  /** 월드 링크 펫1 장착 정보 */
+  readonly world_link_pet_1_equipment?: PetEquipmentItem | null | undefined;
+  /** 월드 링크 펫1 버프 자동스킬 정보 */
+  readonly world_link_pet_1_auto_skill?: PetAutoSkill | null | undefined;
+  /** 월드 링크 펫1 펫 보유 스킬 */
+  readonly world_link_pet_1_skill?: string[] | null | undefined;
+  /** 월드 링크 펫1 마법의 시간 (KST, 분은 일괄 0) */
+  readonly world_link_pet_1_date_expire?: string | null | undefined;
+  /** 월드 링크 펫1 외형 명 */
+  readonly world_link_pet_1_appearance?: string | null | undefined;
+  /** 월드 링크 펫1 외형 아이콘 */
+  readonly world_link_pet_1_appearance_icon?: string | null | undefined;
+  /** 월드 링크 펫2 명 (링크가 없거나 챌린저스 외 월드, 이벤트 기간 외면 null) */
+  readonly world_link_pet_2_name?: string | null | undefined;
+  /** 월드 링크 펫2 닉네임 */
+  readonly world_link_pet_2_nickname?: string | null | undefined;
+  /** 월드 링크 펫2 아이콘 */
+  readonly world_link_pet_2_icon?: string | null | undefined;
+  /** 월드 링크 펫2 설명 */
+  readonly world_link_pet_2_description?: string | null | undefined;
+  /** 월드 링크 펫2 원더 펫 종류 */
+  readonly world_link_pet_2_pet_type?: string | null | undefined;
+  /** 월드 링크 펫2 장착 프리셋 번호 */
+  readonly world_link_pet_2_equipment_preset_no?: number | null | undefined;
+  /** 월드 링크 펫2 장착 정보 */
+  readonly world_link_pet_2_equipment?: PetEquipmentItem | null | undefined;
+  /** 월드 링크 펫2 버프 자동스킬 정보 */
+  readonly world_link_pet_2_auto_skill?: PetAutoSkill | null | undefined;
+  /** 월드 링크 펫2 펫 보유 스킬 */
+  readonly world_link_pet_2_skill?: string[] | null | undefined;
+  /** 월드 링크 펫2 마법의 시간 (KST, 분은 일괄 0) */
+  readonly world_link_pet_2_date_expire?: string | null | undefined;
+  /** 월드 링크 펫2 외형 명 */
+  readonly world_link_pet_2_appearance?: string | null | undefined;
+  /** 월드 링크 펫2 외형 아이콘 */
+  readonly world_link_pet_2_appearance_icon?: string | null | undefined;
+  /** 월드 링크 펫3 명 (링크가 없거나 챌린저스 외 월드, 이벤트 기간 외면 null) */
+  readonly world_link_pet_3_name?: string | null | undefined;
+  /** 월드 링크 펫3 닉네임 */
+  readonly world_link_pet_3_nickname?: string | null | undefined;
+  /** 월드 링크 펫3 아이콘 */
+  readonly world_link_pet_3_icon?: string | null | undefined;
+  /** 월드 링크 펫3 설명 */
+  readonly world_link_pet_3_description?: string | null | undefined;
+  /** 월드 링크 펫3 원더 펫 종류 */
+  readonly world_link_pet_3_pet_type?: string | null | undefined;
+  /** 월드 링크 펫3 장착 프리셋 번호 */
+  readonly world_link_pet_3_equipment_preset_no?: number | null | undefined;
+  /** 월드 링크 펫3 장착 정보 */
+  readonly world_link_pet_3_equipment?: PetEquipmentItem | null | undefined;
+  /** 월드 링크 펫3 버프 자동스킬 정보 */
+  readonly world_link_pet_3_auto_skill?: PetAutoSkill | null | undefined;
+  /** 월드 링크 펫3 펫 보유 스킬 */
+  readonly world_link_pet_3_skill?: string[] | null | undefined;
+  /** 월드 링크 펫3 마법의 시간 (KST, 분은 일괄 0) */
+  readonly world_link_pet_3_date_expire?: string | null | undefined;
+  /** 월드 링크 펫3 외형 명 */
+  readonly world_link_pet_3_appearance?: string | null | undefined;
+  /** 월드 링크 펫3 외형 아이콘 */
+  readonly world_link_pet_3_appearance_icon?: string | null | undefined;
+  /**
+   * 월드 링크 펫 장착 아이템 프리셋 정보 (링크가 없거나 챌린저스 외 월드, 이벤트 기간 외면 null).
+   * 포털 스펙은 객체로 적지만, 스펙 정의가 같은 `world_share_pet_equipment_preset` 은 2026-11-24 실측에서 배열로 왔다.
+   * 실 API로 확인하기 전이라 배열과 객체를 모두 받는다. 쓸 때는 `Array.isArray()` 로 구분한다.
+   */
+  readonly world_link_pet_equipment_preset?:
+    | WorldSharePetEquipmentPreset[]
+    | WorldSharePetEquipmentPreset
+    | null
+    | undefined;
+  /** 월드 링크 루나 쁘띠 펫 스킬 정보 */
+  readonly world_link_petite_luna_pet_skill?: PetiteLunaPetSkill[] | null | undefined;
+  /** 펫 외형 슬롯 활성 여부 ("0": 비활성, "1": 활성) */
+  readonly pet_look_slot_activate_flag?: string | null | undefined;
+  /** 펫 외형 적용 여부 ("0": OFF, "1": ON) */
+  readonly pet_look_apply_flag?: string | null | undefined;
+  /** 펫1 외형 슬롯 정보 */
+  readonly pet_1_look?: PetLookSlot | null | undefined;
+  /** 펫2 외형 슬롯 정보 */
+  readonly pet_2_look?: PetLookSlot | null | undefined;
+  /** 펫3 외형 슬롯 정보 */
+  readonly pet_3_look?: PetLookSlot | null | undefined;
 }
 
 // ─── GET /maplestory/v1/character/skill ──────────────────────────────────────
@@ -1576,12 +1708,16 @@ export interface CharacterHexaMatrixStat {
   readonly character_hexa_stat_core_2: HexaStatCore[];
   /** HEXA 스탯 III 코어 정보 */
   readonly character_hexa_stat_core_3: HexaStatCore[];
+  /** HEXA 스탯 IV 코어 정보 */
+  readonly character_hexa_stat_core_4?: HexaStatCore[] | null | undefined;
   /** 프리셋 HEXA 스탯 I 코어 정보 */
   readonly preset_hexa_stat_core: HexaStatCore[];
   /** 프리셋 HEXA 스탯 II 코어 정보 */
   readonly preset_hexa_stat_core_2: HexaStatCore[];
   /** 프리셋 HEXA 스탯 III 코어 정보 */
   readonly preset_hexa_stat_core_3: HexaStatCore[];
+  /** 프리셋 HEXA 스탯 IV 코어 정보 */
+  readonly preset_hexa_stat_core_4?: HexaStatCore[] | null | undefined;
 }
 
 // ─── GET /maplestory/v1/character/dojang ─────────────────────────────────────

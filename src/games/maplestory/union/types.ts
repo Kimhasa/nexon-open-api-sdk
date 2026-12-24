@@ -12,8 +12,11 @@ export interface Union {
   readonly union_artifact_level: number;
   /** 보유 아티팩트 경험치 */
   readonly union_artifact_exp: number;
-  /** 보유 아티팩트 포인트 */
-  readonly union_artifact_point: number;
+  /**
+   * 보유 아티팩트 포인트
+   * @deprecated 2026년 12월 17일 점검 이후 사용하지 않는 항목이다. 12월 17일 이전 데이터는 그때 쌓인 값으로, 이후 데이터는 null로 온다 (포털 스펙 설명 기준, 실 API 확인 전).
+   */
+  readonly union_artifact_point: number | null;
 }
 
 // ─── GET /maplestory/v1/user/union-raider ────────────────────────────────────
@@ -120,9 +123,15 @@ export interface UnionArtifactEffect {
 export interface UnionArtifactCrystal {
   /** 아티팩트 크리스탈 명 */
   readonly name: string;
-  /** 능력치 유효 여부 ("0": 유효, "1": 유효하지 않음) */
-  readonly validity_flag: string;
-  /** 능력치 유효 기간 ("expired": 만료, null: 무제한) (KST) */
+  /**
+   * 능력치 유효 여부 ("0": 유효, "1": 유효하지 않음)
+   * @deprecated 2026년 12월 17일 점검 이후 사용하지 않는 항목이다. 12월 17일 이전 데이터는 그때 쌓인 값으로, 이후 데이터는 null로 온다 (포털 스펙 설명 기준, 실 API 확인 전).
+   */
+  readonly validity_flag: string | null;
+  /**
+   * 능력치 유효 기간 (KST). 2026년 12월 17일 이전 데이터에서만 "expired" 가 만료, null 이 무제한을 뜻한다
+   * @deprecated 2026년 12월 17일 점검 이후 사용하지 않는 항목이다. 이후 데이터는 항상 null로 오므로 null을 무제한으로 읽으면 안 된다 (포털 스펙 설명 기준, 실 API 확인 전).
+   */
   readonly date_expire: string | null;
   /** 아티팩트 크리스탈 등급 */
   readonly level: number;
@@ -132,6 +141,30 @@ export interface UnionArtifactCrystal {
   readonly crystal_option_name_2: string;
   /** 아티팩트 크리스탈 세 번째 옵션 명 */
   readonly crystal_option_name_3: string;
+}
+
+/** 아티팩트 프리셋의 크리스탈 */
+export interface UnionArtifactPresetCrystal {
+  /** 아티팩트 크리스탈 명 */
+  readonly name: string;
+  /** 아티팩트 크리스탈 등급 */
+  readonly level: number;
+  /** 아티팩트 크리스탈 첫 번째 옵션 명 */
+  readonly crystal_option_name_1: string;
+  /** 아티팩트 크리스탈 두 번째 옵션 명 */
+  readonly crystal_option_name_2: string;
+  /** 아티팩트 크리스탈 세 번째 옵션 명 */
+  readonly crystal_option_name_3: string;
+}
+
+/** 아티팩트 프리셋 한 개의 정보 */
+export interface UnionArtifactPreset {
+  /** 아티팩트 효과 정보 */
+  readonly union_artifact_effect: readonly UnionArtifactEffect[];
+  /** 아티팩트 크리스탈 정보 */
+  readonly union_artifact_crystal: readonly UnionArtifactPresetCrystal[];
+  /** 잔여 아티팩트 AP */
+  readonly union_artifact_remain_ap: number;
 }
 
 /** 유니온 아티팩트 정보 */
@@ -144,6 +177,14 @@ export interface UnionArtifact {
   readonly union_artifact_crystal: readonly UnionArtifactCrystal[];
   /** 잔여 아티팩트 AP */
   readonly union_artifact_remain_ap: number;
+  /** 적용 중인 프리셋 번호 */
+  readonly use_preset_no?: number | null | undefined;
+  /** 아티팩트 프리셋 1번 정보 */
+  readonly union_artifact_preset_1?: UnionArtifactPreset | null | undefined;
+  /** 아티팩트 프리셋 2번 정보 */
+  readonly union_artifact_preset_2?: UnionArtifactPreset | null | undefined;
+  /** 아티팩트 프리셋 3번 정보 */
+  readonly union_artifact_preset_3?: UnionArtifactPreset | null | undefined;
 }
 
 // ─── GET /maplestory/v1/user/union-champion ──────────────────────────────────

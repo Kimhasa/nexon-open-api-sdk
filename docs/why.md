@@ -234,6 +234,14 @@ AI 코딩 도구에 이 라이브러리를 알려 주는 방법은 [AI 코딩 �
 - EA SPORTS FC 온라인 `getAllMatchList` — 넥슨에서 API 제공을 종료했습니다.
 - EA SPORTS FC 온라인 `getSeasonIdMeta` — API Key 없이 접근 가능한 정적 파일로 별도 확인했습니다.
 
+**2026년 12월에 추가한 항목**
+
+아래 항목은 NEXON Open API 포털 스펙을 기준으로 만들었으며, 실서버 응답과는 아직 대조하지 못했습니다.
+
+- 마비노기 캐릭터 목록(`character.getList`)과 던전 보상 조회(`dungeon.listRewards`, `dungeon.listSharedRewards`)
+- 메이플스토리의 새 응답 항목(월드 링크 펫, 펫 외형 슬롯, HEXA 스탯 IV 코어, 어센틱 스펙트럼, 유니온 아티팩트 프리셋)
+- 메이플스토리M의 새 응답 항목(스타포스 추가효과 `starforce_bonus_option`, 월드 공유 펫 여부 `pet_1_world_share` ~ `pet_3_world_share`)
+
 **한계** — 캐릭터마다 가진 데이터가 달라서, 처음 보는 장비·펫·스킬 구성에서는 또 다른 `null`이 나올 수 있습니다. 넥슨이 응답을 바꿀 수도 있습니다. 응답이 타입과 다르면 [이슈](https://github.com/Kimhasa/nexon-open-api-sdk/issues)로 알려 주세요 ([FAQ](faq.md#응답이-실제-게임과-달라요)).
 
 검증 절차는 [CONTRIBUTING.md](../CONTRIBUTING.md#실서버-확인)에 있습니다.

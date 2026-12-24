@@ -13,9 +13,34 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
 
 ### Added
 
+- **마비노기** 포털 스펙 변경(2026-12-11) 반영 (API 5개 → 8개). 포털 스펙 기준이며 실 API는 아직 확인하지 않았다.
+  - 내 캐릭터 목록 `character.getList()`
+  - 던전 개인 보상 획득 내역 `dungeon.listRewards()`
+  - 던전 공용 상자 분배 보상 획득 내역 `dungeon.listSharedRewards()`
+  - 마비노기 전용 식별자 타입 `MabinogiOCID`. 캐릭터 목록이 돌려주는 `ocid` 와 던전 보상 조회에 넣는 `ocid` 가 이 타입이다. 메이플스토리의 `OCID` 와는 다른 타입이라 서로 바꿔 넣을 수 없다
+  - 던전 보상 조회는 `date` 와 `cursor` 를 요청 전에 검사한다. `date` 는 달력에 있는 `YYYY-MM-DD` 날짜여야 하고, 스펙이 조회 시작일로 적은 2026-12-10보다 이르면 안 된다. 빈 문자열인 `date` 나 `cursor` 도 `NexonBadRequestError`(`OPENAPI00004`)로 알린다
+  - 실 API 스크립트 `yarn test:mabinogi` 가 새 메서드 3개를 함께 호출한다
+- **메이플스토리** 포털 스펙 변경(2026-12-17) 반영. 새 필드는 모두 optional이라 기존 코드는 그대로 동작한다. 포털 스펙 기준이며 실 API는 아직 확인하지 않았다.
+  - 장착 펫 `character.getPetEquipment()` — 월드 링크 펫 `world_link_pet_1_*` ~ `world_link_pet_3_*`, `world_link_pet_equipment_preset`, `world_link_petite_luna_pet_skill`, 펫 외형 슬롯 `pet_look_slot_activate_flag`, `pet_look_apply_flag`, `pet_1_look` ~ `pet_3_look`
+  - HEXA 스탯 `character.getHexaMatrixStat()` — HEXA 스탯 IV 코어 `character_hexa_stat_core_4`, `preset_hexa_stat_core_4`
+  - 장착 심볼 `character.getSymbolEquipment()` — 어센틱 스펙트럼 `symbol_authentic_spectrum`
+  - 유니온 아티팩트 `union.getArtifact()` — 적용 중인 프리셋 번호 `use_preset_no`, 프리셋 정보 `union_artifact_preset_1` ~ `_3`
+  - 연무장 `battlePractice.getCharacterInfo()` — 월드 링크 펫 `world_link_pet_*`, `world_link_petite_luna_pet_skill`, HEXA 스탯 IV 코어 `character_hexa_stat_core_4`
+  - 새 타입 `PetLookSlot`, `SymbolAuthenticSpectrum`, `CharacterSymbolInfo`, `UnionArtifactPreset`, `UnionArtifactPresetCrystal`
+  - `world_link_pet_equipment_preset` 은 객체와 배열을 모두 받는다. 포털 스펙은 객체로 적지만, 스펙 정의가 같은 `world_share_pet_equipment_preset` 이 2026-11-24 실측에서 배열로 왔기 때문이다. `null` 이 아니면 `Array.isArray()` 로 구분한다
+  - `pet_activate_flag` 설명에 코드값 `"2"`(월드 링크 펫)를 추가했다
+  - 새 필드를 런타임 응답 shape 검증(`responseValidation`)과 테스트 fixture에 반영했다
 - **메이플스토리M** 포털 스펙 변경(2026-12-03) 반영. 모두 optional 필드라 기존 코드는 그대로 동작한다.
   - 장착 장비 `character.getItemEquipment()` — 스타포스 추가효과 `starforce_bonus_option` (장비 프리셋 포함)
   - 장착 펫 `character.getPetEquipment()` — 월드 공유 펫 여부 `pet_1_world_share` ~ `pet_3_world_share`
+
+### Changed
+
+- **메이플스토리** 유니온의 두 필드가 `null` 을 허용한다. `Union.union_artifact_point` 는 `number` 에서 `number | null` 로, `UnionArtifactCrystal.validity_flag` 는 `string` 에서 `string | null` 로 바뀐다. 포털 스펙(2026-12-17)에 따르면 2026년 12월 17일 점검 이후 데이터에서는 이 값이 `null` 로 온다. TypeScript에서 이 값을 숫자나 문자열로 바로 쓰던 코드는 `null` 검사가 필요하다. 포털 스펙 기준이며 실 API는 아직 확인하지 않았다.
+
+### Deprecated
+
+- **메이플스토리** 유니온 `union.getUnion()` 의 `union_artifact_point`, 유니온 아티팩트 `union.getArtifact()` 의 크리스탈 필드 `validity_flag` 와 `date_expire`. 포털 스펙에 따르면 2026년 12월 17일 점검 이후 사용하지 않는 항목이다. 12월 17일 이전 데이터에는 그때 쌓인 값이 오고, 이후 데이터에는 `null` 이 온다. `date_expire` 는 이후 데이터에서 항상 `null` 이므로 `null` 을 무제한으로 읽으면 안 된다 (JSDoc `@deprecated` 표시, 런타임 경고 없음).
 
 ## [0.2.0] - 2026-11-25
 

@@ -247,16 +247,36 @@ class Analyzer {
     }
     shape.types = [...new Set(shape.types)].sort(compareText);
     const structured = present.filter((part) => primitive(part) === undefined);
-    if (structured.length > 1 || (structured.length > 0 && shape.types.length > 1)) {
+    const isList = (part: ts.Type): boolean =>
+      this.checker.isArrayType(part) || this.checker.isTupleType(part);
+    const list = structured.find(isList);
+    const single = structured.find((part) => !isList(part));
+    // `T | T[]` 는 넥슨이 객체로도 배열로도 돌려주는 응답이다. 어느 쪽으로 와도 필드를 대조할 수 있게 둘 다 읽는다.
+    const singleOrList =
+      structured.length === 2 &&
+      shape.types.length === 2 &&
+      list !== undefined &&
+      single !== undefined &&
+      this.checker.getIndexTypeOfType(list, ts.IndexKind.Number) === single;
+    if (
+      !singleOrList &&
+      (structured.length > 1 || (structured.length > 0 && shape.types.length > 1))
+    ) {
       shape.unsupported = this.checker.typeToString(type);
       return shape;
     }
-    const [base] = structured;
-    if (!base || shape.unsupported) return shape;
-    if (shape.types.includes('array')) {
-      const items = this.checker.getIndexTypeOfType(base, ts.IndexKind.Number);
+    if (structured.length === 0 || shape.unsupported) return shape;
+    const listBase = singleOrList
+      ? list
+      : shape.types.includes('array')
+        ? structured[0]
+        : undefined;
+    const base = singleOrList ? single : listBase ? undefined : structured[0];
+    if (listBase) {
+      const items = this.checker.getIndexTypeOfType(listBase, ts.IndexKind.Number);
       if (items) shape.items = this.shape(items, at);
-    } else if (shape.types.includes('object')) {
+    }
+    if (base && shape.types.includes('object')) {
       if (this.checker.getIndexInfosOfType(base).length > 0) {
         shape.unsupported = `인덱스 시그니처: ${this.checker.typeToString(base)}`;
         return shape;
