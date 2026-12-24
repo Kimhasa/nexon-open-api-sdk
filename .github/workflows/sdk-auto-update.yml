@@ -152,6 +152,7 @@ jobs:
                 "Bash(corepack yarn type-check)", "Bash(corepack yarn lint)", "Bash(corepack yarn lint:fix)",
                 "Bash(corepack yarn test)", "Bash(corepack yarn build)", "Bash(corepack yarn examples:check)",
                 "Bash(corepack yarn docs:llms)", "Bash(corepack yarn docs:llms:check)",
+                "Bash(corepack yarn prose:check)", "Bash(corepack yarn prose:check --summary)",
                 "Bash(corepack yarn specs:coverage)", "Bash(corepack yarn specs:coverage *)",
                 "Bash(corepack yarn specs:drift)", "Bash(corepack yarn specs:drift *)",
                 "Bash(git status)", "Bash(git status --short)",

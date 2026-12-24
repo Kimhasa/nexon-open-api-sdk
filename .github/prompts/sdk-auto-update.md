@@ -47,6 +47,7 @@
   - `retirement-notice`와 `null-notice`: 스펙 설명이 알린 미사용이나 null 응답이 SDK에 없다. 위의 설명 변경과 같은 방법으로 반영한다.
   - `enum-mismatch`: 목록 밖의 값도 받는 타입(`'연' | (string & {})`)의 자동 완성 후보가 스펙 enum과 다르다.
 - drift 보고서에 "낡은 baseline"이 나오면 요약의 "사람이 할 일"에 항목을 적는다. `specs/`는 고칠 수 없다.
+- `corepack yarn prose:check`로 새로 쓴 주석, 문서, 메시지에 가운뎃점이나 줄표가 들어가지 않았는지 확인한다. 하나라도 있으면 CI가 실패한다. 포털 설명을 옮겨 적을 때도 쉼표, "와/과", 괄호, 쌍점이나 문장 나누기로 바꾼다. `llms-full.txt`에 나온 항목은 원본 JSDoc을 고친다.
 - 새 오퍼레이션을 추가했다면 `corepack yarn specs:coverage --game <slug>`로 빠진 경로가 없는지 확인한다.
 
 다음은 직접 하지 않는다. 편집이 끝나면 워크플로가 샌드박스 밖에서 실행한다.

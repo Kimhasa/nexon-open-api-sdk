@@ -31,6 +31,7 @@ jobs:
           - { name: Examples, command: 'examples:check' }
           - { name: LLM Docs, command: 'docs:llms:check' }
           - { name: Format, command: 'format:check' }
+          - { name: Prose, command: 'prose:check' }
           - { name: Spec Drift, command: 'specs:drift --strict' }
     steps:
       - uses: actions/checkout@v7
