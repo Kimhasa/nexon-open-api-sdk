@@ -46,7 +46,7 @@ const basic = await client.maplestory.character.getBasic({ ocid });
 - `yarn test:{game}` 은 구현된 게임마다 하나씩 15개다 (`test:maplestory`, `test:maplestory-m`, `test:maplestory-sea`, `test:maplestory-tw`, `test:fconline`, `test:first-descendant`, `test:mabinogi-heroes`, `test:sudden-attack`, `test:kartrider`, `test:baram`, `test:mabinogi`, `test:baram-yeon`, `test:v4`, `test:hit2`, `test:platform`). 필요한 환경변수는 `.env.example` 참고.
 - `yarn release` 는 `package.json` 의 `version` 을 바꾸지 않는다. 버전은 직접 올리고 태그(`v{version}`)를 만든다. 태그를 push하면 CI도 `npm publish` 를 실행하므로 두 경로를 같은 버전에 함께 쓰지 않는다.
 
-**코드 변경 후 반드시**: `yarn type-check` → `yarn lint` → `yarn test` → `yarn build` → `yarn check:exports` → `yarn examples:check` → `yarn docs:llms:check` 순서로 확인. 공개 메서드나 JSDoc 첫 줄을 바꿨으면 `yarn docs:llms` 로 `llms-full.txt` 를 다시 만든다. 게임 API를 추가·수정했다면 `yarn specs:coverage` 로 스펙 대비 경로도 확인한다.
+**코드 변경 후 반드시**: `yarn type-check` → `yarn lint` → `yarn test` → `yarn build` → `yarn check:exports` → `yarn examples:check` → `yarn docs:llms:check` → `yarn format:check` 순서로 확인. 공개 메서드나 JSDoc 첫 줄을 바꿨으면 `yarn docs:llms` 로 `llms-full.txt` 를 다시 만든다. 게임 API를 추가·수정했다면 `yarn specs:coverage` 로 스펙 대비 경로도 확인한다.
 
 - 줄 끝은 `.gitattributes` 로 LF 고정이다 (Windows `core.autocrlf=true` 에서도 `format:check` 통과). `specs/openapi/*.yaml` 은 포털 원문을 바이트 그대로 보존하므로 `-text` 이고 Prettier 대상에서도 빠진다 (`.prettierignore`).
 
@@ -174,10 +174,10 @@ NexonError (base)
 - **식별자 마스킹** → 넥슨이 주는 식별자(ocid·ouid·길드)의 뒤 32자는 API Key 뒤 32자와 같을 수 있다(넥슨 AI 가이드). 로그·에러 메시지·E2E 출력에는 `maskIdentifier`/`maskIdentifiers`(`src/core/http/mask.ts`)로 앞 8자만 남긴다
 - **에러 분류** → OPENAPI 에러 코드 기반 서브클래스 분류 (`classify-error.ts`)
 - **SDK 경계 입력 검증** → `src/core/validation/input.ts` 의 공용 헬퍼를 사용한다. 게임별 조건과 상수는 해당 게임에 두고 `NexonBadRequestError` (`OPENAPI00004`)로 알린다.
-- **신규 게임 공개 export** → 게임의 `index.ts` 에 게임별 접두어가 있는 Client, sub-client, 공개 타입을 내보낸다. 루트 진입점도 게임별 `index.ts` 를 재노출한다.
-- **엔드포인트 URL** → 두 방식이 공존한다. 한 게임 안에서는 한 방식만 쓴다
+- **공개 export** → 게임의 `index.ts` 가 Client, 모든 sub-client, 공개 메서드와 응답이 참조하는 타입(OCID 같은 식별자 타입 포함), 허용 값 목록 상수를 내보낸다. 루트는 15개 게임 모두 `export * from './games/{dir}/index.js'` 로 다시 내보낸다. `shapes.ts`, `endpoints.ts`, `input.ts` 는 내부용이라 내보내지 않는다. 누락은 `tests/unit/games/sub-path-exports.test.ts` 가 막는다.
+- **엔드포인트 URL** → 두 방식이 공존한다
   - 메이플 계열(KMS, M, SEA): sub-client마다 `private static readonly BASE = 'https://open.api.nexon.com/{prefix}/v1'` 상수를 두고 `` `${Xxx.BASE}/character/basic` `` 로 조립. 게임 진입 클라이언트는 `this.buildUrl('id')` 사용
-  - FC Online: `fc-online/endpoints.ts` 에 `as const` 객체로 모아 관리 (`/static/...`, CDN처럼 host 경로가 여러 갈래일 때 적합)
+  - FC Online: `/fconline/v1/...` 은 `buildUrl()` 로 조립하고, 경로 꼴이 다른 정적 메타데이터(`/static/...`)와 CDN 이미지 주소만 `fc-online/endpoints.ts` 에 `as const` 객체로 둔다
 - **새 게임 추가 시** → `API_METADATA`에 엔트리 추가 필수. 키는 path prefix와 같게 한다 (`maplestory`, `maplestorym`, `maplestorysea`, `fconline`)
 
 ## API 버전 관리
@@ -197,7 +197,7 @@ NexonError (base)
 - `responseValidation: true` 옵션으로 활성화 (warn-only, opt-in)
 - `shapes.ts`에 shape descriptor 정의 → `HttpClient.get()` 3번째 param으로 전달
 - 배열 응답은 `arrayOf(itemShape)` (`src/core/validation/response-shape.ts`), 단일 객체도 배열로 받는 응답은 `arrayOf(itemShape, { allowSingleObject: true })`
-- 현황: 구현된 모든 게임에 적용 (KMS·M·SEA·FC)
+- 현황: 구현된 15개 게임 전부에 적용. 응답 타입과 shape의 일치는 `tests/unit/specs/response-shapes.test.ts` 가 확인한다
 
 ### HttpClient 요청별 옵션
 
@@ -359,7 +359,7 @@ Base URL: `https://open.api.nexon.com/`
 - `client.maplestorym` 은 소문자 `m` 이다 (`maplestoryM` 아님).
 - FC는 디렉토리(`fc-online`)와 sub-path(`fconline`)가 다르다. 나머지 게임은 같다.
 - FC의 18은 HTTP 메서드 16 + 이미지 URL 헬퍼 2. 헬퍼 2개가 포털의 이미지 4경로를 담당하며 호스트는 CDN `fco.dn.nexoncdn.co.kr` 이다 (`open.api.nexon.com` 은 400). `getAllMatchList` (`/fconline/v1/match`)와 `getSeasonIdMeta` (`/static/fconline/meta/seasonid.json`)는 넥슨이 제공 종료를 알려 deprecated이고 포털 스펙에 없다 (`specs:coverage` 의 "SDK에만 있음" 2개).
-- FC `getMaxDivision` 은 스펙(단일 객체)과 달리 매치 종류별 배열로 정규화하고, `getSeasonMeta` 는 실응답의 `seasonid`(문자열)를 스펙 형태 `seasonId`(정수)로 맞춘다. 이런 의도적 차이는 `specs/drift-baseline.json` 에 이유와 함께 기록한다.
+- FC `getMaxDivision` 은 스펙(단일 객체)과 달리 매치 종류별 배열로 정규화하고, `getSeasonMeta` 는 실응답의 `seasonid`(문자열)를 스펙 형태 `seasonId`(정수)로 맞춘다. 공개 반환 타입이 스펙과 달라지는 차이(`getMaxDivision`)는 `specs/drift-baseline.json` 에 이유와 함께 기록한다. `getSeasonMeta` 와 영웅전 랭킹처럼 받은 응답의 형태만 다르고 반환 타입은 스펙과 같은 변환은 `specs:drift` 에 잡히지 않으므로 코드 주석에 실측 날짜와 함께 남긴다.
 - **Path prefix는 포털 slug와 같다** (`heroes`, `kartrush`, `baram`, `baramy` 등). 포털은 모르는 slug에도 200(목록 페이지)을 돌려주므로 slug는 `specs/openapi/index.json` 에서 확인한다.
 - `platform` 의 경로는 `/platform/openapi/v1/notice` 로 `{prefix}/v1/{path}` 꼴이 아니다 (`buildUrl('notice', 'openapi/v1')`).
 - 일부 경로는 `v1` 이 아니다 (예: 영웅전 V2 캐릭터 API, KMS `/maplestory/legacy/ouid`, 정적 메타 `/static/{prefix}/meta/...`). 경로는 항상 스펙 YAML에서 그대로 가져온다.
@@ -375,7 +375,7 @@ Base URL: `https://open.api.nexon.com/`
 
 2026-12-24 기준 포털 14개 게임 + platform의 API **272개를 모두 SDK가 지원**한다 (`yarn specs:coverage` 272/272, CI `specs:drift --strict` 통과). 2026-11-24의 270개에서 마비노기 3개가 늘고 FC `seasonid.json` 1개가 포털에서 빠졌다.
 
-**실 API 검증**: 2026-11-24 게임별 개발 단계 API Key로 `yarn test:deep` 을 돌렸다. 공개 캐릭터 42명(게임별 2~6명)으로 HTTP 메서드 263/267개를 부르고, 응답을 SDK 타입과 중첩 필드까지 비교해 차이 0건을 확인했다. 2026-12-24에 반영한 마비노기 API 3개(캐릭터 목록, 던전 보상 2개)와 메이플스토리 새 필드는 포털 스펙으로만 만들었고 실 API로는 아직 확인하지 못했다. 2026-11-24에 부르지 못한 메서드는 FC `getTradeList`(API Key 소유 계정의 기록만), KMS `getLegacyOuid`(이전 API Key 필요), 제공이 끝난 FC `getAllMatchList`, 정적 파일만 `test:live` 로 확인한 FC `getSeasonIdMeta` 다.
+**실 API 검증**: 2026-11-24 게임별 개발 단계 API Key로 `yarn test:deep` 을 돌렸다. 공개 캐릭터 42명(게임별 2~6명)으로 HTTP 메서드 263/267개를 부르고, 응답을 SDK 타입과 중첩 필드까지 비교해 차이 0건을 확인했다. 2026-12-24에 반영한 마비노기 API 3개(캐릭터 목록, 던전 보상 2개), 메이플스토리와 메이플스토리M의 새 필드는 포털 스펙으로만 만들었고 실 API로는 아직 확인하지 못했다. 메이플스토리, MapleStorySEA, MapleStoryTaiwan에서 2026-12-24에 넓힌 null 허용도 공개된 다른 라이브러리의 응답 기록을 근거로 했으므로 실 API 확인이 필요하다. 2026-11-24에 부르지 못한 메서드는 FC `getTradeList`(API Key 소유 계정의 기록만), KMS `getLegacyOuid`(이전 API Key 필요), 제공이 끝난 FC `getAllMatchList`, 정적 파일만 `test:live` 로 확인한 FC `getSeasonIdMeta` 다.
 
 - **포털 스펙은 실제 응답과 다를 수 있다.** 실측에서 null 허용 누락 500여 곳, 이름이 다른 필드(예: `scroll_upgradable_count` ↔ 실제 `scroll_upgradeable_count`), 타입 차이가 나왔다. 타입은 실제 응답을 따르고 근거는 `specs/drift-baseline.json` 에 둔다. 키가 있으면 새 타입도 `yarn test:deep` 으로 확인한다.
 - **없는 이름 조회:** 넥슨은 `OPENAPI00004` 를 돌려준다. 이름 조회 메서드는 `src/core/errors/name-lookup.ts` 의 `lookupByName` 으로 감싸 `NexonNotFoundError` 를 던진다. 새 게임의 이름 조회도 같은 방식을 쓴다.
@@ -432,7 +432,7 @@ Co-Authored-By: {작업한 모델명} <noreply@anthropic.com>
 
 ```ts
 access_flag: string; // "true" | "false" (boolean이 아닌 문자열)
-liberation_quest_clear: string; // "0": 미완료, "1": 제네시스 해방, "2": 데스티니 1차 해방
+liberation_quest_clear: string; // "0": 미완료, "1": 제네시스 무기 해방, "2": 데스티니 무기 1차 해방, "3": 데스티니 무기 2차 초월
 ```
 
 ---
