@@ -126,8 +126,9 @@ jobs:
           # Claude 권한 문법에서 //는 절대 경로다. Edit 규칙이 Write에도 적용된다.
           # https://code.claude.com/docs/en/permissions#read-and-edit
           # Bash 허용 목록에는 sandbox(네트워크 없음, 작업 폴더만 쓰기, Unix 소켓 차단)에서 실제로 도는 명령만 둔다.
-          # format·format:check(Prettier가 sandbox의 보호용 파일을 읽지 못함)와 check:exports(npm pack이 홈에 씀)는
-          # sandbox에서 실패하므로 빼고, 아래 "Independently verify" 단계가 비밀값 없이 실행한다.
+          # format·format:check(Prettier가 sandbox의 보호용 파일을 읽지 못함), check:exports(npm pack이 홈에 씀),
+          # specs:diff(GITHUB_OUTPUT에 씀)는 sandbox에서 실패하므로 뺀다. 서식과 게이트는 아래 "Independently verify"
+          # 단계가 비밀값 없이 실행하고, diff 보고서는 위에서 만든 파일로 넘긴다.
           # tsx CLI는 Unix 소켓을 열어 sandbox에서 실패하므로 여기서 쓰는 스크립트는 `node --import tsx` 로 실행한다
           # (package.json). sandbox를 시작하지 못하면 failIfUnavailable 때문에 Bash가 거부되고 Claude는 편집만 한다.
           # .git 경로는 deny에 넣지 않는다. Edit/Read deny 규칙은 sandbox의 쓰기·읽기 거부에
@@ -145,7 +146,7 @@ jobs:
                 "Bash(corepack yarn docs:llms)", "Bash(corepack yarn docs:llms:check)",
                 "Bash(corepack yarn specs:coverage)", "Bash(corepack yarn specs:coverage *)",
                 "Bash(corepack yarn specs:drift)", "Bash(corepack yarn specs:drift *)",
-                "Bash(corepack yarn specs:diff)", "Bash(git status)", "Bash(git status --short)",
+                "Bash(git status)", "Bash(git status --short)",
                 "Bash(git diff)", "Bash(git diff --stat)", "Bash(git log)", "Bash(git log -5)", "Bash(git show)"
               ],
               deny: [

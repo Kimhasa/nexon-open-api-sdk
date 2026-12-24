@@ -247,7 +247,7 @@
     "specs:fetch": "tsx scripts/specs-fetch.ts",
     "specs:check": "tsx scripts/specs-check.ts",
     "specs:coverage": "node --import tsx scripts/specs-coverage.ts",
-    "specs:diff": "node --import tsx scripts/specs-diff.ts",
+    "specs:diff": "tsx scripts/specs-diff.ts",
     "specs:drift": "node --import tsx scripts/specs-drift.ts",
     "specs:notices": "tsx scripts/specs-notices.ts",
     "release": "yarn build && yarn test && npm publish",
