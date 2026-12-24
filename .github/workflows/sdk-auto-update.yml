@@ -85,8 +85,24 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y bubblewrap socat
+          # Claude Code의 Bash sandbox는 bubblewrap 안에서 apply-seccomp가 user namespace를 한 번 더 만들어 시작한다.
+          # Ubuntu는 권한 없는 user namespace의 capability를 AppArmor로 두 군데서 제거하므로 둘 다 푼다.
+          #   1) sysctl: 프로필이 없는 프로세스가 만든 user namespace
+          #   2) bwrap-userns-restrict 프로필: bwrap이 실행한 프로세스(unpriv_bwrap)의 capability 전부
+          # 2)가 남아 있으면 모든 Bash 호출이 `apply-seccomp: write /proc/self/setgroups ... Permission denied` 로
+          # 실패한다 (Ubuntu 26.04 runner, 2026-12-24 실측). 둘은 runner VM의 호스트 정책이고, sandbox가 거는
+          # 제한(네트워크 차단, 쓰기 제한, Unix 소켓·user namespace 차단)은 그대로다. 자세한 내용은 specs/README.md 참고.
           if [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          if [ -f /etc/apparmor.d/bwrap-userns-restrict ]; then
+            sudo apparmor_parser -R /etc/apparmor.d/bwrap-userns-restrict || true
+          fi
+          # sandbox가 필요로 하는 조건(bwrap 안에서 user namespace 생성)을 미리 확인한다. 실패해도 Claude는
+          # 편집만으로 진행하고 아래 게이트가 검증하므로, job을 멈추지 않고 경고만 남긴다.
+          if ! bwrap --unshare-user --unshare-pid --ro-bind / / --dev /dev --proc /proc -- \
+            unshare --user --map-root-user true; then
+            echo '::warning::Claude Bash sandbox를 시작할 수 없습니다. Claude는 검사 명령 없이 편집만 수행합니다. specs/README.md의 워크플로 운영 항목을 확인하세요.'
           fi
 
       - name: Install dependencies and generate reports
@@ -94,7 +110,9 @@ jobs:
         id: prepare
         env:
           CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL || 'claude-sonnet-5-5' }}
-          CLAUDE_MAX_TURNS: ${{ vars.CLAUDE_MAX_TURNS || '80' }}
+          # claude-code-action은 성공한 실행도 턴 수가 이 값을 넘으면 실패로 처리한다.
+          # 필드 80여 개를 반영한 2026-12-21 실행이 97턴이었다. 검사 명령을 돌리고 고치는 턴까지 여유를 둔다.
+          CLAUDE_MAX_TURNS: ${{ vars.CLAUDE_MAX_TURNS || '300' }}
         run: |
           [[ "$CLAUDE_MODEL" =~ ^[a-zA-Z0-9._:-]+$ && "$CLAUDE_MAX_TURNS" =~ ^[1-9][0-9]*$ ]]
           npm install --global corepack@0.36.0
@@ -107,9 +125,11 @@ jobs:
 
           # Claude 권한 문법에서 //는 절대 경로다. Edit 규칙이 Write에도 적용된다.
           # https://code.claude.com/docs/en/permissions#read-and-edit
-          # GitHub 호스팅 runner에서는 sandbox가 apply-seccomp setgroups 오류로 Bash를 시작하지 못한다
-          # (2026-11-24, 미문서화). 이때 failIfUnavailable 때문에 Bash가 거부되고 Claude는 편집만 한다.
-          # 검증은 아래 "Independently verify" 단계가 비밀값 없이 수행한다. 자세한 내용은 specs/README.md 참고.
+          # Bash 허용 목록에는 sandbox(네트워크 없음, 작업 폴더만 쓰기, Unix 소켓 차단)에서 실제로 도는 명령만 둔다.
+          # format·format:check(Prettier가 sandbox의 보호용 파일을 읽지 못함)와 check:exports(npm pack이 홈에 씀)는
+          # sandbox에서 실패하므로 빼고, 아래 "Independently verify" 단계가 비밀값 없이 실행한다.
+          # tsx CLI는 Unix 소켓을 열어 sandbox에서 실패하므로 여기서 쓰는 스크립트는 `node --import tsx` 로 실행한다
+          # (package.json). sandbox를 시작하지 못하면 failIfUnavailable 때문에 Bash가 거부되고 Claude는 편집만 한다.
           # .git 경로는 deny에 넣지 않는다. Edit/Read deny 규칙은 sandbox의 쓰기·읽기 거부에
           # 합쳐져, .git/** 를 막으면 git이 쓰는 .git/config.lock 등에서 모든 Bash 호출이 실패한다.
           # .git의 config·hooks는 sandbox가 기본으로 보호하고(https://code.claude.com/docs/en/sandboxing),
@@ -121,11 +141,10 @@ jobs:
                 "Edit(./src/core/metadata/api-metadata.ts)", "Edit(./tests/**)", "Edit(./docs/**)",
                 "Edit(./examples/**)", "Edit(./llms-full.txt)", "Edit(./CHANGELOG.md)", $summary,
                 "Bash(corepack yarn type-check)", "Bash(corepack yarn lint)", "Bash(corepack yarn lint:fix)",
-                "Bash(corepack yarn format:check)", "Bash(corepack yarn format)", "Bash(corepack yarn test)",
-                "Bash(corepack yarn build)", "Bash(corepack yarn check:exports)",
-                "Bash(corepack yarn examples:check)", "Bash(corepack yarn docs:llms)",
-                "Bash(corepack yarn docs:llms:check)",
-                "Bash(corepack yarn specs:coverage)", "Bash(corepack yarn specs:drift)",
+                "Bash(corepack yarn test)", "Bash(corepack yarn build)", "Bash(corepack yarn examples:check)",
+                "Bash(corepack yarn docs:llms)", "Bash(corepack yarn docs:llms:check)",
+                "Bash(corepack yarn specs:coverage)", "Bash(corepack yarn specs:coverage *)",
+                "Bash(corepack yarn specs:drift)", "Bash(corepack yarn specs:drift *)",
                 "Bash(corepack yarn specs:diff)", "Bash(git status)", "Bash(git status --short)",
                 "Bash(git diff)", "Bash(git diff --stat)", "Bash(git log)", "Bash(git log -5)", "Bash(git show)"
               ],
@@ -186,17 +205,22 @@ jobs:
             --strict-mcp-config --mcp-config '{"mcpServers":{}}'
             --disallowedTools "Bash(git push:*),Bash(git commit:*),Bash(git checkout:*),Bash(git reset:*),Bash(git rebase:*),Bash(yarn add:*),Bash(yarn dlx:*),Bash(npx:*),Bash(curl:*),WebFetch,WebSearch"
 
+      # Claude 단계가 실패로 끝나도 게이트를 돌린다. 작업을 마치고 요약까지 쓴 실행이 action의 판정(턴 수 초과 등)만으로
+      # 버려지지 않게 한다. 중간에 끊긴 실행은 요약 파일이 없어 아래에서 걸러진다.
       - name: Independently verify Claude's changes
-        if: steps.claude.outcome == 'success'
+        if: steps.claude.outcome == 'success' || steps.claude.outcome == 'failure'
         id: gates
         env:
           HEAD_SHA: ${{ steps.validate.outputs.sha }}
         run: |
           failed=0
-          # Claude는 러너에서 Bash 샌드박스를 시작하지 못해 yarn format을 직접 실행할 수 없다.
-          # 표 열 너비 같은 서식 차이로 게이트가 실패하지 않도록 게이트 전에 정렬한다.
-          # 문법 오류 등으로 실패하면 아래 format:check 게이트가 잡는다.
-          corepack yarn format > "$RUNNER_TEMP/sdk-format.log" 2>&1 || tail -n 20 "$RUNNER_TEMP/sdk-format.log" >&2
+          # 서식과 llms-full.txt는 도구가 만드는 결과물이고 Claude의 sandbox에서는 Prettier가 돌지 않는다.
+          # 손으로 맞춘 결과가 생성기 출력과 달라 게이트가 실패하지 않도록 게이트 전에 다시 만든다.
+          # 문법 오류 등으로 여기서 실패하면 아래 docs:llms:check, format:check 게이트가 잡는다.
+          for generator in docs:llms format; do
+            log="$RUNNER_TEMP/sdk-generate-${generator//:/-}.log"
+            corepack yarn "$generator" > "$log" 2>&1 || tail -n 20 "$log" >&2
+          done
           printf '| 명령 | 결과 |\n| --- | --- |\n' > "$RUNNER_TEMP/sdk-gates.md"
           for gate in type-check lint format:check test build check:exports examples:check docs:llms:check specs:drift; do
             log="$RUNNER_TEMP/sdk-${gate//:/-}.log"
@@ -208,7 +232,11 @@ jobs:
               failed=1
             fi
           done
-          [[ "$(git rev-parse HEAD)" = "$HEAD_SHA" && -s "$RUNNER_TEMP/claude-summary.md" ]] || failed=1
+          [[ "$(git rev-parse HEAD)" = "$HEAD_SHA" ]] || failed=1
+          if [ ! -s "$RUNNER_TEMP/claude-summary.md" ]; then
+            printf '| 요약 파일 | 없음 (Claude가 작업을 끝내지 못함) |\n' >> "$RUNNER_TEMP/sdk-gates.md"
+            failed=1
+          fi
           if [ "$failed" = 0 ]; then
             git add -A
             git diff --cached --binary --no-ext-diff --no-textconv --no-renames "$HEAD_SHA" > "$RUNNER_TEMP/sdk.patch"
@@ -221,6 +249,7 @@ jobs:
         env:
           CONFIGURED: ${{ steps.auth.outputs.configured }}
           PASSED: ${{ steps.gates.outputs.passed }}
+          CLAUDE_OUTCOME: ${{ steps.claude.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           mkdir "$RUNNER_TEMP/sdk-automation"
@@ -237,6 +266,9 @@ jobs:
               echo '사람 개입 필요. Claude 실행, 변경 범위 또는 검증 게이트를 확인하세요.'
               result=failed
             fi
+            if [ "$CLAUDE_OUTCOME" = failure ]; then
+              printf '\nClaude 실행 단계가 오류로 끝났습니다(턴 한도 초과, API 오류 등). 워크플로 로그에서 원인을 확인하세요.\n'
+            fi
             if [ -f "$RUNNER_TEMP/sdk-gates.md" ]; then
               printf '\n### 검증 결과\n\n'
               cat "$RUNNER_TEMP/sdk-gates.md"
@@ -244,7 +276,9 @@ jobs:
             if [ -f "$RUNNER_TEMP/claude-summary.md" ]; then
               printf '\n### Claude 요약\n\n'
               # 모델이 작성한 내용은 인용문으로 넣고 알림을 유발하는 멘션을 이스케이프한다.
-              head -n 100 "$RUNNER_TEMP/claude-summary.md" | cut -c 1-240 | sed -e 's/[&]/\&amp;/g' -e 's/</\&lt;/g' -e 's/@/\&#64;/g' -e 's/^/> /'
+              # 긴 문장이 중간에 잘리면 코드 표시(`)가 닫히지 않아 코멘트가 깨지므로 줄 길이는 넉넉히 둔다.
+              # 전체 크기는 게시 job이 58,000바이트로 제한한다.
+              head -n 100 "$RUNNER_TEMP/claude-summary.md" | cut -c 1-1000 | sed -e 's/[&]/\&amp;/g' -e 's/</\&lt;/g' -e 's/@/\&#64;/g' -e 's/^/> /'
             fi
             if [ -s "$RUNNER_TEMP/major.md" ]; then
               printf '\n### 사람 판단이 필요한 MAJOR 항목\n\n'
