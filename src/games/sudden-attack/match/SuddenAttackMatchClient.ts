@@ -1,7 +1,7 @@
 import { assertNonEmptyString, assertOneOf } from '../../../core/validation/input.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
 import { SUDDEN_ATTACK_ENDPOINTS } from '../endpoints.js';
-import { MATCH_LIST_SHAPE, MATCH_DETAIL_SHAPE } from '../shapes.js';
+import { SUDDEN_ATTACK_MATCH_LIST_SHAPE, SUDDEN_ATTACK_MATCH_DETAIL_SHAPE } from '../shapes.js';
 import { SUDDEN_ATTACK_MATCH_MODES, SUDDEN_ATTACK_MATCH_TYPES } from './types.js';
 import type {
   SuddenAttackMatchListRequest,
@@ -54,7 +54,7 @@ export class SuddenAttackMatchClient {
     return this.http.get(
       SUDDEN_ATTACK_ENDPOINTS.MATCH,
       { ouid, match_mode, match_type },
-      MATCH_LIST_SHAPE,
+      SUDDEN_ATTACK_MATCH_LIST_SHAPE,
     );
   }
 
@@ -86,7 +86,7 @@ export class SuddenAttackMatchClient {
     return this.http.get(
       SUDDEN_ATTACK_ENDPOINTS.MATCH_DETAIL,
       { match_id: matchId },
-      MATCH_DETAIL_SHAPE,
+      SUDDEN_ATTACK_MATCH_DETAIL_SHAPE,
     );
   }
 }

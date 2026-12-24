@@ -197,6 +197,8 @@ NexonError (base)
 
 - `responseValidation: true` 옵션으로 활성화 (warn-only, opt-in)
 - `shapes.ts`에 shape descriptor 정의 → `HttpClient.get()` 3번째 param으로 전달
+- `expectedKeys: { ... } satisfies ExpectedKeysOf<응답 타입>` 으로 응답 타입에 묶는다. 키가 빠지거나 종류가 다르면 `yarn type-check` 가 실패한다. 이름을 붙인 응답 타입이 없는 식별자 조회(`{ ocid }`, `{ ouid }`)는 묶지 않아도 된다
+- shape 상수 이름은 게임 접두어로 시작한다 (`TW_`, `MABINOGI_` 등. 메이플스토리만 접두어가 없다)
 - 배열 응답은 `arrayOf(itemShape)` (`src/core/validation/response-shape.ts`), 단일 객체도 배열로 받는 응답은 `arrayOf(itemShape, { allowSingleObject: true })`
 - 현황: 구현된 15개 게임 전부에 적용. 응답 타입과 shape의 일치는 `tests/unit/specs/response-shapes.test.ts` 가 확인한다
 
@@ -330,7 +332,10 @@ throw new NexonRateLimitError(
 - `interface`: API 응답/요청 타입
 - `type`: 유니온, 유틸리티 타입
 - `class`: Client 계층
-- `as const`: 엔드포인트 상수 객체
+- `as const`: 엔드포인트 상수 객체, SDK가 검사하는 허용 값 목록. 목록과 유니온 타입은 따로 적지 않고 `type X = (typeof XS)[number]` 로 파생한다
+- 식별자 brand 는 `core/types/branded.ts` 의 `Brand` 하나만 쓴다
+- 운영 중에 늘어나는 값(월드, 직업)을 받고 SDK가 거절하지 않는 요청 필드는 `Alias | (string & {})` 로 연다. 응답 필드에는 쓰지 않는다. `===` 로 좁힌 값이 리터럴 타입이 되지 않아 기존 코드가 깨지기 때문이다
+- 같은 게임 안에서 필드가 겹치는 응답은 `extends Omit<기본 타입, 다른 필드>` 로 줄인다. 게임 사이에서는 합치지 않는다
 - `import type { ... }`: 타입 전용 import 분리 (`verbatimModuleSyntax`)
 - import 경로는 `.js` 확장자 포함 (ESM)
 - `any` 금지 → `unknown` + 타입 가드
@@ -398,6 +403,11 @@ Base URL: `https://open.api.nexon.com/`
 - 자동 페이지네이션 `iterateXxx`/`collectXxx` (DX 원칙): 현재 커서 API는 단일 페이지 메서드다.
 - 런타임 shape 검증의 중첩 필드 확인: 현재는 최상위 키만 본다.
 - 던전앤파이터와 사이퍼즈(네오플 API)는 범위 외.
+- 다음 MAJOR에서 함께 정리할 타입 (지금 바꾸면 사용자 코드가 깨진다)
+  - 응답 배열을 `readonly T[]` 로 통일하고, 이름 없는 인라인 객체 타입을 interface로 분리
+  - 쓰이지 않는 타입과 `@deprecated` 필드, 메서드 삭제
+  - 메이플 계열 식별자 brand 를 게임별로 분리하고 `FcMatchInfo.ouid` 를 `OUID` 로 변경
+  - 포털 스펙과 실제 응답의 이름이 달라 둘 다 optional로 둔 필드 쌍 정리
 
 현재 수치는 `yarn specs:coverage` 로 다시 확인한다. 이 섹션의 숫자와 다르면 명령 결과가 맞다.
 

@@ -31,6 +31,39 @@ export interface ShapeDescriptor {
   readonly array?: ArrayShape | undefined;
 }
 
+/** 응답 필드 타입에 맞는 `ExpectedType`. null 이 올 수 있는 문자열, 숫자, 배열은 `'any'` 만 맞는다. */
+type KindOf<V> = [V] extends [string]
+  ? 'string'
+  : [V] extends [number]
+    ? 'number'
+    : [V] extends [boolean]
+      ? 'boolean'
+      : [V] extends [readonly unknown[]]
+        ? 'array'
+        : [V] extends [object | null]
+          ? [NonNullable<V>] extends [readonly unknown[]]
+            ? never
+            : 'object'
+          : never;
+
+/**
+ * 응답 타입 `T` 를 검사하는 `expectedKeys` 의 타입.
+ *
+ * shape 를 응답 타입에 묶어, 필드를 한쪽에만 추가하거나 종류를 다르게 적으면 컴파일 에러가 나게 한다.
+ * 선택 필드에는 `'optional'` 만 맞는다. 필수 필드에도 쓸 수 있으며, 키가 빠진 응답을 알리지 않으려는 경우다.
+ * `deprecatedKeys` 로 옮긴 키는 `Skip` 으로 뺀다.
+ *
+ * @example
+ * ```ts
+ * expectedKeys: { ocid: 'string' } satisfies ExpectedKeysOf<{ readonly ocid: string }>,
+ * ```
+ */
+export type ExpectedKeysOf<T, Skip extends keyof T = never> = {
+  readonly [K in Exclude<keyof T, Skip>]-?:
+    | 'optional'
+    | (Partial<Pick<T, K>> extends Pick<T, K> ? never : 'any' | KindOf<T[K]>);
+};
+
 type ObjectShape = Pick<ShapeDescriptor, 'expectedKeys' | 'deprecatedKeys'>;
 type ArrayItemShape = ObjectShape | Exclude<ExpectedType, 'optional'>;
 

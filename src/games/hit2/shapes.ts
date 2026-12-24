@@ -1,4 +1,5 @@
-import type { ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { ExpectedKeysOf, ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { Hit2CharacterBasic } from './character/types.js';
 
 /**
  * 히트2 응답 shape descriptors.
@@ -30,5 +31,5 @@ export const HIT2_CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
     character_class_group_name: 'string',
     character_class_name: 'string',
     character_level: 'number',
-  },
+  } satisfies ExpectedKeysOf<Hit2CharacterBasic>,
 };

@@ -1,7 +1,4 @@
-// ─── Brand 기반 ──────────────────────────────────────────────────────────────
-
-declare const __brand: unique symbol;
-type Brand<T, B extends string> = T & { readonly [__brand]: B };
+import type { Brand } from '../../../core/types/branded.js';
 
 /**
  * EA SPORTS FC 온라인 계정 식별자(ouid). 구단주 닉네임으로 받아 두고 정보를 조회할 때 넣는다.
@@ -51,8 +48,11 @@ export interface FcUserMatchRequest {
 
 // ─── GET /fconline/v1/user/trade ────────────────────────────────────────────
 
+/** 거래 종류 목록 (구입: buy, 판매: sell) */
+export const FC_TRADE_TYPES = ['buy', 'sell'] as const;
+
 /** 거래 종류 */
-export type FcTradeType = 'buy' | 'sell';
+export type FcTradeType = (typeof FC_TRADE_TYPES)[number];
 
 /** 유저 거래 기록 조회 요청 파라미터 */
 export interface FcUserTradeRequest {

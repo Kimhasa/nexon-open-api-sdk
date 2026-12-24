@@ -27,5 +27,8 @@ export const TFD_LANGUAGE_CODES = [
 /** 퍼스트 디센던트 언어 코드. */
 export type TfdLanguageCode = (typeof TFD_LANGUAGE_CODES)[number];
 
+/** 플랫폼 유형 목록 (리더보드 조회 조건). */
+export const TFD_PLATFORM_TYPES = ['All', 'Pc', 'PlayStation', 'Xbox'] as const;
+
 /** 플랫폼 유형 (리더보드 조회 조건). */
-export type TfdPlatformType = 'All' | 'Pc' | 'PlayStation' | 'Xbox';
+export type TfdPlatformType = (typeof TFD_PLATFORM_TYPES)[number];

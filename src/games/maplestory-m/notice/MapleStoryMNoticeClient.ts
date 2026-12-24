@@ -5,7 +5,6 @@ import {
   M_NOTICE_DETAIL_SHAPE,
   M_PATCH_NOTICE_LIST_SHAPE,
   M_EVENT_NOTICE_LIST_SHAPE,
-  M_EVENT_NOTICE_DETAIL_SHAPE,
 } from '../shapes.js';
 import type {
   MNoticeList,
@@ -189,7 +188,7 @@ export class MapleStoryMNoticeClient {
     return this.http.get<MEventNoticeDetail>(
       `${MapleStoryMNoticeClient.BASE}/notice-event/detail`,
       { notice_id: noticeId },
-      M_EVENT_NOTICE_DETAIL_SHAPE,
+      M_NOTICE_DETAIL_SHAPE,
     );
   }
 }

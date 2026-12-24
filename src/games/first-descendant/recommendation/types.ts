@@ -1,5 +1,8 @@
 // ─── GET /tfd/v1/recommendation/module ───────────────────────────────────────
 
+/** 추천 모듈 조회 기간 목록 (`TfdRecommendationPeriod` 참고) */
+export const TFD_RECOMMENDATION_PERIODS = ['0', '1', '2'] as const;
+
 /**
  * 추천 모듈 조회 기간.
  *
@@ -7,7 +10,7 @@
  * - `'1'`: 최근 30일
  * - `'2'`: 전체
  */
-export type TfdRecommendationPeriod = '0' | '1' | '2';
+export type TfdRecommendationPeriod = (typeof TFD_RECOMMENDATION_PERIODS)[number];
 
 /** 모듈 추천 요청 */
 export interface TfdRecommendationModuleRequest {

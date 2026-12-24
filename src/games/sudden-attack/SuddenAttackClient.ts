@@ -4,7 +4,7 @@ import { AbstractGameClient } from '../_base/AbstractGameClient.js';
 import { SUDDEN_ATTACK_ENDPOINTS } from './endpoints.js';
 import { SuddenAttackMatchClient } from './match/SuddenAttackMatchClient.js';
 import { SuddenAttackMetadataClient } from './metadata/SuddenAttackMetadataClient.js';
-import { OUID_SHAPE } from './shapes.js';
+import { SUDDEN_ATTACK_OUID_SHAPE } from './shapes.js';
 import type { SuddenAttackOuid, SuddenAttackOuidResponse } from './types.js';
 import { SuddenAttackUserClient } from './user/SuddenAttackUserClient.js';
 
@@ -64,7 +64,7 @@ export class SuddenAttackClient extends AbstractGameClient {
         this.http.get<SuddenAttackOuidResponse>(
           SUDDEN_ATTACK_ENDPOINTS.ID,
           { user_name: userName },
-          OUID_SHAPE,
+          SUDDEN_ATTACK_OUID_SHAPE,
         ),
       notFound,
     );

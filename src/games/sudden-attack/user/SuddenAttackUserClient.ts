@@ -2,10 +2,10 @@ import { assertNonEmptyString } from '../../../core/validation/input.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
 import { SUDDEN_ATTACK_ENDPOINTS } from '../endpoints.js';
 import {
-  USER_BASIC_SHAPE,
-  USER_RANK_SHAPE,
-  USER_TIER_SHAPE,
-  USER_RECENT_INFO_SHAPE,
+  SUDDEN_ATTACK_USER_BASIC_SHAPE,
+  SUDDEN_ATTACK_USER_RANK_SHAPE,
+  SUDDEN_ATTACK_USER_TIER_SHAPE,
+  SUDDEN_ATTACK_USER_RECENT_INFO_SHAPE,
 } from '../shapes.js';
 import type { SuddenAttackOuid } from '../types.js';
 import type {
@@ -46,7 +46,11 @@ export class SuddenAttackUserClient {
       'ouid',
       'client.suddenAttack.getOuid(닉네임)으로 계정 식별자를 조회하세요.',
     );
-    return this.http.get(SUDDEN_ATTACK_ENDPOINTS.USER_BASIC, { ouid }, USER_BASIC_SHAPE);
+    return this.http.get(
+      SUDDEN_ATTACK_ENDPOINTS.USER_BASIC,
+      { ouid },
+      SUDDEN_ATTACK_USER_BASIC_SHAPE,
+    );
   }
 
   /**
@@ -76,7 +80,11 @@ export class SuddenAttackUserClient {
       'ouid',
       'client.suddenAttack.getOuid(닉네임)으로 계정 식별자를 조회하세요.',
     );
-    return this.http.get(SUDDEN_ATTACK_ENDPOINTS.USER_RANK, { ouid }, USER_RANK_SHAPE);
+    return this.http.get(
+      SUDDEN_ATTACK_ENDPOINTS.USER_RANK,
+      { ouid },
+      SUDDEN_ATTACK_USER_RANK_SHAPE,
+    );
   }
 
   /**
@@ -106,7 +114,11 @@ export class SuddenAttackUserClient {
       'ouid',
       'client.suddenAttack.getOuid(닉네임)으로 계정 식별자를 조회하세요.',
     );
-    return this.http.get(SUDDEN_ATTACK_ENDPOINTS.USER_TIER, { ouid }, USER_TIER_SHAPE);
+    return this.http.get(
+      SUDDEN_ATTACK_ENDPOINTS.USER_TIER,
+      { ouid },
+      SUDDEN_ATTACK_USER_TIER_SHAPE,
+    );
   }
 
   /**
@@ -139,7 +151,7 @@ export class SuddenAttackUserClient {
     return this.http.get(
       SUDDEN_ATTACK_ENDPOINTS.USER_RECENT_INFO,
       { ouid },
-      USER_RECENT_INFO_SHAPE,
+      SUDDEN_ATTACK_USER_RECENT_INFO_SHAPE,
     );
   }
 }

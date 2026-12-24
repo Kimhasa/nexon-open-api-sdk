@@ -1,6 +1,11 @@
 import type { HttpClient } from '../../../core/http/HttpClient.js';
 import { SUDDEN_ATTACK_ENDPOINTS } from '../endpoints.js';
-import { GRADE_SHAPE, LOGO_SHAPE, SEASON_GRADE_SHAPE, TIER_SHAPE } from '../shapes.js';
+import {
+  SUDDEN_ATTACK_GRADE_SHAPE,
+  SUDDEN_ATTACK_LOGO_SHAPE,
+  SUDDEN_ATTACK_SEASON_GRADE_SHAPE,
+  SUDDEN_ATTACK_TIER_SHAPE,
+} from '../shapes.js';
 import type {
   SuddenAttackLogo,
   SuddenAttackGradeMeta,
@@ -31,7 +36,7 @@ export class SuddenAttackMetadataClient {
    * ```
    */
   async getLogo(): Promise<SuddenAttackLogo> {
-    return this.http.get(SUDDEN_ATTACK_ENDPOINTS.LOGO, undefined, LOGO_SHAPE);
+    return this.http.get(SUDDEN_ATTACK_ENDPOINTS.LOGO, undefined, SUDDEN_ATTACK_LOGO_SHAPE);
   }
 
   /**
@@ -53,7 +58,7 @@ export class SuddenAttackMetadataClient {
    * ```
    */
   async getGrade(): Promise<readonly SuddenAttackGradeMeta[]> {
-    return this.http.get(SUDDEN_ATTACK_ENDPOINTS.GRADE, undefined, GRADE_SHAPE);
+    return this.http.get(SUDDEN_ATTACK_ENDPOINTS.GRADE, undefined, SUDDEN_ATTACK_GRADE_SHAPE);
   }
 
   /**
@@ -75,7 +80,11 @@ export class SuddenAttackMetadataClient {
    * ```
    */
   async getSeasonGrade(): Promise<readonly SuddenAttackSeasonGradeMeta[]> {
-    return this.http.get(SUDDEN_ATTACK_ENDPOINTS.SEASON_GRADE, undefined, SEASON_GRADE_SHAPE);
+    return this.http.get(
+      SUDDEN_ATTACK_ENDPOINTS.SEASON_GRADE,
+      undefined,
+      SUDDEN_ATTACK_SEASON_GRADE_SHAPE,
+    );
   }
 
   /**
@@ -97,6 +106,6 @@ export class SuddenAttackMetadataClient {
    * ```
    */
   async getTier(): Promise<readonly SuddenAttackTierMeta[]> {
-    return this.http.get(SUDDEN_ATTACK_ENDPOINTS.TIER, undefined, TIER_SHAPE);
+    return this.http.get(SUDDEN_ATTACK_ENDPOINTS.TIER, undefined, SUDDEN_ATTACK_TIER_SHAPE);
   }
 }

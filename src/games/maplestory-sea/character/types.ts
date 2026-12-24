@@ -363,71 +363,18 @@ export interface SEAItemEquipment {
 }
 
 /** 장비 프리셋의 장비 정보. */
-export interface SEAPresetItemEquipment {
-  readonly item_equipment_part: string;
-  /** 프리셋 장비 슬롯. 포털 스펙의 이름. 2026-11-24 실제 응답에는 없고 item_equipment_slot으로 온다. */
-  readonly equipment_slot?: string | undefined;
+export interface SEAPresetItemEquipment extends Omit<
+  SEAItemEquipment,
+  'item_equipment_slot' | 'potential_option_flag' | 'additional_potential_option_flag'
+> {
   /** 프리셋 장비 슬롯. 실제 응답의 필드. 포털 스펙에는 equipment_slot으로 적혀 있다. */
   readonly item_equipment_slot?: string | undefined;
+  /** 프리셋 장비 슬롯. 포털 스펙의 이름. 2026-11-24 실제 응답에는 없고 item_equipment_slot으로 온다. */
+  readonly equipment_slot?: string | undefined;
   /** 잠재능력 봉인 상태. 포털 스펙에는 없고 실제 응답에 있는 필드 (2026-11-24 실측). */
   readonly potential_option_flag?: string | undefined;
   /** 에디셔널 잠재능력 봉인 상태. 포털 스펙에는 없고 실제 응답에 있는 필드 (2026-11-24 실측). */
   readonly additional_potential_option_flag?: string | undefined;
-  readonly item_name: string;
-  readonly item_icon: string;
-  /** 장비 설명. 설명이 없으면 null. */
-  readonly item_description: string | null;
-  readonly item_shape_name: string;
-  readonly item_shape_icon: string;
-  /** 장비 착용 성별 제한. 제한이 없으면 null. */
-  readonly item_gender: string | null;
-  readonly item_total_option: SEAItemTotalOption;
-  readonly item_base_option: SEAItemBaseOption;
-  /** 잠재능력 등급. 잠재능력이 없으면 null. */
-  readonly potential_option_grade: string | null;
-  /** 에디셔널 잠재능력 등급. 에디셔널 잠재능력이 없으면 null. */
-  readonly additional_potential_option_grade: string | null;
-  /** 잠재능력 1번째 줄. 해당 줄이 없으면 null. */
-  readonly potential_option_1: string | null;
-  /** 잠재능력 2번째 줄. 해당 줄이 없으면 null. */
-  readonly potential_option_2: string | null;
-  /** 잠재능력 3번째 줄. 해당 줄이 없으면 null. */
-  readonly potential_option_3: string | null;
-  /** 에디셔널 잠재능력 1번째 줄. 해당 줄이 없으면 null. */
-  readonly additional_potential_option_1: string | null;
-  /** 에디셔널 잠재능력 2번째 줄. 해당 줄이 없으면 null. */
-  readonly additional_potential_option_2: string | null;
-  /** 에디셔널 잠재능력 3번째 줄. 해당 줄이 없으면 null. */
-  readonly additional_potential_option_3: string | null;
-  readonly equipment_level_increase: number;
-  readonly item_exceptional_option: SEAItemExceptionalOption;
-  readonly item_add_option: SEAItemAddOption;
-  readonly growth_exp: number;
-  readonly growth_level: number;
-  readonly scroll_upgrade: string;
-  /** 가위 사용 가능 횟수. 교환 불가 장비나 가위 횟수가 없는 장비는 "255". */
-  readonly cuttable_count: string;
-  /** 황금 망치 재련 적용 여부 ("true" 적용, "false" 미적용). 포털 스펙 기준이고 실제 응답 값은 확인하지 못했다. */
-  readonly golden_hammer_flag: string;
-  readonly scroll_resilience_count: string;
-  /** 업그레이드 가능 횟수. 포털 스펙의 이름. 2026-11-24 실제 응답에는 없고 scroll_upgradeable_count로 온다. */
-  readonly scroll_upgradable_count?: string | undefined;
-  /** 업그레이드 가능 횟수. 실제 응답의 필드. 포털 스펙에는 scroll_upgradable_count로 적혀 있다. */
-  readonly scroll_upgradeable_count?: string | undefined;
-  /** 장착한 소울 이름. 소울이 없으면 null. */
-  readonly soul_name: string | null;
-  /** 장착한 소울 옵션. 값이 없으면 null. */
-  readonly soul_option: string | null;
-  readonly item_etc_option: SEAItemEtcOption;
-  readonly starforce: string;
-  /** 놀라운 장비 강화 주문서 사용 여부 ("true" 사용, "false" 미사용). 포털 스펙 기준이고 실제 응답 값은 확인하지 못했다. */
-  readonly starforce_scroll_flag: string;
-  readonly item_starforce_option: SEAItemEtcOption;
-  readonly special_ring_level: number;
-  /** 장비 유효 기간 (SGT). 만료되었으면 날짜 대신 "expired", 무제한이면 null. */
-  readonly date_expire: string | null;
-  /** 프리스타일 쿠폰 적용 여부 ("0" 미적용, "1" 적용). 적용 정보가 없으면 null. */
-  readonly freestyle_flag: string | null;
 }
 
 /** Exceptional options on Evan dragon or Mechanic equipment. */

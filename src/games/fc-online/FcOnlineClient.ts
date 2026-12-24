@@ -7,6 +7,7 @@ import {
 import { lookupByName } from '../../core/errors/name-lookup.js';
 import { emitDeprecation } from '../../core/deprecation/deprecation.js';
 import { AbstractGameClient } from '../_base/AbstractGameClient.js';
+import { FC_TRADE_TYPES } from './user/types.js';
 import type { OUID } from './user/types.js';
 import {
   FC_CLASS_META_SHAPE,
@@ -249,7 +250,7 @@ export class FcOnlineClient extends AbstractGameClient {
    */
   async getTradeList(params: FcUserTradeRequest): Promise<FcTradeRecord[]> {
     // 타입 검사 없이 쓰는 JavaScript 호출이 요청 객체를 통째로 빠뜨려도 입력 안내를 받도록 `params?.` 로 읽는다.
-    assertOneOf(params?.tradetype, ['buy', 'sell'], 'tradetype');
+    assertOneOf(params?.tradetype, FC_TRADE_TYPES, 'tradetype');
     const url = this.buildUrl('user/trade');
     return this.http.get<FcTradeRecord[]>(
       url,

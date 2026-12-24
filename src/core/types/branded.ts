@@ -10,9 +10,3 @@
 
 declare const __brand: unique symbol;
 export type Brand<T, B extends string> = T & { readonly [__brand]: B };
-
-/**
- * 브랜드 타입을 원시 타입으로 벗겨내는 유틸리티 타입.
- * @internal
- */
-export type Unbrand<T> = T extends Brand<infer U, string> ? U : T;

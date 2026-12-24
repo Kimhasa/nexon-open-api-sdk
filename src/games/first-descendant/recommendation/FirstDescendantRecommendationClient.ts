@@ -1,9 +1,8 @@
 import { assertNonEmptyString, assertOneOf } from '../../../core/validation/input.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
 import { TFD_RECOMMENDATION_MODULE_SHAPE } from '../shapes.js';
+import { TFD_RECOMMENDATION_PERIODS } from './types.js';
 import type { TfdRecommendationModule, TfdRecommendationModuleRequest } from './types.js';
-
-const PERIODS: readonly string[] = ['0', '1', '2'];
 
 /**
  * 퍼스트 디센던트 추천 모듈 조회 클라이언트.
@@ -76,7 +75,7 @@ export class FirstDescendantRecommendationClient {
     );
     assertOneOf(
       params?.period,
-      PERIODS,
+      TFD_RECOMMENDATION_PERIODS,
       'period',
       "'0'은 최근 7일, '1'은 최근 30일, '2'는 전체입니다.",
     );

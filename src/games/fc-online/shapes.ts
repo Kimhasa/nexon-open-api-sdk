@@ -1,5 +1,16 @@
 import { arrayOf } from '../../core/validation/response-shape.js';
-import type { ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { ExpectedKeysOf, ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { FcMatchDetail } from './match/types.js';
+import type {
+  FcClassMeta,
+  FcDivisionMeta,
+  FcMatchTypeMeta,
+  FcSeasonIdMeta,
+  FcSpPositionMeta,
+  FcSpidMeta,
+} from './metadata/types.js';
+import type { FcRankerStats } from './ranker/types.js';
+import type { FcMaxDivision, FcTradeRecord, FcUserBasic } from './user/types.js';
 
 /**
  * EA SPORTS FC 온라인 응답 shape descriptors.
@@ -21,7 +32,7 @@ export const FC_USER_BASIC_SHAPE: ShapeDescriptor = {
     ouid: 'string',
     nickname: 'string',
     level: 'number',
-  },
+  } satisfies ExpectedKeysOf<FcUserBasic>,
 };
 
 export const FC_MAX_DIVISION_SHAPE = arrayOf(
@@ -30,7 +41,7 @@ export const FC_MAX_DIVISION_SHAPE = arrayOf(
       matchType: 'number',
       division: 'number',
       achievementDate: 'string',
-    },
+    } satisfies ExpectedKeysOf<FcMaxDivision>,
   },
   { allowSingleObject: true },
 );
@@ -42,7 +53,7 @@ export const FC_TRADE_LIST_SHAPE = arrayOf({
     spid: 'number',
     grade: 'number',
     value: 'number',
-  },
+  } satisfies ExpectedKeysOf<FcTradeRecord>,
 });
 
 // ─── Match ──────────────────────────────────────────────────────────────────
@@ -55,7 +66,7 @@ export const FC_MATCH_DETAIL_SHAPE: ShapeDescriptor = {
     matchDate: 'string',
     matchType: 'number',
     matchInfo: 'array',
-  },
+  } satisfies ExpectedKeysOf<FcMatchDetail>,
 };
 
 // ─── Ranker ─────────────────────────────────────────────────────────────────
@@ -67,29 +78,36 @@ export const FC_RANKER_STATS_SHAPE = arrayOf({
     spPosition: 'number',
     status: 'object',
     createDate: 'string',
-  },
+  } satisfies ExpectedKeysOf<FcRankerStats>,
 });
 
 // ─── Metadata ───────────────────────────────────────────────────────────────
 
 export const FC_MATCH_TYPE_META_SHAPE = arrayOf({
-  expectedKeys: { matchtype: 'number', desc: 'string' },
+  expectedKeys: { matchtype: 'number', desc: 'string' } satisfies ExpectedKeysOf<FcMatchTypeMeta>,
 });
 
 export const FC_SPID_META_SHAPE = arrayOf({
-  expectedKeys: { id: 'number', name: 'string' },
+  expectedKeys: { id: 'number', name: 'string' } satisfies ExpectedKeysOf<FcSpidMeta>,
 });
 
 export const FC_SEASON_ID_META_SHAPE = arrayOf({
-  expectedKeys: { seasonId: 'number', className: 'string', seasonImg: 'string' },
+  expectedKeys: {
+    seasonId: 'number',
+    className: 'string',
+    seasonImg: 'string',
+  } satisfies ExpectedKeysOf<FcSeasonIdMeta>,
 });
 
 export const FC_SP_POSITION_META_SHAPE = arrayOf({
-  expectedKeys: { spposition: 'number', desc: 'string' },
+  expectedKeys: { spposition: 'number', desc: 'string' } satisfies ExpectedKeysOf<FcSpPositionMeta>,
 });
 
 export const FC_DIVISION_META_SHAPE = arrayOf({
-  expectedKeys: { divisionId: 'number', divisionName: 'string' },
+  expectedKeys: {
+    divisionId: 'number',
+    divisionName: 'string',
+  } satisfies ExpectedKeysOf<FcDivisionMeta>,
 });
 
 export const FC_SEASON_META_SHAPE = arrayOf({
@@ -98,5 +116,9 @@ export const FC_SEASON_META_SHAPE = arrayOf({
 });
 
 export const FC_CLASS_META_SHAPE = arrayOf({
-  expectedKeys: { class: 'number', className: 'string', classImg: 'string' },
+  expectedKeys: {
+    class: 'number',
+    className: 'string',
+    classImg: 'string',
+  } satisfies ExpectedKeysOf<FcClassMeta>,
 });

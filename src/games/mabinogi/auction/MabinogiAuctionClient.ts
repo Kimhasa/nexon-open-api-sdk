@@ -1,6 +1,6 @@
 import { assertOneOf, invalidInput } from '../../../core/validation/input.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
-import { AUCTION_LIST_SHAPE, AUCTION_HISTORY_SHAPE } from '../shapes.js';
+import { MABINOGI_AUCTION_LIST_SHAPE, MABINOGI_AUCTION_HISTORY_SHAPE } from '../shapes.js';
 import { MABINOGI_AUCTION_ITEM_CATEGORIES } from './types.js';
 import type {
   MabinogiAuctionItemCategory,
@@ -45,7 +45,7 @@ export class MabinogiAuctionClient {
     return this.http.get(
       `${MabinogiAuctionClient.BASE}/auction/list`,
       { auction_item_category, item_name, cursor },
-      AUCTION_LIST_SHAPE,
+      MABINOGI_AUCTION_LIST_SHAPE,
     );
   }
 
@@ -78,7 +78,7 @@ export class MabinogiAuctionClient {
     return this.http.get(
       `${MabinogiAuctionClient.BASE}/auction/history`,
       { auction_item_category, item_name, cursor },
-      AUCTION_HISTORY_SHAPE,
+      MABINOGI_AUCTION_HISTORY_SHAPE,
     );
   }
 
@@ -120,7 +120,7 @@ export class MabinogiAuctionClient {
     return this.http.get(
       `${MabinogiAuctionClient.BASE}/auction/keyword-search`,
       { keyword, cursor },
-      AUCTION_LIST_SHAPE,
+      MABINOGI_AUCTION_LIST_SHAPE,
     );
   }
 }

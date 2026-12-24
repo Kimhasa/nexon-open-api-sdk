@@ -437,7 +437,7 @@ export interface ItemEquipment {
   readonly item_starforce_option: ItemEtcOption;
   /** 특수 반지 레벨 */
   readonly special_ring_level: number;
-  /** 장비 유효 기간 ("expired": 만료, null: 무제한) */
+  /** 장비 유효 기간 (KST, "expired": 만료, null: 무제한) */
   readonly date_expire: string | null;
   /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용, 값이 없으면 null) */
   readonly freestyle_flag: string | null;
@@ -460,8 +460,10 @@ export interface ItemEquipment {
 }
 
 /** 프리셋 장비 정보. 실제 응답의 필드는 장착 장비(`ItemEquipment`)와 같다. */
-export interface PresetItemEquipment {
-  readonly item_equipment_part: string;
+export interface PresetItemEquipment extends Omit<
+  ItemEquipment,
+  'item_equipment_slot' | 'potential_option_flag' | 'additional_potential_option_flag'
+> {
   /**
    * 장비 슬롯 위치 (반지 1~4처럼 같은 부위가 여러 개일 때 구분). 실제 응답의 필드. 포털 스펙에는 `equipment_slot` 으로 적혀 있다.
    * 포털 스펙에는 없고 실제 응답에 있는 필드 (2026-11-24 실측)
@@ -469,81 +471,10 @@ export interface PresetItemEquipment {
   readonly item_equipment_slot?: string | undefined;
   /** 포털 스펙의 이름. 2026-11-24 실제 응답에는 없고 `item_equipment_slot` 으로 온다 */
   readonly equipment_slot?: string | undefined;
-  readonly item_name: string;
-  readonly item_icon: string;
-  /** 설명이 없는 장비면 null */
-  readonly item_description: string | null;
-  readonly item_shape_name: string;
-  readonly item_shape_icon: string;
-  /** 성별 제한이 없으면 null */
-  readonly item_gender: string | null;
-  readonly item_total_option: ItemTotalOption;
-  readonly item_base_option: ItemBaseOption;
   /** 잠재능력 봉인 여부 ("true": 봉인, "false": 봉인 없음). 포털 스펙에는 없고 실제 응답에 있는 필드 (2026-11-24 실측) */
   readonly potential_option_flag?: string | undefined;
   /** 에디셔널 잠재능력 봉인 여부. 포털 스펙에는 없고 실제 응답에 있는 필드 (2026-11-24 실측) */
   readonly additional_potential_option_flag?: string | undefined;
-  /** 잠재능력이 없으면 null */
-  readonly potential_option_grade: string | null;
-  /** 에디셔널 잠재능력이 없으면 null */
-  readonly additional_potential_option_grade: string | null;
-  /** 없으면 null */
-  readonly potential_option_1: string | null;
-  /** 없으면 null */
-  readonly potential_option_2: string | null;
-  /** 없으면 null */
-  readonly potential_option_3: string | null;
-  /** 없으면 null */
-  readonly additional_potential_option_1: string | null;
-  /** 없으면 null */
-  readonly additional_potential_option_2: string | null;
-  /** 없으면 null */
-  readonly additional_potential_option_3: string | null;
-  readonly equipment_level_increase: number;
-  readonly item_exceptional_option: ItemExceptionalOption;
-  readonly item_add_option: ItemAddOption;
-  readonly growth_exp: number;
-  readonly growth_level: number;
-  readonly scroll_upgrade: string;
-  readonly cuttable_count: string;
-  readonly golden_hammer_flag: string;
-  readonly scroll_resilience_count: string;
-  /**
-   * 남은 업그레이드 가능 횟수 (문자열 숫자). 실제 응답의 필드. 포털 스펙에는 `scroll_upgradable_count` 로 적혀 있다.
-   * 포털 스펙에는 없고 실제 응답에 있는 필드 (2026-11-24 실측)
-   */
-  readonly scroll_upgradeable_count?: string | undefined;
-  /** 포털 스펙의 이름. 2026-11-24 실제 응답에는 없고 `scroll_upgradeable_count` 로 온다 */
-  readonly scroll_upgradable_count?: string | undefined;
-  /** 소울을 장착하지 않았으면 null */
-  readonly soul_name: string | null;
-  /** 소울을 장착하지 않았으면 null */
-  readonly soul_option: string | null;
-  readonly item_etc_option: ItemEtcOption;
-  readonly starforce: string;
-  readonly starforce_scroll_flag: string;
-  readonly item_starforce_option: ItemEtcOption;
-  readonly special_ring_level: number;
-  /** 장비 유효 기간 (KST, "expired": 만료, null: 무제한) */
-  readonly date_expire: string | null;
-  /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용, 값이 없으면 null) */
-  readonly freestyle_flag: string | null;
-  /** 소울 잠재능력 등급 */
-  readonly soul_potential_grade?: string | null | undefined;
-  /** 소울 증폭 단계 */
-  readonly soul_potential_amplified_grade?: number | null | undefined;
-  /** 소울 잠재능력 첫 번째 옵션 */
-  readonly soul_potential_option_1?: string | null | undefined;
-  /** 소울 잠재능력 두 번째 옵션 */
-  readonly soul_potential_option_2?: string | null | undefined;
-  /** 소울 잠재능력 세 번째 옵션 */
-  readonly soul_potential_option_3?: string | null | undefined;
-  /** 소울 공격력 증가 옵션 */
-  readonly soul_pad?: string | null | undefined;
-  /** 소울 마력 증가 옵션 */
-  readonly soul_mad?: string | null | undefined;
-  /** 소울 활성 여부 ("0": 비활성, "1": 활성) */
-  readonly soul_active?: string | null | undefined;
 }
 
 /** 직업 전용 장비의 익셉셔널 옵션. */

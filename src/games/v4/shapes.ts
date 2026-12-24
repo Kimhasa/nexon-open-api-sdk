@@ -1,4 +1,9 @@
-import type { ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { ExpectedKeysOf, ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type {
+  V4CharacterBasic,
+  V4CharacterHonor,
+  V4CharacterHonorEquipment,
+} from './character/types.js';
 
 /**
  * V4 응답 shape descriptors.
@@ -27,17 +32,17 @@ export const V4_CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
     character_date_last_logout: 'string',
     character_class_name: 'string',
     character_level: 'number',
-  },
+  } satisfies ExpectedKeysOf<V4CharacterBasic>,
 };
 
 export const V4_CHARACTER_HONOR_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     honor: 'array',
-  },
+  } satisfies ExpectedKeysOf<V4CharacterHonor>,
 };
 
 export const V4_CHARACTER_HONOR_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     honor_equipment: 'array',
-  },
+  } satisfies ExpectedKeysOf<V4CharacterHonorEquipment>,
 };

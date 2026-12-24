@@ -1,4 +1,5 @@
-import type { ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { ExpectedKeysOf, ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { PlatformNoticeList } from './notice/types.js';
 
 /**
  * NEXON Open API 공지 응답 shape descriptors.
@@ -12,5 +13,5 @@ import type { ShapeDescriptor } from '../../core/validation/response-shape.js';
 export const PLATFORM_NOTICE_LIST_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     notice: 'array',
-  },
+  } satisfies ExpectedKeysOf<PlatformNoticeList>,
 };

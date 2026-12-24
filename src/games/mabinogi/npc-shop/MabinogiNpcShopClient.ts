@@ -1,7 +1,7 @@
 import { assertInteger, assertOneOf } from '../../../core/validation/input.js';
 import { MABINOGI_SERVERS } from '../types.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
-import { NPC_SHOP_LIST_SHAPE } from '../shapes.js';
+import { MABINOGI_NPC_SHOP_LIST_SHAPE } from '../shapes.js';
 import { MABINOGI_NPC_NAMES } from './types.js';
 import type { MabinogiNpcShopListRequest, MabinogiNpcShopList } from './types.js';
 
@@ -41,7 +41,7 @@ export class MabinogiNpcShopClient {
     return this.http.get(
       `${MabinogiNpcShopClient.BASE}/npcshop/list`,
       { npc_name, server_name, channel },
-      NPC_SHOP_LIST_SHAPE,
+      MABINOGI_NPC_SHOP_LIST_SHAPE,
     );
   }
 }

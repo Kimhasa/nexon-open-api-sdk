@@ -5,7 +5,7 @@ import type { GuildId } from '../../_base/maple-base-types.js';
 import { assertGuildId } from '../input.js';
 import { formatTaiwanDate } from '../query-params.js';
 import type { TWFormatQueryDate } from '../query-params.js';
-import { GUILD_ID_SHAPE, GUILD_BASIC_SHAPE } from '../shapes.js';
+import { TW_GUILD_ID_SHAPE, TW_GUILD_BASIC_SHAPE } from '../shapes.js';
 import type { TWGuildIdDateRequest } from '../types.js';
 import { TW_WORLD_NAMES } from './types.js';
 import type { TWGuildIdResponse, TWGuildBasic, TWWorldName } from './types.js';
@@ -48,7 +48,7 @@ export class MapleStoryTWGuildClient {
         this.http.get<TWGuildIdResponse>(
           `${MapleStoryTWGuildClient.BASE}/guild/id`,
           { guild_name: guildName, world_name: worldName },
-          GUILD_ID_SHAPE,
+          TW_GUILD_ID_SHAPE,
         ),
       notFound,
     );
@@ -77,7 +77,7 @@ export class MapleStoryTWGuildClient {
     return this.http.get<TWGuildBasic>(
       `${MapleStoryTWGuildClient.BASE}/guild/basic`,
       query,
-      GUILD_BASIC_SHAPE,
+      TW_GUILD_BASIC_SHAPE,
     );
   }
 }

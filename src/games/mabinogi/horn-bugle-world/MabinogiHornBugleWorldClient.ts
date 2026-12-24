@@ -1,7 +1,7 @@
 import { assertOneOf } from '../../../core/validation/input.js';
 import { MABINOGI_SERVERS } from '../types.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
-import { HORN_BUGLE_WORLD_HISTORY_SHAPE } from '../shapes.js';
+import { MABINOGI_HORN_BUGLE_WORLD_HISTORY_SHAPE } from '../shapes.js';
 import type { MabinogiServerName } from '../types.js';
 import type { MabinogiHornBugleWorldHistory } from './types.js';
 
@@ -36,7 +36,7 @@ export class MabinogiHornBugleWorldClient {
     return this.http.get(
       `${MabinogiHornBugleWorldClient.BASE}/horn-bugle-world/history`,
       { server_name: serverName },
-      HORN_BUGLE_WORLD_HISTORY_SHAPE,
+      MABINOGI_HORN_BUGLE_WORLD_HISTORY_SHAPE,
     );
   }
 }

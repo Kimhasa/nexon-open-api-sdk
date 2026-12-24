@@ -1,4 +1,9 @@
-import type { ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { ExpectedKeysOf, ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type {
+  BaramYeonCharacterBasic,
+  BaramYeonCharacterTitle,
+  BaramYeonCharacterTitleEquipment,
+} from './character/types.js';
 
 /**
  * 바람의나라: 연 응답 shape descriptors.
@@ -28,17 +33,17 @@ export const BARAM_YEON_CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
     character_gender: 'string',
     character_exp: 'number',
     character_level: 'number',
-  },
+  } satisfies ExpectedKeysOf<BaramYeonCharacterBasic>,
 };
 
 export const BARAM_YEON_CHARACTER_TITLE_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     title: 'array',
-  },
+  } satisfies ExpectedKeysOf<BaramYeonCharacterTitle>,
 };
 
 export const BARAM_YEON_CHARACTER_TITLE_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     title_equipment: 'array',
-  },
+  } satisfies ExpectedKeysOf<BaramYeonCharacterTitleEquipment>,
 };

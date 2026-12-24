@@ -4,7 +4,13 @@ import {
   TFD_LEADERBOARD_VOID_EROSION_PURGE_CHALLENGE_SHAPE,
   TFD_LEADERBOARD_VOID_INTERCEPT_BATTLE_SHAPE,
 } from '../shapes.js';
+import { TFD_PLATFORM_TYPES } from '../types.js';
 import type { TfdPlatformType } from '../types.js';
+import {
+  TFD_LEADERBOARD_SQUAD_USER_COUNTS,
+  TFD_LEADERBOARD_TYPES,
+  TFD_LEADERBOARD_VOID_INTERCEPT_BATTLE_CONTENTS_TYPES,
+} from './types.js';
 import type {
   TfdLeaderboardSquadUserCount,
   TfdLeaderboardType,
@@ -13,9 +19,6 @@ import type {
   TfdLeaderboardVoidInterceptBattle,
   TfdLeaderboardVoidInterceptBattleRequest,
 } from './types.js';
-
-const PLATFORM_TYPES: readonly string[] = ['All', 'Pc', 'PlayStation', 'Xbox'];
-const SQUAD_USER_COUNTS: readonly number[] = [2, 3, 4];
 
 interface LeaderboardFilterQuery {
   readonly leaderboard_type: TfdLeaderboardType;
@@ -40,8 +43,8 @@ function toFilterQuery(params: {
   const { leaderboard_type, descendant_id, squad_user_count } = params ?? {};
   const platform_type = params?.platform_type ?? 'All';
 
-  assertOneOf(leaderboard_type, ['Solo', 'Squad'], 'leaderboard_type');
-  assertOneOf(platform_type, PLATFORM_TYPES, 'platform_type', "생략하면 'All'입니다.");
+  assertOneOf(leaderboard_type, TFD_LEADERBOARD_TYPES, 'leaderboard_type');
+  assertOneOf(platform_type, TFD_PLATFORM_TYPES, 'platform_type', "생략하면 'All'입니다.");
   if (leaderboard_type === 'Solo' && squad_user_count !== undefined) {
     invalidInput(
       "leaderboard_type이 'Solo' 인데 squad_user_count가 들어왔습니다.",
@@ -75,7 +78,7 @@ function toFilterQuery(params: {
         '스쿼드 인원 2·3·4 중 하나를 squad_user_count에 넣으세요.',
       );
     }
-    assertOneOf(squad_user_count, SQUAD_USER_COUNTS, 'squad_user_count');
+    assertOneOf(squad_user_count, TFD_LEADERBOARD_SQUAD_USER_COUNTS, 'squad_user_count');
   }
 
   return { leaderboard_type, descendant_id, squad_user_count, platform_type };
@@ -146,7 +149,12 @@ export class FirstDescendantLeaderboardClient {
   ): Promise<TfdLeaderboardVoidInterceptBattle> {
     const filter = toFilterQuery(params);
     const contentsType = params.contents_type ?? 'RiskMode';
-    assertOneOf(contentsType, ['RiskMode'], 'contents_type', "생략하면 'RiskMode'입니다.");
+    assertOneOf(
+      contentsType,
+      TFD_LEADERBOARD_VOID_INTERCEPT_BATTLE_CONTENTS_TYPES,
+      'contents_type',
+      "생략하면 'RiskMode'입니다.",
+    );
     return this.http.get<TfdLeaderboardVoidInterceptBattle>(
       `${FirstDescendantLeaderboardClient.BASE}/leaderboard/void-intercept-battle`,
       {

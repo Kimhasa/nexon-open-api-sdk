@@ -2,10 +2,10 @@ import type { HttpClient } from '../../../core/http/HttpClient.js';
 import { formatTaiwanDate, ocidDateParams } from '../query-params.js';
 import type { TWFormatQueryDate } from '../query-params.js';
 import {
-  USER_UNION_SHAPE,
-  USER_UNION_RAIDER_SHAPE,
-  USER_UNION_ARTIFACT_SHAPE,
-  USER_UNION_CHAMPION_SHAPE,
+  TW_USER_UNION_SHAPE,
+  TW_USER_UNION_RAIDER_SHAPE,
+  TW_USER_UNION_ARTIFACT_SHAPE,
+  TW_USER_UNION_CHAMPION_SHAPE,
 } from '../shapes.js';
 import type { TWOcidDateRequest } from '../types.js';
 import type { TWUnion, TWUnionRaider, TWUnionArtifact, TWUnionChampion } from './types.js';
@@ -43,7 +43,7 @@ export class MapleStoryTWUnionClient {
     return this.http.get<TWUnion>(
       `${MapleStoryTWUnionClient.BASE}/user/union`,
       query,
-      USER_UNION_SHAPE,
+      TW_USER_UNION_SHAPE,
     );
   }
 
@@ -71,7 +71,7 @@ export class MapleStoryTWUnionClient {
     return this.http.get<TWUnionRaider>(
       `${MapleStoryTWUnionClient.BASE}/user/union-raider`,
       query,
-      USER_UNION_RAIDER_SHAPE,
+      TW_USER_UNION_RAIDER_SHAPE,
     );
   }
 
@@ -98,7 +98,7 @@ export class MapleStoryTWUnionClient {
     return this.http.get<TWUnionArtifact>(
       `${MapleStoryTWUnionClient.BASE}/user/union-artifact`,
       query,
-      USER_UNION_ARTIFACT_SHAPE,
+      TW_USER_UNION_ARTIFACT_SHAPE,
     );
   }
 
@@ -127,7 +127,7 @@ export class MapleStoryTWUnionClient {
     return this.http.get<TWUnionChampion>(
       `${MapleStoryTWUnionClient.BASE}/user/union-champion`,
       query,
-      USER_UNION_CHAMPION_SHAPE,
+      TW_USER_UNION_CHAMPION_SHAPE,
     );
   }
 }

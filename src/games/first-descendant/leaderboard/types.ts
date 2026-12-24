@@ -2,11 +2,17 @@ import type { TfdPlatformType } from '../types.js';
 
 // ─── 요청 타입 ───────────────────────────────────────────────────────────────
 
+/** 리더보드 유형 목록 (솔로, 스쿼드) */
+export const TFD_LEADERBOARD_TYPES = ['Solo', 'Squad'] as const;
+
 /** 리더보드 유형 */
-export type TfdLeaderboardType = 'Solo' | 'Squad';
+export type TfdLeaderboardType = (typeof TFD_LEADERBOARD_TYPES)[number];
+
+/** 스쿼드 리더보드에서 고를 수 있는 인원 수 목록 */
+export const TFD_LEADERBOARD_SQUAD_USER_COUNTS = [2, 3, 4] as const;
 
 /** 스쿼드 인원 수 */
-export type TfdLeaderboardSquadUserCount = 2 | 3 | 4;
+export type TfdLeaderboardSquadUserCount = (typeof TFD_LEADERBOARD_SQUAD_USER_COUNTS)[number];
 
 /** 솔로 리더보드 조건 */
 export interface TfdLeaderboardSoloFilter {
@@ -40,8 +46,12 @@ export interface TfdLeaderboardPlatformFilter {
   readonly platform_type?: TfdPlatformType | undefined;
 }
 
+/** 보이드 요격전 리더보드 콘텐츠 타입 목록 */
+export const TFD_LEADERBOARD_VOID_INTERCEPT_BATTLE_CONTENTS_TYPES = ['RiskMode'] as const;
+
 /** 보이드 요격전 리더보드 콘텐츠 타입 (현재 `'RiskMode'` 하나뿐이다) */
-export type TfdLeaderboardVoidInterceptBattleContentsType = 'RiskMode';
+export type TfdLeaderboardVoidInterceptBattleContentsType =
+  (typeof TFD_LEADERBOARD_VOID_INTERCEPT_BATTLE_CONTENTS_TYPES)[number];
 
 /**
  * 보이드 요격전 리더보드 조회 요청.

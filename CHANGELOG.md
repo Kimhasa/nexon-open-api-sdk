@@ -46,6 +46,9 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
   - `nexon-open-api/maplestory-tw`: `OCID`, `GuildId`, 날짜 변환 함수 타입 `TWFormatQueryDate`
   - `nexon-open-api/fconline`: 계정 식별자 타입 `OUID`
 - 봇의 선택지처럼 실행 중에도 쓸 수 있는 값 목록을 내보낸다. 마비노기 `MABINOGI_SERVERS`, `MABINOGI_NPC_NAMES`, `MABINOGI_AUCTION_ITEM_CATEGORIES`, 서든어택 `SUDDEN_ATTACK_MATCH_MODES`, `SUDDEN_ATTACK_MATCH_TYPES`, MapleStoryTaiwan `TW_SKILL_GRADES`, `TW_WORLD_NAMES`
+  - 퍼스트 디센던트 `TFD_PLATFORM_TYPES`, `TFD_LEADERBOARD_TYPES`, `TFD_LEADERBOARD_SQUAD_USER_COUNTS`, `TFD_LEADERBOARD_VOID_INTERCEPT_BATTLE_CONTENTS_TYPES`, `TFD_RECOMMENDATION_PERIODS`, EA SPORTS FC 온라인 `FC_TRADE_TYPES` 도 내보낸다
+- **메이플스토리** 종합 랭킹과 무릉도장 랭킹의 직업 조건 `class` 를 편집기가 자동완성한다. 값 목록은 새 타입 `RankingClass`(98개)이고, 목록에 없는 문자열도 그대로 받는다
+- **메이플스토리M** 샤레니안 랭킹 항목 타입에 랭킹별 이름 `MSharenianBattlefieldRankingItem`, `MSharenianWaterwayRankingItem` 을 붙였다
 - **MapleStorySEA** `character.getSkill()` 의 전직 차수와 `guild.getId()` 의 월드 이름을 편집기가 자동완성한다. 목록에 없는 문자열도 그대로 받는다
 - **MapleStoryTaiwan** `MapleStoryTWCharacterClient`, `MapleStoryTWUnionClient`, `MapleStoryTWGuildClient` 의 두 번째 생성자 인자 `formatDate` 를 생략할 수 있다. 생략하면 대만 시간 기준의 기본 변환을 쓴다
 - 선택 입력 타입이 `undefined` 를 받는다. `exactOptionalPropertyTypes` 를 켠 프로젝트에서 `getBasic({ ocid, date: maybeDate })` 나 `new NexonClient({ apiKey, timeoutMs: maybeTimeout })` 이 컴파일된다. 대상은 `OcidDateRequest.date`, `GuildIdDateRequest.date`, `SkillRequest.date`, `NexonClient` 의 선택 옵션 6개, `CursorPageRequest` 와 `AutoPaginationOptions` 의 선택 필드다

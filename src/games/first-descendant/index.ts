@@ -5,7 +5,7 @@ export { FirstDescendantRecommendationClient } from './recommendation/FirstDesce
 export { FirstDescendantUserClient } from './user/FirstDescendantUserClient.js';
 
 // Common types
-export { TFD_LANGUAGE_CODES } from './types.js';
+export { TFD_LANGUAGE_CODES, TFD_PLATFORM_TYPES } from './types.js';
 export type { TfdOuid, TfdLanguageCode, TfdPlatformType } from './types.js';
 
 // User types
@@ -32,6 +32,7 @@ export type {
 } from './user/types.js';
 
 // Recommendation types
+export { TFD_RECOMMENDATION_PERIODS } from './recommendation/types.js';
 export type {
   TfdRecommendationPeriod,
   TfdRecommendationModuleRequest,
@@ -42,6 +43,11 @@ export type {
 } from './recommendation/types.js';
 
 // Leaderboard types
+export {
+  TFD_LEADERBOARD_TYPES,
+  TFD_LEADERBOARD_SQUAD_USER_COUNTS,
+  TFD_LEADERBOARD_VOID_INTERCEPT_BATTLE_CONTENTS_TYPES,
+} from './leaderboard/types.js';
 export type {
   TfdLeaderboardType,
   TfdLeaderboardSquadUserCount,

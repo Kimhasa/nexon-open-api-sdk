@@ -1,7 +1,4 @@
-// ─── Brand 기반 ──────────────────────────────────────────────────────────────
-
-declare const __brand: unique symbol;
-type Brand<T, B extends string> = T & { readonly [__brand]: B };
+import type { Brand } from '../../core/types/branded.js';
 
 /**
  * 캐릭터 식별자(ocid).

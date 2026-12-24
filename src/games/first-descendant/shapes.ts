@@ -1,4 +1,17 @@
-import type { ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { ExpectedKeysOf, ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type {
+  TfdLeaderboardVoidErosionPurgeChallenge,
+  TfdLeaderboardVoidInterceptBattle,
+} from './leaderboard/types.js';
+import type { TfdRecommendationModule } from './recommendation/types.js';
+import type {
+  TfdUserArcheTuning,
+  TfdUserBasic,
+  TfdUserDescendant,
+  TfdUserExternalComponent,
+  TfdUserReactor,
+  TfdUserWeapon,
+} from './user/types.js';
 
 /**
  * 퍼스트 디센던트 응답 shape descriptors.
@@ -33,7 +46,7 @@ export const TFD_USER_BASIC_SHAPE: ShapeDescriptor = {
     game_language: 'any',
     medal_id: 'any',
     medal_level: 'any',
-  },
+  } satisfies ExpectedKeysOf<TfdUserBasic>,
 };
 
 export const TFD_USER_DESCENDANT_SHAPE: ShapeDescriptor = {
@@ -48,7 +61,7 @@ export const TFD_USER_DESCENDANT_SHAPE: ShapeDescriptor = {
     energy_activator_use_count: 'any',
     module: 'array',
     customizing: 'any',
-  },
+  } satisfies ExpectedKeysOf<TfdUserDescendant>,
 };
 
 export const TFD_USER_WEAPON_SHAPE: ShapeDescriptor = {
@@ -56,7 +69,7 @@ export const TFD_USER_WEAPON_SHAPE: ShapeDescriptor = {
     ouid: 'string',
     user_name: 'string',
     weapon: 'array',
-  },
+  } satisfies ExpectedKeysOf<TfdUserWeapon>,
 };
 
 export const TFD_USER_REACTOR_SHAPE: ShapeDescriptor = {
@@ -68,7 +81,7 @@ export const TFD_USER_REACTOR_SHAPE: ShapeDescriptor = {
     reactor_level: 'number',
     reactor_additional_stat: 'array',
     reactor_enchant_level: 'any',
-  },
+  } satisfies ExpectedKeysOf<TfdUserReactor>,
 };
 
 export const TFD_USER_EXTERNAL_COMPONENT_SHAPE: ShapeDescriptor = {
@@ -76,7 +89,7 @@ export const TFD_USER_EXTERNAL_COMPONENT_SHAPE: ShapeDescriptor = {
     ouid: 'string',
     user_name: 'string',
     external_component: 'array',
-  },
+  } satisfies ExpectedKeysOf<TfdUserExternalComponent>,
 };
 
 export const TFD_USER_ARCHE_TUNING_SHAPE: ShapeDescriptor = {
@@ -85,7 +98,7 @@ export const TFD_USER_ARCHE_TUNING_SHAPE: ShapeDescriptor = {
     descendant_group_id: 'string',
     arche_tuning_board_group_id: 'any',
     arche_tuning: 'array',
-  },
+  } satisfies ExpectedKeysOf<TfdUserArcheTuning>,
 };
 
 // ─── Recommendation ─────────────────────────────────────────────────────────
@@ -94,7 +107,7 @@ export const TFD_RECOMMENDATION_MODULE_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     descendant: 'object',
     weapon: 'object',
-  },
+  } satisfies ExpectedKeysOf<TfdRecommendationModule>,
 };
 
 // ─── Leaderboard ────────────────────────────────────────────────────────────
@@ -103,12 +116,12 @@ export const TFD_RECOMMENDATION_MODULE_SHAPE: ShapeDescriptor = {
 export const TFD_LEADERBOARD_VOID_INTERCEPT_BATTLE_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     leaderboard: 'any',
-  },
+  } satisfies ExpectedKeysOf<TfdLeaderboardVoidInterceptBattle>,
 };
 
 // 이 리더보드의 leaderboard는 스펙과 응답 타입 모두 null이 아닌 배열이라 타입까지 확인한다
 export const TFD_LEADERBOARD_VOID_EROSION_PURGE_CHALLENGE_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     leaderboard: 'array',
-  },
+  } satisfies ExpectedKeysOf<TfdLeaderboardVoidErosionPurgeChallenge>,
 };

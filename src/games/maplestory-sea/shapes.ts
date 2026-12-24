@@ -1,4 +1,32 @@
-import type { ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { ExpectedKeysOf, ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type {
+  SEACharacterAbility,
+  SEACharacterAndroidEquipment,
+  SEACharacterBasic,
+  SEACharacterBeautyEquipment,
+  SEACharacterCashItemEquipment,
+  SEACharacterDojang,
+  SEACharacterHexaMatrix,
+  SEACharacterHexaMatrixStat,
+  SEACharacterHyperStat,
+  SEACharacterItemEquipment,
+  SEACharacterLinkSkill,
+  SEACharacterPetEquipment,
+  SEACharacterPopularity,
+  SEACharacterPropensity,
+  SEACharacterSetEffect,
+  SEACharacterSkill,
+  SEACharacterStat,
+  SEACharacterSymbolEquipment,
+  SEACharacterVMatrix,
+} from './character/types.js';
+import type { SEAGuildBasic, SEAGuildIdResponse } from './guild/types.js';
+import type {
+  SEAUnion,
+  SEAUnionArtifact,
+  SEAUnionChampion,
+  SEAUnionRaider,
+} from './union/types.js';
 
 /** Top-level response shapes for the MapleStorySEA portal endpoints. */
 
@@ -25,14 +53,14 @@ export const SEA_CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
     access_flag: 'string',
     liberation_quest_clear_flag: 'string',
     liberation_quest_clear: 'string',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterBasic>,
 };
 
 export const SEA_CHARACTER_POPULARITY_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     popularity: 'number',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterPopularity>,
 };
 
 export const SEA_CHARACTER_STAT_SHAPE: ShapeDescriptor = {
@@ -42,7 +70,7 @@ export const SEA_CHARACTER_STAT_SHAPE: ShapeDescriptor = {
     final_stat: 'array',
     remain_ap: 'number',
     mentorship_stat: 'optional',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterStat>,
 };
 
 export const SEA_CHARACTER_HYPER_STAT_SHAPE: ShapeDescriptor = {
@@ -57,7 +85,7 @@ export const SEA_CHARACTER_HYPER_STAT_SHAPE: ShapeDescriptor = {
     hyper_stat_preset_2_remain_point: 'number',
     hyper_stat_preset_3: 'array',
     hyper_stat_preset_3_remain_point: 'number',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterHyperStat>,
 };
 
 export const SEA_CHARACTER_PROPENSITY_SHAPE: ShapeDescriptor = {
@@ -69,7 +97,7 @@ export const SEA_CHARACTER_PROPENSITY_SHAPE: ShapeDescriptor = {
     willingness_level: 'number',
     handicraft_level: 'number',
     charm_level: 'number',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterPropensity>,
 };
 
 export const SEA_CHARACTER_ABILITY_SHAPE: ShapeDescriptor = {
@@ -82,7 +110,7 @@ export const SEA_CHARACTER_ABILITY_SHAPE: ShapeDescriptor = {
     ability_preset_1: 'object',
     ability_preset_2: 'object',
     ability_preset_3: 'object',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterAbility>,
 };
 
 export const SEA_CHARACTER_ITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -99,7 +127,7 @@ export const SEA_CHARACTER_ITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
     medal_shape: 'object',
     dragon_equipment: 'array',
     mechanic_equipment: 'array',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterItemEquipment>,
 };
 
 export const SEA_CHARACTER_CASHITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -117,7 +145,7 @@ export const SEA_CHARACTER_CASHITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
     additional_cash_item_equipment_preset_1: 'array',
     additional_cash_item_equipment_preset_2: 'array',
     additional_cash_item_equipment_preset_3: 'array',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterCashItemEquipment>,
 };
 
 export const SEA_CHARACTER_SYMBOL_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -125,14 +153,14 @@ export const SEA_CHARACTER_SYMBOL_EQUIPMENT_SHAPE: ShapeDescriptor = {
     date: 'any',
     character_class: 'string',
     symbol: 'array',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterSymbolEquipment>,
 };
 
 export const SEA_CHARACTER_SET_EFFECT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     set_effect: 'array',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterSetEffect>,
 };
 
 export const SEA_CHARACTER_BEAUTY_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -146,7 +174,7 @@ export const SEA_CHARACTER_BEAUTY_EQUIPMENT_SHAPE: ShapeDescriptor = {
     additional_character_hair: 'object',
     additional_character_face: 'object',
     additional_character_skin: 'object',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterBeautyEquipment>,
 };
 
 export const SEA_CHARACTER_ANDROID_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -169,7 +197,7 @@ export const SEA_CHARACTER_ANDROID_EQUIPMENT_SHAPE: ShapeDescriptor = {
     android_preset_1: 'object',
     android_preset_2: 'object',
     android_preset_3: 'object',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterAndroidEquipment>,
 };
 
 export const SEA_CHARACTER_PET_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -208,7 +236,7 @@ export const SEA_CHARACTER_PET_EQUIPMENT_SHAPE: ShapeDescriptor = {
     pet_3_date_expire: 'any',
     pet_3_appearance: 'any',
     pet_3_appearance_icon: 'any',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterPetEquipment>,
 };
 
 export const SEA_CHARACTER_SKILL_SHAPE: ShapeDescriptor = {
@@ -217,7 +245,7 @@ export const SEA_CHARACTER_SKILL_SHAPE: ShapeDescriptor = {
     character_class: 'string',
     character_skill_grade: 'any',
     character_skill: 'array',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterSkill>,
 };
 
 export const SEA_CHARACTER_LINK_SKILL_SHAPE: ShapeDescriptor = {
@@ -232,7 +260,7 @@ export const SEA_CHARACTER_LINK_SKILL_SHAPE: ShapeDescriptor = {
     character_owned_link_skill_preset_1: 'object',
     character_owned_link_skill_preset_2: 'object',
     character_owned_link_skill_preset_3: 'object',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterLinkSkill>,
 };
 
 export const SEA_CHARACTER_VMATRIX_SHAPE: ShapeDescriptor = {
@@ -241,14 +269,14 @@ export const SEA_CHARACTER_VMATRIX_SHAPE: ShapeDescriptor = {
     character_class: 'any',
     character_v_core_equipment: 'array',
     character_v_matrix_remain_slot_upgrade_point: 'any',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterVMatrix>,
 };
 
 export const SEA_CHARACTER_HEXAMATRIX_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_hexa_core_equipment: 'any',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterHexaMatrix>,
 };
 
 export const SEA_CHARACTER_HEXAMATRIX_STAT_SHAPE: ShapeDescriptor = {
@@ -261,7 +289,7 @@ export const SEA_CHARACTER_HEXAMATRIX_STAT_SHAPE: ShapeDescriptor = {
     preset_hexa_stat_core: 'array',
     preset_hexa_stat_core_2: 'any',
     preset_hexa_stat_core_3: 'any',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterHexaMatrixStat>,
 };
 
 export const SEA_CHARACTER_DOJANG_SHAPE: ShapeDescriptor = {
@@ -272,14 +300,14 @@ export const SEA_CHARACTER_DOJANG_SHAPE: ShapeDescriptor = {
     dojang_best_floor: 'number',
     date_dojang_record: 'any',
     dojang_best_time: 'number',
-  },
+  } satisfies ExpectedKeysOf<SEACharacterDojang>,
 };
 
 export const SEA_GUILD_ID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     // 없는 길드면 넥슨이 200과 null 을 준다 (2026-11-24 실측). SDK가 NexonNotFoundError 로 바꾼다
     oguild_id: 'any',
-  },
+  } satisfies ExpectedKeysOf<SEAGuildIdResponse>,
 };
 
 export const SEA_GUILD_BASIC_SHAPE: ShapeDescriptor = {
@@ -295,7 +323,7 @@ export const SEA_GUILD_BASIC_SHAPE: ShapeDescriptor = {
     guild_member: 'array',
     guild_skill: 'array',
     guild_noblesse_skill: 'array',
-  },
+  } satisfies ExpectedKeysOf<SEAGuildBasic>,
 };
 
 export const SEA_UNION_SHAPE: ShapeDescriptor = {
@@ -306,7 +334,7 @@ export const SEA_UNION_SHAPE: ShapeDescriptor = {
     union_artifact_level: 'number',
     union_artifact_exp: 'number',
     union_artifact_point: 'number',
-  },
+  } satisfies ExpectedKeysOf<SEAUnion>,
 };
 
 export const SEA_UNION_RAIDER_SHAPE: ShapeDescriptor = {
@@ -322,7 +350,7 @@ export const SEA_UNION_RAIDER_SHAPE: ShapeDescriptor = {
     union_raider_preset_3: 'object',
     union_raider_preset_4: 'object',
     union_raider_preset_5: 'object',
-  },
+  } satisfies ExpectedKeysOf<SEAUnionRaider>,
 };
 
 export const SEA_UNION_ARTIFACT_SHAPE: ShapeDescriptor = {
@@ -331,7 +359,7 @@ export const SEA_UNION_ARTIFACT_SHAPE: ShapeDescriptor = {
     union_artifact_effect: 'array',
     union_artifact_crystal: 'array',
     union_artifact_remain_ap: 'any',
-  },
+  } satisfies ExpectedKeysOf<SEAUnionArtifact>,
 };
 
 export const SEA_UNION_CHAMPION_SHAPE: ShapeDescriptor = {
@@ -339,5 +367,5 @@ export const SEA_UNION_CHAMPION_SHAPE: ShapeDescriptor = {
     date: 'any',
     union_champion: 'array',
     champion_badge_total_info: 'array',
-  },
+  } satisfies ExpectedKeysOf<SEAUnionChampion>,
 };

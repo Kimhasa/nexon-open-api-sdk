@@ -1,4 +1,55 @@
-import type { ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { ExpectedKeysOf, ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type {
+  BattlePracticeCharacterInfo,
+  BattlePracticeReplayId,
+  BattlePracticeResult,
+  BattlePracticeSkillTimeline,
+} from './battle-practice/types.js';
+import type {
+  CharacterAbility,
+  CharacterAndroidEquipment,
+  CharacterBasic,
+  CharacterBeautyEquipment,
+  CharacterCashItemEquipment,
+  CharacterDojang,
+  CharacterHexaMatrix,
+  CharacterHexaMatrixStat,
+  CharacterHyperStat,
+  CharacterItemEquipment,
+  CharacterLinkSkill,
+  CharacterList,
+  CharacterOtherStat,
+  CharacterPetEquipment,
+  CharacterPopularity,
+  CharacterPropensity,
+  CharacterRingExchangeSkillEquipment,
+  CharacterRingReserveSkillEquipment,
+  CharacterSetEffect,
+  CharacterSkill,
+  CharacterStat,
+  CharacterSymbolEquipment,
+  CharacterVMatrix,
+} from './character/types.js';
+import type { GuildBasic, GuildIdResponse } from './guild/types.js';
+import type {
+  CubeHistory,
+  PotentialHistory,
+  SoulPotentialHistory,
+  StarforceHistory,
+} from './history/types.js';
+import type {
+  CashshopNoticeDetail,
+  CashshopNoticeList,
+  EventNoticeDetail,
+  EventNoticeList,
+  NoticeDetail,
+  NoticeList,
+  UpdateNoticeList,
+} from './notice/types.js';
+import type { OverallRanking } from './ranking/types.js';
+import type { SchedulerCharacterState } from './scheduler/types.js';
+import type { Union, UnionArtifact, UnionChampion, UnionRaider } from './union/types.js';
+import type { Achievement } from './user-types.js';
 
 /**
  * 메이플스토리 KMS 응답 shape descriptors.
@@ -24,7 +75,7 @@ export const OUID_SHAPE: ShapeDescriptor = {
 export const ACHIEVEMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     account_list: 'array',
-  },
+  } satisfies ExpectedKeysOf<Achievement>,
 };
 
 // ─── Character ──────────────────────────────────────────────────────────────
@@ -32,7 +83,7 @@ export const ACHIEVEMENT_SHAPE: ShapeDescriptor = {
 export const CHARACTER_LIST_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     account_list: 'array',
-  },
+  } satisfies ExpectedKeysOf<CharacterList>,
 };
 
 export const CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
@@ -53,7 +104,7 @@ export const CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
     character_date_create: 'string',
     access_flag: 'string',
     liberation_quest_clear: 'string',
-  },
+  } satisfies ExpectedKeysOf<CharacterBasic>,
 };
 
 export const CHARACTER_POPULARITY_SHAPE: ShapeDescriptor = {
@@ -61,7 +112,7 @@ export const CHARACTER_POPULARITY_SHAPE: ShapeDescriptor = {
     // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     popularity: 'number',
-  },
+  } satisfies ExpectedKeysOf<CharacterPopularity>,
 };
 
 export const CHARACTER_STAT_SHAPE: ShapeDescriptor = {
@@ -71,7 +122,7 @@ export const CHARACTER_STAT_SHAPE: ShapeDescriptor = {
     character_class: 'string',
     final_stat: 'array',
     remain_ap: 'number',
-  },
+  } satisfies ExpectedKeysOf<CharacterStat>,
 };
 
 export const CHARACTER_HYPER_STAT_SHAPE: ShapeDescriptor = {
@@ -87,7 +138,7 @@ export const CHARACTER_HYPER_STAT_SHAPE: ShapeDescriptor = {
     hyper_stat_preset_2_remain_point: 'number',
     hyper_stat_preset_3: 'array',
     hyper_stat_preset_3_remain_point: 'number',
-  },
+  } satisfies ExpectedKeysOf<CharacterHyperStat>,
 };
 
 export const CHARACTER_PROPENSITY_SHAPE: ShapeDescriptor = {
@@ -100,7 +151,7 @@ export const CHARACTER_PROPENSITY_SHAPE: ShapeDescriptor = {
     willingness_level: 'number',
     handicraft_level: 'number',
     charm_level: 'number',
-  },
+  } satisfies ExpectedKeysOf<CharacterPropensity>,
 };
 
 export const CHARACTER_ABILITY_SHAPE: ShapeDescriptor = {
@@ -115,7 +166,7 @@ export const CHARACTER_ABILITY_SHAPE: ShapeDescriptor = {
     ability_preset_1: 'object',
     ability_preset_2: 'object',
     ability_preset_3: 'object',
-  },
+  } satisfies ExpectedKeysOf<CharacterAbility>,
 };
 
 export const CHARACTER_ITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -140,7 +191,7 @@ export const CHARACTER_ITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
     mechanic_equipment: 'array',
     // 2025년 1월 16일 점검 전 데이터에 이 필드가 있는지 확인한 기록이 없어, 빠져도 알리지 않는다
     medal_shape: 'optional',
-  },
+  } satisfies ExpectedKeysOf<CharacterItemEquipment>,
 };
 
 export const CHARACTER_CASHITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -163,7 +214,7 @@ export const CHARACTER_CASHITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
     additional_cash_item_equipment_preset_3: 'array',
     world_share_master_label_activate_flag: 'optional',
     world_share_master_label_base: 'optional',
-  },
+  } satisfies ExpectedKeysOf<CharacterCashItemEquipment>,
 };
 
 export const CHARACTER_SYMBOL_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -172,7 +223,7 @@ export const CHARACTER_SYMBOL_EQUIPMENT_SHAPE: ShapeDescriptor = {
     date: 'any',
     character_class: 'string',
     symbol: 'array',
-  },
+  } satisfies ExpectedKeysOf<CharacterSymbolEquipment>,
 };
 
 export const CHARACTER_SET_EFFECT_SHAPE: ShapeDescriptor = {
@@ -180,7 +231,7 @@ export const CHARACTER_SET_EFFECT_SHAPE: ShapeDescriptor = {
     // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     set_effect: 'array',
-  },
+  } satisfies ExpectedKeysOf<CharacterSetEffect>,
 };
 
 export const CHARACTER_BEAUTY_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -196,7 +247,7 @@ export const CHARACTER_BEAUTY_EQUIPMENT_SHAPE: ShapeDescriptor = {
     additional_character_hair: 'object',
     additional_character_face: 'object',
     additional_character_skin: 'object',
-  },
+  } satisfies ExpectedKeysOf<CharacterBeautyEquipment>,
 };
 
 export const CHARACTER_ANDROID_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -222,7 +273,7 @@ export const CHARACTER_ANDROID_EQUIPMENT_SHAPE: ShapeDescriptor = {
     android_preset_1: 'object',
     android_preset_2: 'object',
     android_preset_3: 'object',
-  },
+  } satisfies ExpectedKeysOf<CharacterAndroidEquipment>,
 };
 
 export const CHARACTER_PET_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -348,7 +399,7 @@ export const CHARACTER_PET_EQUIPMENT_SHAPE: ShapeDescriptor = {
     pet_1_look: 'optional',
     pet_2_look: 'optional',
     pet_3_look: 'optional',
-  },
+  } satisfies ExpectedKeysOf<CharacterPetEquipment>,
 };
 
 export const CHARACTER_SKILL_SHAPE: ShapeDescriptor = {
@@ -359,7 +410,7 @@ export const CHARACTER_SKILL_SHAPE: ShapeDescriptor = {
     // 값이 없으면 null이 온다
     character_skill_grade: 'any',
     character_skill: 'array',
-  },
+  } satisfies ExpectedKeysOf<CharacterSkill>,
 };
 
 export const CHARACTER_LINK_SKILL_SHAPE: ShapeDescriptor = {
@@ -377,7 +428,7 @@ export const CHARACTER_LINK_SKILL_SHAPE: ShapeDescriptor = {
     character_owned_link_skill_preset_1: 'optional',
     character_owned_link_skill_preset_2: 'optional',
     character_owned_link_skill_preset_3: 'optional',
-  },
+  } satisfies ExpectedKeysOf<CharacterLinkSkill>,
 };
 
 export const CHARACTER_VMATRIX_SHAPE: ShapeDescriptor = {
@@ -394,7 +445,7 @@ export const CHARACTER_VMATRIX_SHAPE: ShapeDescriptor = {
     character_v_core_equipment_preset_3: 'optional',
     character_v_core_equipment_preset_4: 'optional',
     character_v_core_equipment_preset_5: 'optional',
-  },
+  } satisfies ExpectedKeysOf<CharacterVMatrix>,
 };
 
 export const CHARACTER_HEXAMATRIX_SHAPE: ShapeDescriptor = {
@@ -403,7 +454,7 @@ export const CHARACTER_HEXAMATRIX_SHAPE: ShapeDescriptor = {
     date: 'any',
     // HEXA 코어 정보가 없으면 null이 온다
     character_hexa_core_equipment: 'any',
-  },
+  } satisfies ExpectedKeysOf<CharacterHexaMatrix>,
 };
 
 export const CHARACTER_HEXAMATRIX_STAT_SHAPE: ShapeDescriptor = {
@@ -421,7 +472,7 @@ export const CHARACTER_HEXAMATRIX_STAT_SHAPE: ShapeDescriptor = {
     preset_hexa_stat_core_2: 'any',
     preset_hexa_stat_core_3: 'any',
     preset_hexa_stat_core_4: 'optional',
-  },
+  } satisfies ExpectedKeysOf<CharacterHexaMatrixStat>,
 };
 
 export const CHARACTER_DOJANG_SHAPE: ShapeDescriptor = {
@@ -434,7 +485,7 @@ export const CHARACTER_DOJANG_SHAPE: ShapeDescriptor = {
     // 무릉도장 기록이 없으면 null이 온다
     date_dojang_record: 'any',
     dojang_best_time: 'number',
-  },
+  } satisfies ExpectedKeysOf<CharacterDojang>,
 };
 
 export const CHARACTER_OTHER_STAT_SHAPE: ShapeDescriptor = {
@@ -443,7 +494,7 @@ export const CHARACTER_OTHER_STAT_SHAPE: ShapeDescriptor = {
     date: 'any',
     // 기타 능력치가 없는 캐릭터는 null이 온다
     other_stat: 'any',
-  },
+  } satisfies ExpectedKeysOf<CharacterOtherStat>,
 };
 
 export const CHARACTER_RING_EXCHANGE_SKILL_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -455,7 +506,7 @@ export const CHARACTER_RING_EXCHANGE_SKILL_EQUIPMENT_SHAPE: ShapeDescriptor = {
     special_ring_exchange_level: 'any',
     special_ring_exchange_icon: 'any',
     special_ring_exchange_description: 'any',
-  },
+  } satisfies ExpectedKeysOf<CharacterRingExchangeSkillEquipment>,
 };
 
 export const CHARACTER_RING_RESERVE_SKILL_EQUIPMENT_SHAPE: ShapeDescriptor = {
@@ -467,7 +518,7 @@ export const CHARACTER_RING_RESERVE_SKILL_EQUIPMENT_SHAPE: ShapeDescriptor = {
     special_ring_reserve_level: 'any',
     special_ring_reserve_icon: 'any',
     special_ring_reserve_description: 'any',
-  },
+  } satisfies ExpectedKeysOf<CharacterRingReserveSkillEquipment>,
 };
 
 // ─── Union ──────────────────────────────────────────────────────────────────
@@ -483,7 +534,7 @@ export const UNION_SHAPE: ShapeDescriptor = {
     union_artifact_exp: 'optional',
     // 2026년 12월 17일 점검 이후 데이터는 null이 온다 (포털 스펙 설명)
     union_artifact_point: 'optional',
-  },
+  } satisfies ExpectedKeysOf<Union>,
 };
 
 export const UNION_RAIDER_SHAPE: ShapeDescriptor = {
@@ -504,7 +555,7 @@ export const UNION_RAIDER_SHAPE: ShapeDescriptor = {
     union_state_stat: 'optional',
     union_state_stat_preset: 'optional',
     union_max_point: 'optional',
-  },
+  } satisfies ExpectedKeysOf<UnionRaider>,
 };
 
 export const UNION_ARTIFACT_SHAPE: ShapeDescriptor = {
@@ -519,7 +570,7 @@ export const UNION_ARTIFACT_SHAPE: ShapeDescriptor = {
     union_artifact_preset_1: 'optional',
     union_artifact_preset_2: 'optional',
     union_artifact_preset_3: 'optional',
-  },
+  } satisfies ExpectedKeysOf<UnionArtifact>,
 };
 
 export const UNION_CHAMPION_SHAPE: ShapeDescriptor = {
@@ -528,7 +579,7 @@ export const UNION_CHAMPION_SHAPE: ShapeDescriptor = {
     date: 'any',
     union_champion: 'array',
     champion_badge_total_info: 'array',
-  },
+  } satisfies ExpectedKeysOf<UnionChampion>,
 };
 
 // ─── Guild ──────────────────────────────────────────────────────────────────
@@ -537,7 +588,7 @@ export const GUILD_ID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     // 없는 길드면 넥슨이 200과 null 을 준다 (2026-11-24 실측). SDK가 NexonNotFoundError 로 바꾼다
     oguild_id: 'any',
-  },
+  } satisfies ExpectedKeysOf<GuildIdResponse>,
 };
 
 export const GUILD_BASIC_SHAPE: ShapeDescriptor = {
@@ -555,7 +606,7 @@ export const GUILD_BASIC_SHAPE: ShapeDescriptor = {
     guild_member: 'array',
     guild_skill: 'array',
     guild_noblesse_skill: 'array',
-  },
+  } satisfies ExpectedKeysOf<GuildBasic>,
 };
 
 // ─── Ranking ────────────────────────────────────────────────────────────────
@@ -563,7 +614,7 @@ export const GUILD_BASIC_SHAPE: ShapeDescriptor = {
 export const RANKING_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     ranking: 'array',
-  },
+  } satisfies ExpectedKeysOf<OverallRanking>,
 };
 
 // ─── History ────────────────────────────────────────────────────────────────
@@ -574,7 +625,7 @@ export const STARFORCE_HISTORY_SHAPE: ShapeDescriptor = {
     starforce_history: 'array',
     // 마지막 페이지에서는 null이 온다
     next_cursor: 'any',
-  },
+  } satisfies ExpectedKeysOf<StarforceHistory>,
 };
 
 export const POTENTIAL_HISTORY_SHAPE: ShapeDescriptor = {
@@ -583,7 +634,7 @@ export const POTENTIAL_HISTORY_SHAPE: ShapeDescriptor = {
     potential_history: 'array',
     // 마지막 페이지에서는 null이 온다
     next_cursor: 'any',
-  },
+  } satisfies ExpectedKeysOf<PotentialHistory>,
 };
 
 export const CUBE_HISTORY_SHAPE: ShapeDescriptor = {
@@ -592,7 +643,7 @@ export const CUBE_HISTORY_SHAPE: ShapeDescriptor = {
     cube_history: 'array',
     // 마지막 페이지에서는 null이 온다
     next_cursor: 'any',
-  },
+  } satisfies ExpectedKeysOf<CubeHistory>,
 };
 
 export const SOUL_POTENTIAL_HISTORY_SHAPE: ShapeDescriptor = {
@@ -601,7 +652,7 @@ export const SOUL_POTENTIAL_HISTORY_SHAPE: ShapeDescriptor = {
     soul_potential_history: 'array',
     // 마지막 페이지에서는 null이 온다
     next_cursor: 'any',
-  },
+  } satisfies ExpectedKeysOf<SoulPotentialHistory>,
 };
 
 // ─── Notice ─────────────────────────────────────────────────────────────────
@@ -609,7 +660,7 @@ export const SOUL_POTENTIAL_HISTORY_SHAPE: ShapeDescriptor = {
 export const NOTICE_LIST_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     notice: 'array',
-  },
+  } satisfies ExpectedKeysOf<NoticeList>,
 };
 
 export const NOTICE_DETAIL_SHAPE: ShapeDescriptor = {
@@ -618,19 +669,19 @@ export const NOTICE_DETAIL_SHAPE: ShapeDescriptor = {
     url: 'string',
     date: 'string',
     contents: 'string',
-  },
+  } satisfies ExpectedKeysOf<NoticeDetail>,
 };
 
 export const UPDATE_NOTICE_LIST_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     update_notice: 'array',
-  },
+  } satisfies ExpectedKeysOf<UpdateNoticeList>,
 };
 
 export const EVENT_NOTICE_LIST_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     event_notice: 'array',
-  },
+  } satisfies ExpectedKeysOf<EventNoticeList>,
 };
 
 export const EVENT_NOTICE_DETAIL_SHAPE: ShapeDescriptor = {
@@ -641,13 +692,13 @@ export const EVENT_NOTICE_DETAIL_SHAPE: ShapeDescriptor = {
     date: 'string',
     date_event_start: 'string',
     date_event_end: 'string',
-  },
+  } satisfies ExpectedKeysOf<EventNoticeDetail>,
 };
 
 export const CASHSHOP_NOTICE_LIST_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     cashshop_notice: 'array',
-  },
+  } satisfies ExpectedKeysOf<CashshopNoticeList>,
 };
 
 export const CASHSHOP_NOTICE_DETAIL_SHAPE: ShapeDescriptor = {
@@ -660,7 +711,7 @@ export const CASHSHOP_NOTICE_DETAIL_SHAPE: ShapeDescriptor = {
     date_sale_start: 'any',
     date_sale_end: 'any',
     ongoing_flag: 'string',
-  },
+  } satisfies ExpectedKeysOf<CashshopNoticeDetail>,
 };
 
 // ─── Battle Practice ────────────────────────────────────────────────────────
@@ -668,7 +719,7 @@ export const CASHSHOP_NOTICE_DETAIL_SHAPE: ShapeDescriptor = {
 export const BATTLE_PRACTICE_REPLAY_ID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     replay_list: 'array',
-  },
+  } satisfies ExpectedKeysOf<BattlePracticeReplayId>,
 };
 
 export const BATTLE_PRACTICE_RESULT_SHAPE: ShapeDescriptor = {
@@ -680,7 +731,7 @@ export const BATTLE_PRACTICE_RESULT_SHAPE: ShapeDescriptor = {
     end_type: 'string',
     like_count: 'number',
     skill_statistic: 'array',
-  },
+  } satisfies ExpectedKeysOf<BattlePracticeResult>,
 };
 
 export const BATTLE_PRACTICE_SKILL_TIMELINE_SHAPE: ShapeDescriptor = {
@@ -688,7 +739,7 @@ export const BATTLE_PRACTICE_SKILL_TIMELINE_SHAPE: ShapeDescriptor = {
     page_no: 'number',
     total_page_no: 'number',
     skill_timeline: 'array',
-  },
+  } satisfies ExpectedKeysOf<BattlePracticeSkillTimeline>,
 };
 
 export const BATTLE_PRACTICE_CHARACTER_INFO_SHAPE: ShapeDescriptor = {
@@ -710,7 +761,7 @@ export const BATTLE_PRACTICE_CHARACTER_INFO_SHAPE: ShapeDescriptor = {
     union_artifact_object: 'object',
     union_champion_object: 'object',
     guild_object: 'object',
-  },
+  } satisfies ExpectedKeysOf<BattlePracticeCharacterInfo>,
 };
 
 // ─── Scheduler ──────────────────────────────────────────────────────────────
@@ -728,5 +779,5 @@ export const SCHEDULER_CHARACTER_STATE_SHAPE: ShapeDescriptor = {
     boss_contents: 'array',
     weekly_boss_clear_count: 'number',
     weekly_boss_clear_limit_count: 'number',
-  },
+  } satisfies ExpectedKeysOf<SchedulerCharacterState>,
 };

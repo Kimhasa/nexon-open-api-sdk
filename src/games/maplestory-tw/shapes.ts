@@ -1,13 +1,38 @@
-import type { ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { ExpectedKeysOf, ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type {
+  TWCharacterAbility,
+  TWCharacterAndroidEquipment,
+  TWCharacterBasic,
+  TWCharacterBeautyEquipment,
+  TWCharacterCashItemEquipment,
+  TWCharacterDojang,
+  TWCharacterFamiliar,
+  TWCharacterHexaMatrix,
+  TWCharacterHexaMatrixStat,
+  TWCharacterHyperStat,
+  TWCharacterItemEquipment,
+  TWCharacterLinkSkill,
+  TWCharacterPetEquipment,
+  TWCharacterPopularity,
+  TWCharacterPropensity,
+  TWCharacterSetEffect,
+  TWCharacterSkill,
+  TWCharacterStat,
+  TWCharacterSymbolEquipment,
+  TWCharacterVMatrix,
+} from './character/types.js';
+import type { TWGuildBasic, TWGuildIdResponse } from './guild/types.js';
+import type { TWOcidResponse } from './types.js';
+import type { TWUnion, TWUnionArtifact, TWUnionChampion, TWUnionRaider } from './union/types.js';
 
 // The shared validator uses 'any' to require a key whose value may be either a scalar, an array, or null.
-export const OCID_SHAPE: ShapeDescriptor = {
+export const TW_OCID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     ocid: 'string',
-  },
+  } satisfies ExpectedKeysOf<TWOcidResponse>,
 };
 
-export const CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_name: 'string',
@@ -23,27 +48,27 @@ export const CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
     character_date_create: 'string',
     access_flag: 'string',
     liberation_quest_clear: 'string',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterBasic>,
 };
 
-export const CHARACTER_POPULARITY_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_POPULARITY_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     popularity: 'number',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterPopularity>,
 };
 
-export const CHARACTER_STAT_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_STAT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_class: 'string',
     final_stat: 'array',
     remain_ap: 'number',
     mentorship_stat: 'array',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterStat>,
 };
 
-export const CHARACTER_HYPER_STAT_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_HYPER_STAT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_class: 'string',
@@ -55,10 +80,10 @@ export const CHARACTER_HYPER_STAT_SHAPE: ShapeDescriptor = {
     hyper_stat_preset_2_remain_point: 'number',
     hyper_stat_preset_3: 'array',
     hyper_stat_preset_3_remain_point: 'number',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterHyperStat>,
 };
 
-export const CHARACTER_PROPENSITY_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_PROPENSITY_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     charisma_level: 'number',
@@ -67,10 +92,10 @@ export const CHARACTER_PROPENSITY_SHAPE: ShapeDescriptor = {
     willingness_level: 'number',
     handicraft_level: 'number',
     charm_level: 'number',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterPropensity>,
 };
 
-export const CHARACTER_ABILITY_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_ABILITY_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     ability_grade: 'string',
@@ -80,10 +105,10 @@ export const CHARACTER_ABILITY_SHAPE: ShapeDescriptor = {
     ability_preset_1: 'object',
     ability_preset_2: 'object',
     ability_preset_3: 'object',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterAbility>,
 };
 
-export const CHARACTER_ITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_ITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_gender: 'string',
@@ -97,10 +122,10 @@ export const CHARACTER_ITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
     medal_shape: 'object',
     dragon_equipment: 'array',
     mechanic_equipment: 'array',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterItemEquipment>,
 };
 
-export const CHARACTER_CASHITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_CASHITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_gender: 'string',
@@ -115,25 +140,25 @@ export const CHARACTER_CASHITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
     additional_cash_item_equipment_preset_1: 'array',
     additional_cash_item_equipment_preset_2: 'array',
     additional_cash_item_equipment_preset_3: 'array',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterCashItemEquipment>,
 };
 
-export const CHARACTER_SYMBOL_EQUIPMENT_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_SYMBOL_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_class: 'string',
     symbol: 'array',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterSymbolEquipment>,
 };
 
-export const CHARACTER_SET_EFFECT_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_SET_EFFECT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     set_effect: 'array',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterSetEffect>,
 };
 
-export const CHARACTER_BEAUTY_EQUIPMENT_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_BEAUTY_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_gender: 'string',
@@ -144,10 +169,10 @@ export const CHARACTER_BEAUTY_EQUIPMENT_SHAPE: ShapeDescriptor = {
     additional_character_hair: 'object',
     additional_character_face: 'object',
     additional_character_skin: 'object',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterBeautyEquipment>,
 };
 
-export const CHARACTER_ANDROID_EQUIPMENT_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_ANDROID_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     android_name: 'any',
@@ -167,10 +192,10 @@ export const CHARACTER_ANDROID_EQUIPMENT_SHAPE: ShapeDescriptor = {
     android_preset_1: 'object',
     android_preset_2: 'object',
     android_preset_3: 'object',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterAndroidEquipment>,
 };
 
-export const CHARACTER_PET_EQUIPMENT_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_PET_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     pet_1_name: 'any',
@@ -209,19 +234,19 @@ export const CHARACTER_PET_EQUIPMENT_SHAPE: ShapeDescriptor = {
     pet_3_appearance: 'any',
     pet_3_appearance_icon: 'any',
     pet_3_potential: 'any',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterPetEquipment>,
 };
 
-export const CHARACTER_SKILL_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_SKILL_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_class: 'string',
     character_skill_grade: 'any',
     character_skill: 'array',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterSkill>,
 };
 
-export const CHARACTER_LINK_SKILL_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_LINK_SKILL_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_class: 'any',
@@ -233,26 +258,26 @@ export const CHARACTER_LINK_SKILL_SHAPE: ShapeDescriptor = {
     character_owned_link_skill_preset_1: 'object',
     character_owned_link_skill_preset_2: 'object',
     character_owned_link_skill_preset_3: 'object',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterLinkSkill>,
 };
 
-export const CHARACTER_VMATRIX_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_VMATRIX_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_class: 'any',
     character_v_core_equipment: 'array',
     character_v_matrix_remain_slot_upgrade_point: 'any',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterVMatrix>,
 };
 
-export const CHARACTER_HEXAMATRIX_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_HEXAMATRIX_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_hexa_core_equipment: 'any',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterHexaMatrix>,
 };
 
-export const CHARACTER_HEXAMATRIX_STAT_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_HEXAMATRIX_STAT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_class: 'any',
@@ -262,10 +287,10 @@ export const CHARACTER_HEXAMATRIX_STAT_SHAPE: ShapeDescriptor = {
     preset_hexa_stat_core: 'array',
     preset_hexa_stat_core_2: 'any',
     preset_hexa_stat_core_3: 'any',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterHexaMatrixStat>,
 };
 
-export const CHARACTER_DOJANG_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_DOJANG_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_class: 'string',
@@ -273,18 +298,18 @@ export const CHARACTER_DOJANG_SHAPE: ShapeDescriptor = {
     dojang_best_floor: 'number',
     date_dojang_record: 'any',
     dojang_best_time: 'number',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterDojang>,
 };
 
-export const CHARACTER_FAMILIAR_SHAPE: ShapeDescriptor = {
+export const TW_CHARACTER_FAMILIAR_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     familiar_link_slot: 'array',
     familiar_info: 'array',
-  },
+  } satisfies ExpectedKeysOf<TWCharacterFamiliar>,
 };
 
-export const USER_UNION_SHAPE: ShapeDescriptor = {
+export const TW_USER_UNION_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     union_level: 'number',
@@ -292,10 +317,10 @@ export const USER_UNION_SHAPE: ShapeDescriptor = {
     union_artifact_level: 'number',
     union_artifact_exp: 'number',
     union_artifact_point: 'number',
-  },
+  } satisfies ExpectedKeysOf<TWUnion>,
 };
 
-export const USER_UNION_RAIDER_SHAPE: ShapeDescriptor = {
+export const TW_USER_UNION_RAIDER_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     union_raider_stat: 'array',
@@ -308,34 +333,34 @@ export const USER_UNION_RAIDER_SHAPE: ShapeDescriptor = {
     union_raider_preset_3: 'object',
     union_raider_preset_4: 'object',
     union_raider_preset_5: 'object',
-  },
+  } satisfies ExpectedKeysOf<TWUnionRaider>,
 };
 
-export const USER_UNION_ARTIFACT_SHAPE: ShapeDescriptor = {
+export const TW_USER_UNION_ARTIFACT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     union_artifact_effect: 'array',
     union_artifact_crystal: 'array',
     union_artifact_remain_ap: 'any',
-  },
+  } satisfies ExpectedKeysOf<TWUnionArtifact>,
 };
 
-export const USER_UNION_CHAMPION_SHAPE: ShapeDescriptor = {
+export const TW_USER_UNION_CHAMPION_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     union_champion: 'array',
     champion_badge_total_info: 'array',
-  },
+  } satisfies ExpectedKeysOf<TWUnionChampion>,
 };
 
-export const GUILD_ID_SHAPE: ShapeDescriptor = {
+export const TW_GUILD_ID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     // 없는 길드면 넥슨이 200과 null 을 준다 (2026-11-24 실측). SDK가 NexonNotFoundError 로 바꾼다
     oguild_id: 'any',
-  },
+  } satisfies ExpectedKeysOf<TWGuildIdResponse>,
 };
 
-export const GUILD_BASIC_SHAPE: ShapeDescriptor = {
+export const TW_GUILD_BASIC_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     world_name: 'string',
@@ -348,5 +373,5 @@ export const GUILD_BASIC_SHAPE: ShapeDescriptor = {
     guild_member: 'array',
     guild_skill: 'array',
     guild_noblesse_skill: 'array',
-  },
+  } satisfies ExpectedKeysOf<TWGuildBasic>,
 };

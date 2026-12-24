@@ -5,7 +5,7 @@ import { UTC_PLUS_8_OFFSET_MINUTES } from '../_base/maple-date.js';
 import type { OCID } from '../_base/maple-base-types.js';
 import { MapleStoryTWCharacterClient } from './character/MapleStoryTWCharacterClient.js';
 import { MapleStoryTWGuildClient } from './guild/MapleStoryTWGuildClient.js';
-import { OCID_SHAPE } from './shapes.js';
+import { TW_OCID_SHAPE } from './shapes.js';
 import type { TWOcidResponse } from './types.js';
 import { MapleStoryTWUnionClient } from './union/MapleStoryTWUnionClient.js';
 
@@ -85,7 +85,7 @@ export class MapleStoryTWClient extends AbstractMapleBaseClient {
         this.http.get<TWOcidResponse>(
           this.buildUrl('id'),
           { character_name: characterName },
-          OCID_SHAPE,
+          TW_OCID_SHAPE,
         ),
       notFound,
     );

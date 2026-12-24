@@ -3,26 +3,26 @@ import type { HttpClient } from '../../../core/http/HttpClient.js';
 import { formatTaiwanDate, ocidDateParams } from '../query-params.js';
 import type { TWFormatQueryDate } from '../query-params.js';
 import {
-  CHARACTER_BASIC_SHAPE,
-  CHARACTER_POPULARITY_SHAPE,
-  CHARACTER_STAT_SHAPE,
-  CHARACTER_HYPER_STAT_SHAPE,
-  CHARACTER_PROPENSITY_SHAPE,
-  CHARACTER_ABILITY_SHAPE,
-  CHARACTER_ITEM_EQUIPMENT_SHAPE,
-  CHARACTER_CASHITEM_EQUIPMENT_SHAPE,
-  CHARACTER_SYMBOL_EQUIPMENT_SHAPE,
-  CHARACTER_SET_EFFECT_SHAPE,
-  CHARACTER_BEAUTY_EQUIPMENT_SHAPE,
-  CHARACTER_ANDROID_EQUIPMENT_SHAPE,
-  CHARACTER_PET_EQUIPMENT_SHAPE,
-  CHARACTER_SKILL_SHAPE,
-  CHARACTER_LINK_SKILL_SHAPE,
-  CHARACTER_VMATRIX_SHAPE,
-  CHARACTER_HEXAMATRIX_SHAPE,
-  CHARACTER_HEXAMATRIX_STAT_SHAPE,
-  CHARACTER_DOJANG_SHAPE,
-  CHARACTER_FAMILIAR_SHAPE,
+  TW_CHARACTER_BASIC_SHAPE,
+  TW_CHARACTER_POPULARITY_SHAPE,
+  TW_CHARACTER_STAT_SHAPE,
+  TW_CHARACTER_HYPER_STAT_SHAPE,
+  TW_CHARACTER_PROPENSITY_SHAPE,
+  TW_CHARACTER_ABILITY_SHAPE,
+  TW_CHARACTER_ITEM_EQUIPMENT_SHAPE,
+  TW_CHARACTER_CASHITEM_EQUIPMENT_SHAPE,
+  TW_CHARACTER_SYMBOL_EQUIPMENT_SHAPE,
+  TW_CHARACTER_SET_EFFECT_SHAPE,
+  TW_CHARACTER_BEAUTY_EQUIPMENT_SHAPE,
+  TW_CHARACTER_ANDROID_EQUIPMENT_SHAPE,
+  TW_CHARACTER_PET_EQUIPMENT_SHAPE,
+  TW_CHARACTER_SKILL_SHAPE,
+  TW_CHARACTER_LINK_SKILL_SHAPE,
+  TW_CHARACTER_VMATRIX_SHAPE,
+  TW_CHARACTER_HEXAMATRIX_SHAPE,
+  TW_CHARACTER_HEXAMATRIX_STAT_SHAPE,
+  TW_CHARACTER_DOJANG_SHAPE,
+  TW_CHARACTER_FAMILIAR_SHAPE,
 } from '../shapes.js';
 import type { TWOcidDateRequest } from '../types.js';
 import { TW_SKILL_GRADES } from './types.js';
@@ -85,7 +85,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterBasic>(
       `${MapleStoryTWCharacterClient.BASE}/character/basic`,
       query,
-      CHARACTER_BASIC_SHAPE,
+      TW_CHARACTER_BASIC_SHAPE,
     );
   }
 
@@ -110,7 +110,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterPopularity>(
       `${MapleStoryTWCharacterClient.BASE}/character/popularity`,
       query,
-      CHARACTER_POPULARITY_SHAPE,
+      TW_CHARACTER_POPULARITY_SHAPE,
     );
   }
 
@@ -137,7 +137,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterStat>(
       `${MapleStoryTWCharacterClient.BASE}/character/stat`,
       query,
-      CHARACTER_STAT_SHAPE,
+      TW_CHARACTER_STAT_SHAPE,
     );
   }
 
@@ -165,7 +165,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterHyperStat>(
       `${MapleStoryTWCharacterClient.BASE}/character/hyper-stat`,
       query,
-      CHARACTER_HYPER_STAT_SHAPE,
+      TW_CHARACTER_HYPER_STAT_SHAPE,
     );
   }
 
@@ -190,7 +190,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterPropensity>(
       `${MapleStoryTWCharacterClient.BASE}/character/propensity`,
       query,
-      CHARACTER_PROPENSITY_SHAPE,
+      TW_CHARACTER_PROPENSITY_SHAPE,
     );
   }
 
@@ -218,7 +218,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterAbility>(
       `${MapleStoryTWCharacterClient.BASE}/character/ability`,
       query,
-      CHARACTER_ABILITY_SHAPE,
+      TW_CHARACTER_ABILITY_SHAPE,
     );
   }
 
@@ -245,7 +245,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterItemEquipment>(
       `${MapleStoryTWCharacterClient.BASE}/character/item-equipment`,
       query,
-      CHARACTER_ITEM_EQUIPMENT_SHAPE,
+      TW_CHARACTER_ITEM_EQUIPMENT_SHAPE,
     );
   }
 
@@ -272,7 +272,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterCashItemEquipment>(
       `${MapleStoryTWCharacterClient.BASE}/character/cashitem-equipment`,
       query,
-      CHARACTER_CASHITEM_EQUIPMENT_SHAPE,
+      TW_CHARACTER_CASHITEM_EQUIPMENT_SHAPE,
     );
   }
 
@@ -299,7 +299,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterSymbolEquipment>(
       `${MapleStoryTWCharacterClient.BASE}/character/symbol-equipment`,
       query,
-      CHARACTER_SYMBOL_EQUIPMENT_SHAPE,
+      TW_CHARACTER_SYMBOL_EQUIPMENT_SHAPE,
     );
   }
 
@@ -326,7 +326,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterSetEffect>(
       `${MapleStoryTWCharacterClient.BASE}/character/set-effect`,
       query,
-      CHARACTER_SET_EFFECT_SHAPE,
+      TW_CHARACTER_SET_EFFECT_SHAPE,
     );
   }
 
@@ -352,7 +352,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterBeautyEquipment>(
       `${MapleStoryTWCharacterClient.BASE}/character/beauty-equipment`,
       query,
-      CHARACTER_BEAUTY_EQUIPMENT_SHAPE,
+      TW_CHARACTER_BEAUTY_EQUIPMENT_SHAPE,
     );
   }
 
@@ -377,7 +377,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterAndroidEquipment>(
       `${MapleStoryTWCharacterClient.BASE}/character/android-equipment`,
       query,
-      CHARACTER_ANDROID_EQUIPMENT_SHAPE,
+      TW_CHARACTER_ANDROID_EQUIPMENT_SHAPE,
     );
   }
 
@@ -402,7 +402,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterPetEquipment>(
       `${MapleStoryTWCharacterClient.BASE}/character/pet-equipment`,
       query,
-      CHARACTER_PET_EQUIPMENT_SHAPE,
+      TW_CHARACTER_PET_EQUIPMENT_SHAPE,
     );
   }
 
@@ -434,7 +434,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterSkill>(
       `${MapleStoryTWCharacterClient.BASE}/character/skill`,
       { ...query, character_skill_grade: params.character_skill_grade },
-      CHARACTER_SKILL_SHAPE,
+      TW_CHARACTER_SKILL_SHAPE,
     );
   }
 
@@ -461,7 +461,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterLinkSkill>(
       `${MapleStoryTWCharacterClient.BASE}/character/link-skill`,
       query,
-      CHARACTER_LINK_SKILL_SHAPE,
+      TW_CHARACTER_LINK_SKILL_SHAPE,
     );
   }
 
@@ -488,7 +488,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterVMatrix>(
       `${MapleStoryTWCharacterClient.BASE}/character/vmatrix`,
       query,
-      CHARACTER_VMATRIX_SHAPE,
+      TW_CHARACTER_VMATRIX_SHAPE,
     );
   }
 
@@ -515,7 +515,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterHexaMatrix>(
       `${MapleStoryTWCharacterClient.BASE}/character/hexamatrix`,
       query,
-      CHARACTER_HEXAMATRIX_SHAPE,
+      TW_CHARACTER_HEXAMATRIX_SHAPE,
     );
   }
 
@@ -542,7 +542,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterHexaMatrixStat>(
       `${MapleStoryTWCharacterClient.BASE}/character/hexamatrix-stat`,
       query,
-      CHARACTER_HEXAMATRIX_STAT_SHAPE,
+      TW_CHARACTER_HEXAMATRIX_STAT_SHAPE,
     );
   }
 
@@ -567,7 +567,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterDojang>(
       `${MapleStoryTWCharacterClient.BASE}/character/dojang`,
       query,
-      CHARACTER_DOJANG_SHAPE,
+      TW_CHARACTER_DOJANG_SHAPE,
     );
   }
 
@@ -592,7 +592,7 @@ export class MapleStoryTWCharacterClient {
     return this.http.get<TWCharacterFamiliar>(
       `${MapleStoryTWCharacterClient.BASE}/character/familiar`,
       query,
-      CHARACTER_FAMILIAR_SHAPE,
+      TW_CHARACTER_FAMILIAR_SHAPE,
     );
   }
 }

@@ -5,7 +5,7 @@ import {
 } from '../../../core/validation/input.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
 import { isCalendarDate } from '../../_base/maple-date.js';
-import { DUNGEON_REWARD_SHAPE, DUNGEON_SHARED_REWARD_SHAPE } from '../shapes.js';
+import { MABINOGI_DUNGEON_REWARD_SHAPE, MABINOGI_DUNGEON_SHARED_REWARD_SHAPE } from '../shapes.js';
 import type {
   MabinogiDungeonReward,
   MabinogiDungeonRewardRequest,
@@ -108,7 +108,7 @@ export class MabinogiDungeonClient {
     return this.http.get(
       `${MabinogiDungeonClient.BASE}/history/dungeon-reward`,
       { ocid, count, date, cursor },
-      DUNGEON_REWARD_SHAPE,
+      MABINOGI_DUNGEON_REWARD_SHAPE,
     );
   }
 
@@ -154,7 +154,7 @@ export class MabinogiDungeonClient {
     return this.http.get(
       `${MabinogiDungeonClient.BASE}/history/dungeon-shared-reward`,
       { ocid, count, date, cursor },
-      DUNGEON_SHARED_REWARD_SHAPE,
+      MABINOGI_DUNGEON_SHARED_REWARD_SHAPE,
     );
   }
 }

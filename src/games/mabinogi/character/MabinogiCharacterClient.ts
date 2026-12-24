@@ -1,5 +1,5 @@
 import type { HttpClient } from '../../../core/http/HttpClient.js';
-import { CHARACTER_LIST_SHAPE } from '../shapes.js';
+import { MABINOGI_CHARACTER_LIST_SHAPE } from '../shapes.js';
 import type { MabinogiCharacterList } from './types.js';
 
 /** 마비노기 캐릭터 API. */
@@ -36,7 +36,7 @@ export class MabinogiCharacterClient {
     return this.http.get(
       `${MabinogiCharacterClient.BASE}/character/list`,
       undefined,
-      CHARACTER_LIST_SHAPE,
+      MABINOGI_CHARACTER_LIST_SHAPE,
     );
   }
 }
