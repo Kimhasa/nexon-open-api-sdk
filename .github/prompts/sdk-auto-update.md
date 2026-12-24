@@ -13,8 +13,33 @@
   - 코드값은 게임 속 의미로 설명한다.
   - 새 메서드는 그 게임 문서의 "게임 용어 ↔ SDK 대응표"에 행을 추가한다.
 - 바뀐 공개 타입 때문에 `examples/`의 예제가 깨지면 같은 패턴으로 예제를 고친다.
-- 공개 메서드나 JSDoc 첫 줄이 바뀌면 `corepack yarn docs:llms` 로 AI 도구용 `llms-full.txt` 를 다시 만든다.
 
-`src/games/**`, `src/core/metadata/api-metadata.ts`, `tests/**`, `docs/**`, `examples/**`, `llms-full.txt`, `CHANGELOG.md` 안에서만 작업한다. 포털 YAML, 워크플로, 의존성, 진입점과 빌드 설정은 읽기 자료다. 커밋, 푸시, PR 조작과 배포는 워크플로 또는 리뷰어의 작업이다.
+`src/games/**`, `src/core/metadata/api-metadata.ts`, `tests/**`, `docs/**`, `examples/**`, `CHANGELOG.md` 안에서만 작업한다. 포털 YAML, 워크플로, 의존성, 진입점과 빌드 설정은 읽기 자료다. 커밋, 푸시, PR 조작과 배포는 워크플로 또는 리뷰어의 작업이다.
 
-`corepack yarn type-check`, `corepack yarn lint`, `corepack yarn format:check`, `corepack yarn test`, `corepack yarn build`, `corepack yarn check:exports`, `corepack yarn examples:check`, `corepack yarn docs:llms:check`, `corepack yarn specs:drift`를 실행한다. 허용된 파일에서 해결할 수 있는 실패를 수정한다. 첫 명령이 샌드박스 오류(`apply-seccomp`, `bwrap` 등)로 실행되지 않으면 같은 명령을 반복하지 않는다. 기존 코드와 같은 패턴으로 최소한만 변경하고, 검증을 실행하지 못했다고 요약에 적는다. 워크플로가 편집 후 게이트를 독립적으로 실행한다. 마지막으로 위에 지정된 요약 파일에 적용한 항목, 보류 항목과 이유, 검증 결과를 적는다. 적용할 변경이 없어도 요약 파일을 작성한다.
+루트 진입점 `src/index.ts`는 메이플스토리, 메이플스토리M, MapleStorySEA, EA SPORTS FC 온라인의 타입을 이름으로 하나씩 나열해 내보낸다. 이 파일은 고칠 수 없다. 네 게임에 새 공개 타입을 추가했다면 요약의 "사람이 할 일"에 타입 이름과 파일을 적는다. 나머지 게임은 게임의 `index.ts`가 내보내는 것이 루트에도 그대로 나간다.
+
+## 검증
+
+명령은 네트워크가 없고 작업 폴더에만 쓸 수 있는 샌드박스에서 실행된다. 편집을 마치면 아래 명령을 실행하고, 허용된 파일에서 해결할 수 있는 실패를 고친 뒤 다시 실행한다.
+
+- `corepack yarn type-check`, `corepack yarn lint`, `corepack yarn test`, `corepack yarn build`, `corepack yarn examples:check`. 자동으로 고쳐지는 린트 오류는 `corepack yarn lint:fix`로 고친다.
+- `corepack yarn specs:drift --summary`로 게임별 "Baseline 외" 건수를 본다. 건수가 남은 게임은 `corepack yarn specs:drift --game <slug>`로 항목을 확인한다. 이번 diff에서 반영한 항목은 "Baseline 외"에서 사라져야 하고, 보류한 MAJOR 항목만 남아야 한다.
+- 새 오퍼레이션을 추가했다면 `corepack yarn specs:coverage --game <slug>`로 빠진 경로가 없는지 확인한다.
+
+다음은 직접 하지 않는다. 편집이 끝나면 워크플로가 샌드박스 밖에서 실행한다.
+
+- 코드 서식(Prettier)과 `llms-full.txt`는 워크플로가 다시 만든다. 줄바꿈이나 표의 열 너비를 손으로 맞추지 않고, `llms-full.txt`는 고치지 않는다.
+- `format:check`, `check:exports`, `docs:llms:check`는 샌드박스에서 실행되지 않는다.
+
+`git status`에 보이는 `.bashrc`, `.gitconfig`, `.mcp.json` 같은 파일은 샌드박스가 만든 보호용 빈 파일이다. 작업과 무관하므로 무시한다.
+
+명령이 샌드박스 오류(`apply-seccomp`, `bwrap` 등)로 시작되지 않으면 같은 명령을 반복하지 않는다. 기존 코드와 같은 패턴으로 최소한만 변경하고, 검증을 실행하지 못했다고 요약에 적는다. 이때도 워크플로가 편집 후 게이트를 독립적으로 실행한다.
+
+## 요약
+
+마지막으로 위에 지정된 요약 파일을 쓴다. 워크플로는 이 파일이 있어야 작업이 끝난 것으로 보고 변경을 게시한다. 적용할 변경이 없어도 반드시 쓴다. 요약은 PR 코멘트로 올라가 리뷰어가 읽으므로 다음을 짧은 줄로 적는다.
+
+- 적용한 항목: 게임, 메서드나 필드, 근거로 쓴 스펙 파일
+- 보류한 항목과 이유
+- 사람이 할 일: 루트 진입점에 추가할 타입, 실 API로 확인할 내용 등
+- 검증 결과: 실행한 명령과 통과 여부, 실행하지 못한 명령
