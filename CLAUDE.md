@@ -190,7 +190,7 @@ NexonError (base)
 - public 메서드 제거/이름 변경 → **MAJOR**
 - 새 게임 클라이언트·메서드 추가 → **MINOR**
 
-게시된 버전: `0.1.0` (2026-03-04, KMS), `0.1.1` (2026-03-18, + M·SEA·FC). 상세는 `CHANGELOG.md`.
+게시된 버전: `0.1.0` (2026-03-04, KMS), `0.1.1` (2026-03-18, + M·SEA·FC), `0.2.0` (2026-11-25, 포털 전체). 상세는 `CHANGELOG.md`.
 
 ### 런타임 응답 Shape 검증
 
@@ -333,10 +333,10 @@ throw new NexonRateLimitError(
 
 Base URL: `https://open.api.nexon.com/`
 
-범위는 NEXON Open API 포털(`https://openapi.nexon.com`)이 제공하는 **14개 게임 + `platform`** 이다 (2026-11-24 포털 기준).
+범위는 NEXON Open API 포털(`https://openapi.nexon.com`)이 제공하는 **14개 게임 + `platform`** 이다 (2026-12-24 포털 기준).
 "포털 API 수"는 포털 OpenAPI YAML의 경로 수, "SDK"는 게임 클라이언트의 public API 메서드 수다.
 
-### 구현된 게임 (15개, 포털 270/270)
+### 구현된 게임 (15개, 포털 272/272)
 
 | 게임                  | Client 프로퍼티          | Client 클래스           | Path Prefix     | 디렉토리 / sub-path                     | Base Class                | 타입 prefix    | SDK / 포털 |
 | --------------------- | ------------------------ | ----------------------- | --------------- | --------------------------------------- | ------------------------- | -------------- | ---------- |
@@ -344,13 +344,13 @@ Base URL: `https://open.api.nexon.com/`
 | 메이플스토리M         | `client.maplestorym`     | `MapleStoryMClient`     | `maplestorym`   | `maplestory-m` / `maplestory-m`         | `AbstractGameClient`      | `M`            | 38 / 38    |
 | MapleStorySEA         | `client.maplestorySEA`   | `MapleStorySEAClient`   | `maplestorysea` | `maplestory-sea` / `maplestory-sea`     | `AbstractMapleBaseClient` | `SEA`          | 26 / 26    |
 | MapleStoryTaiwan      | `client.maplestoryTW`    | `MapleStoryTWClient`    | `maplestorytw`  | `maplestory-tw` / `maplestory-tw`       | `AbstractMapleBaseClient` | `TW`           | 27 / 27    |
-| EA SPORTS FC 온라인   | `client.fcOnline`        | `FcOnlineClient`        | `fconline`      | `fc-online` / `fconline`                | `AbstractGameClient`      | `Fc`           | 18 / 19    |
+| EA SPORTS FC 온라인   | `client.fcOnline`        | `FcOnlineClient`        | `fconline`      | `fc-online` / `fconline`                | `AbstractGameClient`      | `Fc`           | 18 / 18    |
 | 퍼스트 디센던트       | `client.firstDescendant` | `FirstDescendantClient` | `tfd`           | `first-descendant` / `first-descendant` | `AbstractGameClient`      | `Tfd`          | 42 / 42    |
 | 마비노기 영웅전       | `client.mabinogiHeroes`  | `MabinogiHeroesClient`  | `heroes`        | `mabinogi-heroes` / `mabinogi-heroes`   | `AbstractGameClient`      | `Heroes`       | 19 / 19    |
 | 서든어택              | `client.suddenAttack`    | `SuddenAttackClient`    | `suddenattack`  | `sudden-attack` / `sudden-attack`       | `AbstractGameClient`      | `SuddenAttack` | 11 / 11    |
 | 카트라이더 러쉬플러스 | `client.kartrider`       | `KartriderClient`       | `kartrush`      | `kartrider` / `kartrider`               | `AbstractGameClient`      | `Kartrider`    | 9 / 9      |
 | 바람의나라            | `client.baram`           | `BaramClient`           | `baram`         | `baram` / `baram`                       | `AbstractGameClient`      | `Baram`        | 7 / 7      |
-| 마비노기              | `client.mabinogi`        | `MabinogiClient`        | `mabinogi`      | `mabinogi` / `mabinogi`                 | `AbstractGameClient`      | `Mabinogi`     | 5 / 5      |
+| 마비노기              | `client.mabinogi`        | `MabinogiClient`        | `mabinogi`      | `mabinogi` / `mabinogi`                 | `AbstractGameClient`      | `Mabinogi`     | 8 / 8      |
 | 바람의나라: 연        | `client.baramYeon`       | `BaramYeonClient`       | `baramy`        | `baram-yeon` / `baram-yeon`             | `AbstractGameClient`      | `BaramYeon`    | 4 / 4      |
 | V4                    | `client.v4`              | `V4Client`              | `v4`            | `v4` / `v4`                             | `AbstractGameClient`      | `V4`           | 4 / 4      |
 | 히트2                 | `client.hit2`            | `Hit2Client`            | `hit2`          | `hit2` / `hit2`                         | `AbstractGameClient`      | `Hit2`         | 2 / 2      |
@@ -358,7 +358,7 @@ Base URL: `https://open.api.nexon.com/`
 
 - `client.maplestorym` 은 소문자 `m` 이다 (`maplestoryM` 아님).
 - FC는 디렉토리(`fc-online`)와 sub-path(`fconline`)가 다르다. 나머지 게임은 같다.
-- FC의 18은 HTTP 메서드 16 + 이미지 URL 헬퍼 2. 헬퍼 2개가 포털의 이미지 4경로를 담당하며 호스트는 CDN `fco.dn.nexoncdn.co.kr` 이다 (`open.api.nexon.com` 은 400). `getAllMatchList` (`/fconline/v1/match`)는 넥슨이 제공을 종료해 deprecated이고 포털 스펙에 없다.
+- FC의 18은 HTTP 메서드 16 + 이미지 URL 헬퍼 2. 헬퍼 2개가 포털의 이미지 4경로를 담당하며 호스트는 CDN `fco.dn.nexoncdn.co.kr` 이다 (`open.api.nexon.com` 은 400). `getAllMatchList` (`/fconline/v1/match`)와 `getSeasonIdMeta` (`/static/fconline/meta/seasonid.json`)는 넥슨이 제공 종료를 알려 deprecated이고 포털 스펙에 없다 (`specs:coverage` 의 "SDK에만 있음" 2개).
 - FC `getMaxDivision` 은 스펙(단일 객체)과 달리 매치 종류별 배열로 정규화하고, `getSeasonMeta` 는 실응답의 `seasonid`(문자열)를 스펙 형태 `seasonId`(정수)로 맞춘다. 이런 의도적 차이는 `specs/drift-baseline.json` 에 이유와 함께 기록한다.
 - **Path prefix는 포털 slug와 같다** (`heroes`, `kartrush`, `baram`, `baramy` 등). 포털은 모르는 slug에도 200(목록 페이지)을 돌려주므로 slug는 `specs/openapi/index.json` 에서 확인한다.
 - `platform` 의 경로는 `/platform/openapi/v1/notice` 로 `{prefix}/v1/{path}` 꼴이 아니다 (`buildUrl('notice', 'openapi/v1')`).
@@ -373,9 +373,9 @@ Base URL: `https://open.api.nexon.com/`
 
 ## 현황과 후속 과제
 
-2026-11-24 기준 포털 14개 게임 + platform의 API **270개를 모두 SDK가 지원**한다 (`yarn specs:coverage` 270/270, CI `specs:drift --strict` 통과).
+2026-12-24 기준 포털 14개 게임 + platform의 API **272개를 모두 SDK가 지원**한다 (`yarn specs:coverage` 272/272, CI `specs:drift --strict` 통과). 2026-11-24의 270개에서 마비노기 3개가 늘고 FC `seasonid.json` 1개가 포털에서 빠졌다.
 
-**실 API 검증**: 2026-11-24 게임별 개발 단계 API Key로 `yarn test:deep` 을 돌렸다. 공개 캐릭터 42명(게임별 2~6명)으로 HTTP 메서드 263/267개를 부르고, 응답을 SDK 타입과 중첩 필드까지 비교해 차이 0건을 확인했다. 부르지 못한 메서드는 FC `getTradeList`(API Key 소유 계정의 기록만), KMS `getLegacyOuid`(이전 API Key 필요), 제공이 끝난 FC `getAllMatchList`, 정적 파일만 `test:live` 로 확인한 FC `getSeasonIdMeta` 다.
+**실 API 검증**: 2026-11-24 게임별 개발 단계 API Key로 `yarn test:deep` 을 돌렸다. 공개 캐릭터 42명(게임별 2~6명)으로 HTTP 메서드 263/267개를 부르고, 응답을 SDK 타입과 중첩 필드까지 비교해 차이 0건을 확인했다. 2026-12-24에 반영한 마비노기 API 3개(캐릭터 목록, 던전 보상 2개)와 메이플스토리 새 필드는 포털 스펙으로만 만들었고 실 API로는 아직 확인하지 못했다. 2026-11-24에 부르지 못한 메서드는 FC `getTradeList`(API Key 소유 계정의 기록만), KMS `getLegacyOuid`(이전 API Key 필요), 제공이 끝난 FC `getAllMatchList`, 정적 파일만 `test:live` 로 확인한 FC `getSeasonIdMeta` 다.
 
 - **포털 스펙은 실제 응답과 다를 수 있다.** 실측에서 null 허용 누락 500여 곳, 이름이 다른 필드(예: `scroll_upgradable_count` ↔ 실제 `scroll_upgradeable_count`), 타입 차이가 나왔다. 타입은 실제 응답을 따르고 근거는 `specs/drift-baseline.json` 에 둔다. 키가 있으면 새 타입도 `yarn test:deep` 으로 확인한다.
 - **없는 이름 조회:** 넥슨은 `OPENAPI00004` 를 돌려준다. 이름 조회 메서드는 `src/core/errors/name-lookup.ts` 의 `lookupByName` 으로 감싸 `NexonNotFoundError` 를 던진다. 새 게임의 이름 조회도 같은 방식을 쓴다.

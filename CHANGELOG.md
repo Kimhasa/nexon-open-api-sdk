@@ -23,6 +23,7 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
   - 장착 심볼 `character.getSymbolEquipment()` — 어센틱 스펙트럼 `symbol_authentic_spectrum`
   - 유니온 아티팩트 `union.getArtifact()` — 적용 중인 프리셋 번호 `use_preset_no`, 프리셋 정보 `union_artifact_preset_1` ~ `_3`
   - 연무장 `battlePractice.getCharacterInfo()` — 월드 링크 펫 `world_link_pet_*`, `world_link_petite_luna_pet_skill`, HEXA 스탯 IV 코어 `character_hexa_stat_core_4`
+  - 새 타입 `PetLookSlot`, `SymbolAuthenticSpectrum`, `CharacterSymbolInfo`, `UnionArtifactPreset`, `UnionArtifactPresetCrystal`
 - **메이플스토리M** 포털 스펙 변경(2026-12-03) 반영. 모두 optional 필드라 기존 코드는 그대로 동작한다.
   - 장착 장비 `character.getItemEquipment()` — 스타포스 추가효과 `starforce_bonus_option` (장비 프리셋 포함)
   - 장착 펫 `character.getPetEquipment()` — 월드 공유 펫 여부 `pet_1_world_share` ~ `pet_3_world_share`

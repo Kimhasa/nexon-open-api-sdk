@@ -102,7 +102,7 @@ const matchIds = await fcOnline.fcOnline.getMatchList({ ouid, matchtype: 50, lim
 
 ## 지원 게임
 
-이 라이브러리는 2026년 11월 24일에 저장한 NEXON Open API 포털 스펙을 기준으로 14개 게임과 NEXON Open API 공지의 API 경로 270개를 지원합니다.
+이 라이브러리는 2026년 12월 24일에 확인한 NEXON Open API 포털 스펙을 기준으로 14개 게임과 NEXON Open API 공지의 API 경로 272개를 지원합니다.
 
 포털 API 변경 여부는 매주 자동으로 확인합니다.
 
