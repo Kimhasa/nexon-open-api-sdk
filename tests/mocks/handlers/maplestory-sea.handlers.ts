@@ -72,6 +72,30 @@ function datedOcidHandler(
   });
 }
 
+/** date 를 생략한 최신 조회도 받는다. 최신 데이터의 기준일은 null 로 돌려준다 */
+function latestOrDatedHandler(
+  path: string,
+  identifier: { readonly name: string; readonly value: string },
+  fixture: object,
+): HttpHandler {
+  return http.get(`${BASE}/${path}`, ({ request }) => {
+    const authError = checkApiKey(request);
+    if (authError) return authError;
+    const query = new URL(request.url).searchParams;
+    const date = query.get('date');
+    if (
+      query.get(identifier.name) !== identifier.value ||
+      (date !== null && date !== REQUEST_DATE)
+    ) {
+      return HttpResponse.json(
+        { error: { name: 'OPENAPI00004', message: `Unexpected ${path} query` } },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json(date === null ? { ...fixture, date: null } : fixture);
+  });
+}
+
 export const mapleStorySEAHandlers = [
   datedOcidHandler('character/popularity', seaCharacterPopularityFixture),
   datedOcidHandler('character/stat', seaCharacterStatFixture),
@@ -128,11 +152,7 @@ export const mapleStorySEAHandlers = [
   }),
 
   // Union
-  http.get(`${BASE}/user/union`, ({ request }) => {
-    const authError = checkApiKey(request);
-    if (authError) return authError;
-    return HttpResponse.json(seaUnionFixture);
-  }),
+  latestOrDatedHandler('user/union', { name: 'ocid', value: seaOcidFixture.ocid }, seaUnionFixture),
 
   // Guild ID
   http.get(`${BASE}/guild/id`, ({ request }) => {
@@ -151,17 +171,9 @@ export const mapleStorySEAHandlers = [
   }),
 
   // Guild Basic
-  http.get(`${BASE}/guild/basic`, ({ request }) => {
-    const authError = checkApiKey(request);
-    if (authError) return authError;
-    const { searchParams } = new URL(request.url);
-    return HttpResponse.json(
-      searchParams.has('date')
-        ? seaGuildBasicFixture
-        : {
-            ...seaGuildBasicFixture,
-            date: null,
-          },
-    );
-  }),
+  latestOrDatedHandler(
+    'guild/basic',
+    { name: 'oguild_id', value: seaGuildIdFixture.oguild_id },
+    seaGuildBasicFixture,
+  ),
 ];

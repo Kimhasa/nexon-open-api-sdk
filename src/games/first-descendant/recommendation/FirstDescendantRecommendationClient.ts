@@ -19,7 +19,7 @@ const PERIODS: readonly string[] = ['0', '1', '2'];
  * const result = await client.firstDescendant.recommendation.getModule({
  *   descendant_id: '101000001',
  *   weapon_id: '211011001',
- *   void_battle_id: '151000001',
+ *   void_battle_id: '651000001',
  *   period: '1',
  * });
  * ```
@@ -51,30 +51,31 @@ export class FirstDescendantRecommendationClient {
    * const result = await client.firstDescendant.recommendation.getModule({
    *   descendant_id: '101000001',
    *   weapon_id: '211011001',
-   *   void_battle_id: '151000001',
+   *   void_battle_id: '651000001',
    *   period: '0',
    * });
    * const moduleIds = result.descendant.recommendation.map((item) => item.module_id);
    * ```
    */
   async getModule(params: TfdRecommendationModuleRequest): Promise<TfdRecommendationModule> {
+    // 타입 검사 없이 쓰는 JavaScript 호출이 요청 객체를 통째로 빠뜨려도 입력 안내를 받도록 `params?.` 로 읽는다.
     assertNonEmptyString(
-      params.descendant_id,
+      params?.descendant_id,
       'descendant_id',
       'client.firstDescendant.meta.getDescendant() 응답의 descendant_id를 넘기세요.',
     );
     assertNonEmptyString(
-      params.weapon_id,
+      params?.weapon_id,
       'weapon_id',
       'client.firstDescendant.meta.getWeapon() 응답의 weapon_id를 넘기세요.',
     );
     assertNonEmptyString(
-      params.void_battle_id,
+      params?.void_battle_id,
       'void_battle_id',
       'client.firstDescendant.meta.getVoidBattle() 응답의 void_battle_id를 넘기세요.',
     );
     assertOneOf(
-      params.period,
+      params?.period,
       PERIODS,
       'period',
       "'0'은 최근 7일, '1'은 최근 30일, '2'는 전체입니다.",

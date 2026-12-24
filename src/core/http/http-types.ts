@@ -11,23 +11,25 @@ export interface HttpClientConfig {
    * 요청 타임아웃 (밀리초).
    * @default 10_000
    */
-  readonly timeoutMs?: number;
+  readonly timeoutMs?: number | undefined;
 
   /**
    * 최대 재시도 횟수. 429(호출량 초과)와 5xx(서버 오류) 응답에 적용됩니다.
    * @default 3
    */
-  readonly maxRetries?: number;
+  readonly maxRetries?: number | undefined;
 
   /**
    * 지수 백오프 기본 대기 시간 (밀리초).
    * 실제 대기 = `retryBaseDelayMs * 2^(attempt - 1)` + jitter
    * @default 500
    */
-  readonly retryBaseDelayMs?: number;
+  readonly retryBaseDelayMs?: number | undefined;
 
   /**
-   * 디버그 모드 또는 커스텀 로거 주입.
+   * 기본 디버그 로거를 켠다. 요청, 응답, 재시도, 응답 shape 불일치를 콘솔에 출력한다.
+   *
+   * `logger` 와 함께 주면 `logger` 에 있는 함수가 그 이벤트의 기본 출력을 대신한다.
    *
    * @example
    * ```ts
@@ -45,8 +47,31 @@ export interface HttpClientConfig {
    * });
    * ```
    */
-  readonly debug?: boolean;
-  readonly logger?: Partial<HttpLogger>;
+  readonly debug?: boolean | undefined;
+
+  /**
+   * 요청, 응답, 재시도, 응답 shape 불일치를 받아 처리할 함수 묶음.
+   *
+   * `debug: true` 와 함께 줄 수 있다. 여기서 준 함수는 그 이벤트의 기본 디버그 출력을 대신하고,
+   * 주지 않은 이벤트는 기본 디버그 출력을 그대로 쓴다.
+   *
+   * @example
+   * ```ts
+   * import { maskIdentifiers, NexonClient } from 'nexon-open-api';
+   *
+   * // 요청과 응답은 기본 디버그 출력으로 콘솔에 남기고, 응답 shape 불일치만 직접 받는다
+   * const client = new NexonClient({
+   *   apiKey: '발급받은-메이플스토리-키',
+   *   debug: true,
+   *   responseValidation: true,
+   *   logger: {
+   *     onResponseShapeMismatch: ({ url, missingKeys }) =>
+   *       console.error('응답에서 빠진 항목:', maskIdentifiers(url), missingKeys),
+   *   },
+   * });
+   * ```
+   */
+  readonly logger?: Partial<HttpLogger> | undefined;
 
   /**
    * 런타임 응답 shape 검증 활성화.
@@ -67,7 +92,7 @@ export interface HttpClientConfig {
    * });
    * ```
    */
-  readonly responseValidation?: boolean;
+  readonly responseValidation?: boolean | undefined;
 }
 
 /**

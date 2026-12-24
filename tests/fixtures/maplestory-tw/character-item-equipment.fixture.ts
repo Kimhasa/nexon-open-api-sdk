@@ -1,4 +1,7 @@
-import type { TWCharacterItemEquipment } from '../../../src/games/maplestory-tw/character/types.js';
+import type {
+  TWCharacterItemEquipment,
+  TWClassItemEquipment,
+} from '../../../src/games/maplestory-tw/character/types.js';
 
 const itemTotalOption = {
   str: '1',
@@ -110,7 +113,7 @@ const baseItem = {
   item_add_option: itemAddOption,
   growth_exp: 1,
   growth_level: 1,
-  scroll_upgrade: 'scroll upgrade',
+  scroll_upgrade: '1',
   cuttable_count: '1',
   golden_hammer_flag: 'false',
   scroll_resilience_count: '1',
@@ -161,6 +164,7 @@ const presetItem = {
   soul_weapon_level: null,
   soul_weapon_option: null,
   soul_weapon_power_increase: null,
+  freestyle_flag: null,
   potential_option_grade: 'Rare',
   additional_potential_option_grade: null,
   potential_option_1: 'potential option 1',
@@ -172,10 +176,24 @@ const presetItem = {
   item_exceptional_option: enhancedItemExceptionalOption,
 };
 
-const classItem = {
+// 포털 스펙의 이름으로 온 직업 전용 장비
+const classItem: TWClassItemEquipment = {
   ...baseItem,
   scroll_upgradable_count: '1',
   equipment_slot: '1',
+  item_exceptional_option: classItemExceptionalOption,
+};
+
+// 장착 장비와 프리셋 장비의 실제 응답 이름으로 온 직업 전용 장비. 소울이 없는 경우도 함께 둔다
+const classItemWithoutSoul: TWClassItemEquipment = {
+  ...baseItem,
+  scroll_upgradeable_count: '1',
+  item_equipment_slot: '1',
+  item_description: null,
+  item_gender: null,
+  soul_name: null,
+  soul_option: null,
+  freestyle_flag: null,
   item_exceptional_option: classItemExceptionalOption,
 };
 
@@ -188,7 +206,16 @@ export const twCharacterItemEquipmentFixture: TWCharacterItemEquipment = {
   item_equipment_preset_1: [presetItem],
   item_equipment_preset_2: [presetItem],
   item_equipment_preset_3: [presetItem],
-  title: null,
+  title: {
+    title_name: 'Fixture title',
+    title_icon: 'https://example.com/fixture.png',
+    title_description: 'title description',
+    date_expire: null,
+    date_option_expire: 'expired',
+    title_shape_name: 'Fixture title appearance',
+    title_shape_icon: 'https://example.com/fixture.png',
+    title_shape_description: null,
+  },
   medal_shape: {
     medal_shape_name: 'Fixture medal',
     medal_shape_icon: 'https://example.com/fixture.png',
@@ -197,6 +224,13 @@ export const twCharacterItemEquipmentFixture: TWCharacterItemEquipment = {
     medal_shape_changed_icon: 'https://example.com/fixture.png',
     medal_shape_changed_description: null,
   },
-  dragon_equipment: [classItem],
-  mechanic_equipment: [classItem],
+  dragon_equipment: [classItem, classItemWithoutSoul],
+  mechanic_equipment: [classItem, classItemWithoutSoul],
+};
+
+/** 칭호를 장착하지 않고 훈장 외형도 등록하지 않은 캐릭터 */
+export const twCharacterItemEquipmentWithoutTitleFixture: TWCharacterItemEquipment = {
+  ...twCharacterItemEquipmentFixture,
+  title: null,
+  medal_shape: null,
 };

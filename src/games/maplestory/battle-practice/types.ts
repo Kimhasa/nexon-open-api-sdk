@@ -192,8 +192,8 @@ export interface BattlePracticePropensity {
 /**
  * 연무장 드래곤·메카닉 장비 정보.
  *
- * 캐릭터 API의 직업 전용 장비와 달리 슬롯 필드가 `item_equipment_slot`,
- * 주문서 잔여 횟수 필드가 `scroll_upgrade_able_count` 다 (스펙 원문 그대로).
+ * 포털 스펙은 캐릭터 조회의 직업 전용 장비 슬롯을 `equipment_slot` 으로 적지만 연무장은 `item_equipment_slot` 으로 적는다.
+ * 주문서 잔여 횟수 필드는 `scroll_upgrade_able_count` 다 (스펙 원문 그대로).
  */
 export interface BattlePracticeSubItemEquipment {
   /** 장비 부위 명 */
@@ -234,7 +234,7 @@ export interface BattlePracticeSubItemEquipment {
   readonly golden_hammer_flag: string;
   /** 복구 가능 횟수 */
   readonly scroll_resilience_count: string;
-  /** 주문서 잔여 횟수 (캐릭터 API의 `scroll_upgradable_count` 에 해당) */
+  /** 주문서 잔여 횟수 (캐릭터 장비 조회의 `scroll_upgradeable_count`, 포털 스펙 이름 `scroll_upgradable_count` 에 해당) */
   readonly scroll_upgrade_able_count: string;
   /** 소울 명 */
   readonly soul_name: string | null;
@@ -556,7 +556,7 @@ export interface BattlePracticePet {
   readonly world_link_pet_3_skill?: readonly string[] | null | undefined;
   /** 월드 링크 펫3 마법의 시간 (KST, 분은 일괄 0) */
   readonly world_link_pet_3_date_expire?: string | null | undefined;
-  /** 월드 링크 루나 쁘띠 펫 스킬 정보 */
+  /** 월드 링크 루나 쁘띠 펫 스킬 정보 (링크가 없거나 챌린저스 외 월드, 이벤트 기간 외면 null) */
   readonly world_link_petite_luna_pet_skill?: readonly PetiteLunaPetSkill[] | null | undefined;
 }
 
@@ -596,15 +596,15 @@ export interface BattlePracticeHexaMatrix {
 export interface BattlePracticeRingReserveSkill {
   /** 예비 특수 반지 슬롯에 장착한 특수 반지 (null: 미장착) */
   readonly special_ring_reserve_name: string | null;
-  /** 예비 특수 반지 슬롯에 장착한 특수 반지 레벨 */
-  readonly special_ring_reserve_level: number;
+  /** 예비 특수 반지 슬롯에 장착한 특수 반지 레벨 (미장착이면 null) */
+  readonly special_ring_reserve_level: number | null;
   /** 예비 특수 반지 슬롯에 장착한 특수 반지 아이콘 */
   readonly special_ring_reserve_icon: string | null;
   /** 예비 특수 반지 슬롯에 장착한 특수 반지 설명 */
   readonly special_ring_reserve_description: string | null;
 }
 
-/** 연무장 스킬 개별 정보. 일반 캐릭터 조회의 스킬과 달리 효과 설명이 비어 올 수 있다. */
+/** 연무장 스킬 개별 정보. 효과 설명이 없는 스킬은 `skill_effect` 가 null 이다. */
 export interface BattlePracticeSkillInfo extends Omit<LinkSkillInfo, 'skill_effect'> {
   /** 스킬 효과 (효과 설명이 없는 스킬이면 null) */
   readonly skill_effect: string | null;
@@ -637,7 +637,7 @@ export interface BattlePracticeChampionBadge {
 /**
  * GET /maplestory/v1/battle-practice/character-info 응답.
  *
- * 리플레이 등록 시점의 캐릭터 정보를 한 번에 담는다. 최상위 키는 모두 `*_object` 래퍼다.
+ * 연무장 입장 당시의 캐릭터 정보를 한 번에 담는다. 최상위 키는 모두 `*_object` 래퍼다.
  */
 export interface BattlePracticeCharacterInfo {
   /** 기본 정보 */
@@ -676,7 +676,12 @@ export interface BattlePracticeCharacterInfo {
   };
   /** V 매트릭스 정보 */
   readonly v_matrix_object: {
-    /** V코어 정보 */
+    /**
+     * V코어 정보.
+     *
+     * `slot_level` 과 `v_core_skill_1`~`v_core_skill_3` 에 붙은 미사용 안내는 캐릭터 조회 스펙에서 온 것이고 연무장 스펙에는 없다.
+     * 연무장 실제 응답 값은 확인하지 못했다.
+     */
     readonly character_v_core_equipment: readonly VCoreEquipment[];
   };
   /** HEXA 매트릭스 정보 */

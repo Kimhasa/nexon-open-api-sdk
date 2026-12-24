@@ -14,7 +14,7 @@ export interface NameLookupNotFound {
  * 이름으로 식별자를 찾는 요청을 감싼다 (`getOcid`, `getOuid`, `guild.getId` 등).
  *
  * 넥슨은 없는 캐릭터·계정 이름에 `OPENAPI00003`(찾을 수 없음)이 아니라 `OPENAPI00004`(파라미터 오류)를 돌려준다
- * (2026-11-24, 14개 게임 실측). 이름의 형식은 SDK가 요청 전에 검사하므로, 이 요청에서 넥슨이 준
+ * (2026-11-24, 이름 조회가 있는 13개 게임 실측). 이름의 형식은 SDK가 요청 전에 검사하므로, 이 요청에서 넥슨이 준
  * `OPENAPI00004` 는 "그런 이름이 없다"로 보고 {@link NexonNotFoundError} 로 바꿔 던진다.
  * `code` 와 `nexonMessage` 는 넥슨이 준 값 그대로 두고, 원래 에러는 `cause` 에 담는다.
  *

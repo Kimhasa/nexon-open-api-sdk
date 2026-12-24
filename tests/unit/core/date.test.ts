@@ -7,7 +7,13 @@ import {
   snapshotDate,
   toNexonDate,
 } from '../../../src/games/_base/maple-date.js';
-import type { NexonDate } from '../../../src/games/_base/maple-base-types.js';
+import type {
+  GuildId,
+  GuildIdDateRequest,
+  NexonDate,
+  OCID,
+  OcidDateRequest,
+} from '../../../src/games/_base/maple-base-types.js';
 
 describe('toNexonDate', () => {
   it('YYYY-MM-DD 문자열은 그대로 반환한다', () => {
@@ -71,6 +77,67 @@ describe('toNexonDate', () => {
     expect(toNexonDate(instant, 540)).toBe('2024-03-01');
     expect(toNexonDate(instant, 480)).toBe('2024-02-29');
   });
+
+  it('시간대 표기가 있는 문자열은 그 순간을 게임 시간대의 날짜로 바꾼다', () => {
+    const instant = '2024-01-15T00:30:00+09:00';
+    expect(toNexonDate(instant, 540)).toBe('2024-01-15');
+    expect(toNexonDate(instant, 480)).toBe('2024-01-14');
+  });
+
+  // UTC-12 와 UTC+14 를 함께 확인한다. 문자열이 실행 기기의 시간대 자정으로 해석되면
+  // 기기가 어느 시간대에 있든 둘 중 하나에서 날짜가 하루 밀린다
+  const OFFSETS = [-720, 0, 480, 540, 840];
+
+  it.each([
+    ['앞 공백', ' 2024-01-15', '2024-01-15'],
+    ['뒤 공백', '2024-01-15 ', '2024-01-15'],
+    ['줄바꿈', '2024-01-15\n', '2024-01-15'],
+    ['빗금 구분', '2024/01/15', '2024-01-15'],
+    ['점 구분', '2024.01.15', '2024-01-15'],
+    ['한국어 날짜 표기', '2024. 1. 15.', '2024-01-15'],
+    ['한 자리 월', '2024-1-15', '2024-01-15'],
+    ['한 자리 월과 일', '2024/1/5', '2024-01-05'],
+  ])(
+    '날짜만 있는 문자열(%s)은 기기와 게임의 시간대에 관계없이 달력 날짜로 읽는다',
+    (_label, input, expected) => {
+      for (const offset of OFFSETS) {
+        expect(toNexonDate(input, offset)).toBe(expected);
+      }
+    },
+  );
+
+  it.each([' 2025-02-29 ', '2024/02/30', '2024.13.01', '2024. 2. 30.', '2024-1-32', '2024/0/10'])(
+    '날짜만 있는 문자열 %j 이 달력에 없는 날짜면 입력 오류를 던진다',
+    (date) => {
+      const parseInvalidDate = (): NexonDate => toNexonDate(date, 540);
+      expect(parseInvalidDate).toThrow(NexonBadRequestError);
+      expect(parseInvalidDate).toThrow(expect.objectContaining({ code: 'OPENAPI00004' }));
+      expect(parseInvalidDate).toThrow(`date 값 "${date.trim()}"은 달력에 없는 날짜입니다.`);
+      expect(parseInvalidDate).toThrow(/YYYY-MM-DD/);
+    },
+  );
+
+  it.each([undefined, null, 20240115, {}])(
+    '문자열도 Date 도 아닌 값(%j)은 TypeError 가 아니라 입력 오류를 던진다',
+    (date) => {
+      const parseInvalidDate = (): NexonDate => toNexonDate(date as unknown as string, 540);
+      expect(parseInvalidDate).toThrow(NexonBadRequestError);
+      expect(parseInvalidDate).toThrow(/유효한 Date 객체가 아닙니다/);
+    },
+  );
+});
+
+describe('날짜를 받는 요청 타입', () => {
+  it('date 에 undefined 일 수 있는 값을 그대로 넘길 수 있다 (exactOptionalPropertyTypes)', () => {
+    const maybeDate = undefined as string | undefined;
+    // `| undefined` 가 빠지면 이 두 줄이 타입 검사(tsconfig.test.json)에서 실패한다
+    const byCharacter: OcidDateRequest = { ocid: 'example-ocid' as OCID, date: maybeDate };
+    const byGuild: GuildIdDateRequest = { oguild_id: 'example-guild' as GuildId, date: maybeDate };
+
+    const options = { firstDate: '2023-12-21', timezoneOffset: 540, apiLabel: '캐릭터' };
+    expect(snapshotDate(byCharacter.date, options)).toBeUndefined();
+    expect(snapshotDate(byGuild.date, options)).toBeUndefined();
+  });
 });
 
 describe('메이플스토리 조회 날짜', () => {
@@ -99,7 +166,9 @@ describe('메이플스토리 조회 날짜', () => {
     expect(() => assertRankingDate('2024-11-24', '2023-12-22')).toThrow(/2024-11-25/);
     expect(() => assertRankingDate('2024-11-25', '2023-12-22')).not.toThrow();
     expect(() => assertRankingDate('2026-11-25', '2023-12-22')).not.toThrow();
-    expect(() => assertRankingDate('2026-11-26', '2023-12-22')).toThrow(/2026-11-25까지/);
+    expect(() => assertRankingDate('2026-11-26', '2023-12-22')).toThrow(
+      '랭킹 조회의 date 값 "2026-11-26"은 조회할 수 없는 날짜입니다. 2024-11-25부터 2026-11-25까지의 날짜를 입력하세요.',
+    );
   });
 
   it('최근 2년을 셀 때 2월 29일은 평년 2월 말일에 맞춘다', () => {

@@ -1,5 +1,5 @@
 import { UTC_PLUS_8_OFFSET_MINUTES, snapshotDate } from '../../_base/maple-date.js';
-import { assertNonEmptyString } from '../../../core/validation/input.js';
+import { assertOcid } from '../input.js';
 import {
   SEA_UNION_SHAPE,
   SEA_UNION_RAIDER_SHAPE,
@@ -40,7 +40,7 @@ export class MapleStorySEAUnionClient {
    * 유니온 레벨·등급과 아티팩트 레벨·포인트를 조회한다. SEA 명칭: Union.
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestorySEA.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (싱가포르 시간 UTC+8, YYYY-MM-DD). 2025-04-20부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
+   * @param params.date - 조회 기준일 (싱가포르 시간 UTC+8, YYYY-MM-DD). 2025-04-20부터 어제까지. 생략하면 최신 데이터(약 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
    *
    * @throws {NexonBadRequestError} A required identifier or parameter is blank. Use a valid date from 2025-04-20 through yesterday in Singapore time.
    * @throws {NexonAuthError} Invalid API key
@@ -53,7 +53,7 @@ export class MapleStorySEAUnionClient {
    * ```
    */
   async getUnion(params: OcidDateRequest): Promise<SEAUnion> {
-    assertNonEmptyString(params.ocid, 'ocid', undefined, 'trim-truthy');
+    assertOcid(params);
     return this.http.get<SEAUnion>(
       `${MapleStorySEAUnionClient.BASE}/user/union`,
       {
@@ -70,7 +70,7 @@ export class MapleStorySEAUnionClient {
    * 유니온 공격대 배치(블록 위치, 공격대원 효과, 공격대 점령 효과, 프리셋)를 조회한다. SEA 명칭: Union Raider.
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestorySEA.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (싱가포르 시간 UTC+8, YYYY-MM-DD). 2025-04-20부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
+   * @param params.date - 조회 기준일 (싱가포르 시간 UTC+8, YYYY-MM-DD). 2025-04-20부터 어제까지. 생략하면 최신 데이터(약 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
    *
    * @throws {NexonBadRequestError} A required identifier or parameter is blank. Use a valid date from 2025-04-20 through yesterday in Singapore time.
    * @throws {NexonAuthError} Invalid API key
@@ -86,7 +86,7 @@ export class MapleStorySEAUnionClient {
    * ```
    */
   async getRaider(params: OcidDateRequest): Promise<SEAUnionRaider> {
-    assertNonEmptyString(params.ocid, 'ocid', undefined, 'trim-truthy');
+    assertOcid(params);
     return this.http.get<SEAUnionRaider>(
       `${MapleStorySEAUnionClient.BASE}/user/union-raider`,
       {
@@ -103,7 +103,7 @@ export class MapleStorySEAUnionClient {
    * 유니온 아티팩트(효과 레벨과 크리스탈 옵션)를 조회한다. SEA 명칭: Union Artifact.
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestorySEA.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (싱가포르 시간 UTC+8, YYYY-MM-DD). 2025-04-20부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
+   * @param params.date - 조회 기준일 (싱가포르 시간 UTC+8, YYYY-MM-DD). 2025-04-20부터 어제까지. 생략하면 최신 데이터(약 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
    *
    * @throws {NexonBadRequestError} A required identifier or parameter is blank. Use a valid date from 2025-04-20 through yesterday in Singapore time.
    * @throws {NexonAuthError} Invalid API key
@@ -118,7 +118,7 @@ export class MapleStorySEAUnionClient {
    * ```
    */
   async getArtifact(params: OcidDateRequest): Promise<SEAUnionArtifact> {
-    assertNonEmptyString(params.ocid, 'ocid', undefined, 'trim-truthy');
+    assertOcid(params);
     return this.http.get<SEAUnionArtifact>(
       `${MapleStorySEAUnionClient.BASE}/user/union-artifact`,
       {
@@ -135,7 +135,7 @@ export class MapleStorySEAUnionClient {
    * 유니온 챔피언(챔피언 캐릭터·등급·휘장 효과)을 조회한다. SEA 명칭: Union Champion.
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestorySEA.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (싱가포르 시간 UTC+8, YYYY-MM-DD). 2025-12-18부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
+   * @param params.date - 조회 기준일 (싱가포르 시간 UTC+8, YYYY-MM-DD). 2025-12-18부터 어제까지. 생략하면 최신 데이터(약 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
    *
    * @throws {NexonBadRequestError} A required identifier or parameter is blank. Use a valid date from 2025-12-18 through yesterday in Singapore time.
    * @throws {NexonAuthError} Invalid API key
@@ -150,11 +150,13 @@ export class MapleStorySEAUnionClient {
    * ```
    */
   async getChampion(params: OcidDateRequest): Promise<SEAUnionChampion> {
-    assertNonEmptyString(params.ocid, 'ocid', undefined, 'trim-truthy');
+    assertOcid(params);
     return this.http.get<SEAUnionChampion>(
       `${MapleStorySEAUnionClient.BASE}/user/union-champion`,
       {
         ocid: params.ocid,
+        // 포털 스펙은 이 조회의 date 만 KST 기준이라고 적는다. 같은 응답의 date 설명은 SGT(+08:00)이고
+        // 나머지 유니온 조회도 SGT 이므로 UTC+8 로 처리한다 (실 API 로는 확인하지 못했다)
         date: snapshotDate(params.date, {
           ...SNAPSHOT,
           firstDate: '2025-12-18',

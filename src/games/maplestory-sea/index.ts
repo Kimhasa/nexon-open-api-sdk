@@ -1,83 +1,21 @@
 export { MapleStorySEAClient } from './MapleStorySEAClient.js';
+export { MapleStorySEACharacterClient } from './character/MapleStorySEACharacterClient.js';
+export { MapleStorySEAUnionClient } from './union/MapleStorySEAUnionClient.js';
+export { MapleStorySEAGuildClient } from './guild/MapleStorySEAGuildClient.js';
 
-// Character types
+// 식별자와 날짜 타입, 메이플스토리와 함께 쓰는 요청 타입
 export type {
-  SEACharacterBasic,
-  SEACharacterPopularity,
-  SEACharacterStat,
-  SEAStatDetail,
-  SEACharacterHyperStat,
-  SEAHyperStatPreset,
-  SEACharacterPropensity,
-  SEACharacterAbility,
-  SEAAbilityInfo,
-  SEAAbilityPreset,
-  SEAItemTotalOption,
-  SEAItemBaseOption,
-  SEAItemExceptionalOption,
-  SEAItemAddOption,
-  SEAItemEtcOption,
-  SEAItemEquipment,
-  SEAPresetItemEquipment,
-  SEAClassItemEquipment,
-  SEATitleInfo,
-  SEAMedalShape,
-  SEACharacterItemEquipment,
-  SEACashItemOption,
-  SEACashItemColoringPrism,
-  SEACashItemEquipmentItem,
-  SEACashItemSkillInfo,
-  SEACharacterCashItemEquipment,
-  SEASymbolInfo,
-  SEACharacterSymbolEquipment,
-  SEASetEffectInfo,
-  SEASetEffectDetail,
-  SEACharacterSetEffect,
-  SEAHairInfo,
-  SEAFaceInfo,
-  SEASkinInfo,
-  SEACharacterBeautyEquipment,
-  SEAAndroidCashItem,
-  SEAAndroidPreset,
-  SEACharacterAndroidEquipment,
-  SEAPetItemOption,
-  SEAPetEquipmentInfo,
-  SEAPetAutoSkill,
-  SEACharacterPetEquipment,
-  SEASkillRequest,
-  SEASkillInfo,
-  SEACharacterSkill,
-  SEALinkSkillInfo,
-  SEALinkSkillPresetInfo,
-  SEACharacterLinkSkill,
-  SEAVCoreInfo,
-  SEACharacterVMatrix,
-  SEAHexaLinkedSkill,
-  SEAHexaCoreInfo,
-  SEACharacterHexaMatrix,
-  SEAHexaStatCoreInfo,
-  SEACharacterHexaMatrixStat,
-  SEACharacterDojang,
-} from './character/types.js';
+  OCID,
+  GuildId,
+  NexonDate,
+  OcidDateRequest,
+  GuildIdDateRequest,
+} from '../_base/maple-base-types.js';
 
-// Union types
-export type {
-  SEAUnion,
-  SEAUnionRaider,
-  SEAUnionInnerStat,
-  SEAUnionBlockPosition,
-  SEAUnionBlock,
-  SEAUnionRaiderPreset,
-  SEAUnionArtifact,
-  SEAUnionArtifactEffect,
-  SEAUnionArtifactCrystal,
-  SEAUnionChampion,
-  SEAUnionChampionInfo,
-  SEAUnionChampionBadgeInfo,
-} from './union/types.js';
-
-// Guild types
-export type { SEAGuildIdResponse, SEAGuildSkill, SEAGuildBasic } from './guild/types.js';
+// 카테고리별 요청/응답 타입
+export type * from './character/types.js';
+export type * from './union/types.js';
+export type * from './guild/types.js';
 
 // sub-path만으로 클라이언트를 만들 수 있게 HTTP 계층을 함께 내보낸다
 export { HttpClient } from '../../core/http/HttpClient.js';

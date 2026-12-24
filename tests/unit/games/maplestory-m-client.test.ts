@@ -211,6 +211,28 @@ describe('MapleStoryMClient', () => {
       );
     });
 
+    it('getPetEquipment는 월드 공유 펫 여부가 있든 없든 응답 shape 불일치로 알리지 않는다', async () => {
+      const client = createClient();
+      const withWorldShare = await client.character.getPetEquipment({ ocid: TEST_OCID });
+      expect(withWorldShare.pet_1_world_share).toBe('1');
+      expect(withWorldShare.pet_3_world_share).toBeNull();
+      expect(onResponseShapeMismatch).not.toHaveBeenCalled();
+
+      // 실 API로 확인하기 전인 필드라서 응답에 없을 때도 경고가 나오면 안 된다
+      const withoutWorldShare = Object.fromEntries(
+        Object.entries(mCharacterPetEquipmentFixture).filter(
+          ([key]) => !key.endsWith('_world_share'),
+        ),
+      );
+      server.use(
+        http.get(`${BASE}/character/pet-equipment`, () => HttpResponse.json(withoutWorldShare)),
+      );
+      await expect(client.character.getPetEquipment({ ocid: TEST_OCID })).resolves.toEqual(
+        withoutWorldShare,
+      );
+      expect(onResponseShapeMismatch).not.toHaveBeenCalled();
+    });
+
     it('getSkillEquipment 응답을 반환한다', async () => {
       const client = createClient();
       await expect(client.character.getSkillEquipment({ ocid: TEST_OCID })).resolves.toEqual(

@@ -6,6 +6,8 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import type * as BuiltSdk from '../src/index.js';
 import type { HttpLogger, NexonClient } from '../src/index.js';
+import { isRetiredStatic, splitStaticFailures, staticResultLabel } from './lib/smoke-static.js';
+import type { StaticOutcome } from './lib/smoke-static.js';
 import { readManifest, REPO_ROOT, uniqueOperations } from './lib/specs-portal.js';
 import { fieldPath, isObject } from './lib/specs-schema.js';
 import { analyzeSdk, normalizedOperation } from './lib/specs-sdk.js';
@@ -105,14 +107,12 @@ const authCases: ReadonlyArray<
   ['platform', '/platform/openapi/v1/notice', {}, (c) => c.platform.getNoticeList()],
 ];
 
-interface StaticResult {
-  readonly method: string;
+interface StaticResult extends StaticOutcome {
   readonly path: string;
   readonly language?: string;
   size?: number;
   shapeWarnings: ShapeWarning[];
   differences: Record<string, number>;
-  error?: string;
 }
 
 interface ImageResult {
@@ -221,10 +221,6 @@ function captureRequests(): RequestLog {
   return log;
 }
 
-function passedStatic(row: StaticResult): boolean {
-  return !row.error && row.shapeWarnings.length === 0 && Object.keys(row.differences).length === 0;
-}
-
 function printRow(values: (string | number)[]): void {
   const cells = values.map((value) =>
     String(value).replaceAll('|', '\\|').replace(/\r?\n/g, '<br>'),
@@ -299,6 +295,8 @@ async function checkStatic(
       } catch (error) {
         row.error = errorMessage(error);
       }
+      const status = log.statuses.at(-1);
+      if (status !== undefined) row.status = status;
       await delay(REQUEST_INTERVAL_MS);
     }
   }
@@ -378,7 +376,8 @@ async function checkAuth(sdk: Sdk): Promise<AuthResult[]> {
         outcome instanceof sdk.NexonAuthError &&
         error?.code === 'OPENAPI00005' &&
         error.status === 400,
-      guidance: /→ API 키가 올바르지 않습니다\..*https:\/\/openapi\.nexon\.com\//.test(
+      // src/core/errors/classify-error.ts 의 OPENAPI00005 안내 문구와 맞춘다.
+      guidance: /→ API Key가 올바르지 않습니다\..*https:\/\/openapi\.nexon\.com\//.test(
         error?.message ?? '',
       ),
       // 서버 원문 메시지가 에러에 그대로 담기는지 (예: "The apikey is not valid.")
@@ -440,19 +439,32 @@ async function main(): Promise<void> {
     .filter(([op]) => !operations.has(op))
     .map(([, path]) => path);
   const sdkOnlyOperations = [...operations].filter((op) => !portalStatic.has(op));
+  // 넥슨이 제공 종료를 알려 포털 스펙에서 빠진 정적 파일은 불러 보기만 하고 통과 판정에서는 뺀다.
+  const retiredMethods = new Set(
+    methods.filter((method) => isRetiredStatic(method, portalStatic)).map(({ name }) => name),
+  );
 
   const { staticResults, spids } = await checkStatic(sdk, methods);
   const imageResults = await checkImages(sdk, spids);
   const authResults = await checkAuth(sdk);
 
   const shapeWarnings = staticResults.reduce((count, row) => count + row.shapeWarnings.length, 0);
-  const failedCalls = staticResults.filter((row) => !passedStatic(row));
+  const { failed: failedCalls, retired: retiredCalls } = splitStaticFailures(
+    staticResults,
+    retiredMethods,
+  );
+  const unavailable = [...failedCalls, ...retiredCalls];
   const summary = {
     staticEndpoints: {
-      passed: methods.length - new Set(failedCalls.map(({ method }) => method)).size,
+      passed: methods.length - new Set(unavailable.map(({ method }) => method)).size,
       total: methods.length,
+      retired: new Set(retiredCalls.map(({ method }) => method)).size,
     },
-    staticCalls: { passed: staticResults.length - failedCalls.length, total: staticResults.length },
+    staticCalls: {
+      passed: staticResults.length - unavailable.length,
+      total: staticResults.length,
+      retired: retiredCalls.length,
+    },
     shapeWarnings,
     deep: {
       checked: staticResults.filter(({ error }) => !error).length,
@@ -476,6 +488,7 @@ async function main(): Promise<void> {
           summary,
           missingOperations,
           sdkOnlyOperations,
+          retiredMethods: [...retiredMethods],
           staticResults,
           imageResults,
           authResults,
@@ -498,7 +511,7 @@ async function main(): Promise<void> {
       printRow([
         row.method,
         row.path,
-        row.error ?? (passedStatic(row) ? 'PASS' : 'FAIL'),
+        staticResultLabel(row, retiredMethods.has(row.method)),
         row.size ?? '-',
         row.shapeWarnings.length
           ? row.shapeWarnings.map((warning) => JSON.stringify(warning)).join('<br>')
@@ -510,6 +523,11 @@ async function main(): Promise<void> {
       console.log('\n포털 스펙에만 있는 정적 경로 ' + missingOperations.join(', '));
     if (sdkOnlyOperations.length > 0)
       console.log('\nSDK에만 있는 정적 경로 ' + sdkOnlyOperations.join(', '));
+    if (retiredCalls.length > 0)
+      console.log(
+        '\n제공 종료 대상이라 판정에서 뺀 정적 메서드 ' +
+          [...new Set(retiredCalls.map(({ method }) => method))].join(', '),
+      );
     console.log('\n| FC 이미지 헬퍼 | 성공 비율 | 결과 | 시도 |\n| --- | ---: | --- | --- |');
     for (const row of imageResults) {
       const attempts = row.attempts

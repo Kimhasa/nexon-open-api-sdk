@@ -20,7 +20,11 @@ export interface FcSpidMeta {
 
 // ─── GET /static/fconline/meta/seasonid.json ────────────────────────────────
 
-/** @deprecated 선수 클래스 정보는 {@link FcClassMeta}를 사용하세요. */
+/**
+ * 예전 형식의 선수 클래스, `client.fcOnline.getSeasonIdMeta()` 응답 배열의 항목.
+ *
+ * @deprecated 넥슨이 2026년 11월 19일 이후 제공 종료를 안내했고, 2026년 12월에는 포털 문서에서도 이 목록이 빠졌다. 선수 클래스는 {@link FcClassMeta} 로 조회한다.
+ */
 export interface FcSeasonIdMeta {
   /** 기존 선수 클래스 식별자 */
   readonly seasonId: number;

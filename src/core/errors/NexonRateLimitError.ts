@@ -24,8 +24,8 @@ import { NEXON_ERROR_CODES } from './error-codes.js';
  */
 export class NexonRateLimitError extends NexonError {
   /**
-   * Retry-After 헤더에서 파싱한 대기 시간 (밀리초).
-   * 헤더가 없으면 `undefined`.
+   * Retry-After 헤더에서 읽은 대기 시간 (밀리초, 0 이상).
+   * 초 숫자와 HTTP 날짜 형식을 모두 읽는다. 헤더가 없거나 읽을 수 없는 값이면 `undefined` 다.
    */
   readonly retryAfterMs: number | undefined;
 

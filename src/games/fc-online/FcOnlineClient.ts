@@ -32,7 +32,7 @@ import type {
   FcTradeRecord,
 } from './user/types.js';
 import type { FcMatchListRequest, FcMatchDetail } from './match/types.js';
-import type { FcRankerStatsRequest, FcRankerStats } from './ranker/types.js';
+import type { FcRankerPlayer, FcRankerStatsRequest, FcRankerStats } from './ranker/types.js';
 import { FC_METADATA_ENDPOINTS, FC_IMAGE_ENDPOINTS } from './endpoints.js';
 import type {
   FcMatchTypeMeta,
@@ -45,10 +45,42 @@ import type {
   FcDivisionVoltaMeta,
 } from './metadata/types.js';
 
-// 실제 정적 응답은 포털 YAML의 seasonId 정수 대신 seasonid 문자열을 사용합니다.
+// 실제 정적 응답은 포털 YAML의 seasonId 정수 대신 seasonid 문자열을 사용한다.
+// 어느 키로 오든, 문자열이든 숫자든 받을 수 있게 둘 다 넓게 잡는다.
 interface FcSeasonMetaWire {
   readonly matchtype: number;
-  readonly seasonid: string;
+  readonly seasonid?: string | number | null | undefined;
+  readonly seasonId?: string | number | null | undefined;
+}
+
+// 포털은 players 를 "URL 인코딩한 Json Array" 로 설명하지만 인코딩은 SDK가 한다.
+// JSON 문자열을 그대로 받으면 한 번 더 감싸져 잘못된 값이 나가므로 배열만 받는다.
+function assertRankerPlayers(players: unknown): asserts players is readonly FcRankerPlayer[] {
+  if (!Array.isArray(players)) {
+    invalidInput(
+      'players는 { id, po } 배열이어야 합니다.',
+      '인코딩은 SDK가 처리하므로 JSON 문자열로 바꾸지 말고 배열을 그대로 넣어 주세요. 예: [{ id: 100167680, po: 18 }]',
+    );
+  }
+  const list: readonly unknown[] = players;
+  if (list.length === 0) {
+    invalidInput('players가 비어 있습니다.', '조회할 선수와 포지션을 한 쌍 이상 지정하세요.');
+  }
+  for (const [index, player] of list.entries()) {
+    if (typeof player !== 'object' || player === null) {
+      invalidInput(
+        `players[${index}] 항목이 { id, po } 객체가 아닙니다.`,
+        '선수 카드 번호(spid)를 id에, 포지션 번호를 po에 넣어 주세요. 예: { id: 100167680, po: 18 }',
+      );
+    }
+    const { id, po } = player as { readonly id?: unknown; readonly po?: unknown };
+    assertInteger(id, `players[${index}].id`, {
+      hint: '선수 카드 번호(spid)를 숫자로 넣어 주세요. 번호는 getSpidMeta()에서 확인할 수 있습니다.',
+    });
+    assertInteger(po, `players[${index}].po`, {
+      hint: '포지션 번호를 숫자로 넣어 주세요. 번호는 getSpPositionMeta()에서 확인할 수 있습니다 (예: 0은 GK).',
+    });
+  }
 }
 
 /**
@@ -105,7 +137,8 @@ export class FcOnlineClient extends AbstractGameClient {
    * 구단주 기본 정보(닉네임과 레벨)를 조회한다.
    *
    * @param ouid - 계정 식별자. {@link FcOnlineClient.getOuid} 로 얻는다
-   * @throws {NexonBadRequestError} ouid가 유효하지 않을 때
+   * @throws {NexonBadRequestError} ouid가 비어 있거나(요청 전에 막는다) 형식이 잘못됐을 때
+   * @throws {NexonNotFoundError} ouid에 해당하는 계정이 없거나 식별자가 바뀌었을 때 (`OPENAPI00003`). 닉네임으로 {@link FcOnlineClient.getOuid} 를 다시 호출한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    *
    * @example
@@ -130,7 +163,8 @@ export class FcOnlineClient extends AbstractGameClient {
    * 이름을 찾는다.
    *
    * @param ouid - 계정 식별자. {@link FcOnlineClient.getOuid} 로 얻는다
-   * @throws {NexonBadRequestError} ouid가 유효하지 않을 때
+   * @throws {NexonBadRequestError} ouid가 비어 있거나(요청 전에 막는다) 형식이 잘못됐을 때
+   * @throws {NexonNotFoundError} ouid에 해당하는 계정이 없거나 식별자가 바뀌었을 때 (`OPENAPI00003`). 닉네임으로 {@link FcOnlineClient.getOuid} 를 다시 호출한다
    *
    * @example
    * ```ts
@@ -162,7 +196,8 @@ export class FcOnlineClient extends AbstractGameClient {
    * @param params.matchtype - 매치 종류 번호 (50: 공식경기, 52: 감독모드, 214: 볼타 공식 등. 전체 목록은 {@link FcOnlineClient.getMatchTypeMeta})
    * @param params.offset - 건너뛸 경기 수 (기본값: 0)
    * @param params.limit - 가져올 경기 수 (최대 100, 기본값: 100)
-   * @throws {NexonBadRequestError} ouid 또는 matchtype이 유효하지 않을 때
+   * @throws {NexonBadRequestError} ouid가 비어 있거나(요청 전에 막는다) ouid 또는 matchtype의 형식이 잘못됐을 때
+   * @throws {NexonNotFoundError} ouid에 해당하는 계정이 없거나 식별자가 바뀌었을 때 (`OPENAPI00003`). 닉네임으로 {@link FcOnlineClient.getOuid} 를 다시 호출한다
    *
    * @example
    * ```ts
@@ -178,7 +213,8 @@ export class FcOnlineClient extends AbstractGameClient {
    * ```
    */
   async getMatchList(params: FcUserMatchRequest): Promise<string[]> {
-    assertNonEmptyString(params.ouid, 'ouid', undefined, 'trim-truthy');
+    // 타입 검사 없이 쓰는 JavaScript 호출이 요청 객체를 통째로 빠뜨려도 입력 안내를 받도록 `params?.` 로 읽는다.
+    assertNonEmptyString(params?.ouid, 'ouid', undefined, 'trim-truthy');
     const url = this.buildUrl('user/match');
     return this.http.get<string[]>(
       url,
@@ -212,7 +248,8 @@ export class FcOnlineClient extends AbstractGameClient {
    * ```
    */
   async getTradeList(params: FcUserTradeRequest): Promise<FcTradeRecord[]> {
-    assertOneOf(params.tradetype, ['buy', 'sell'], 'tradetype');
+    // 타입 검사 없이 쓰는 JavaScript 호출이 요청 객체를 통째로 빠뜨려도 입력 안내를 받도록 `params?.` 로 읽는다.
+    assertOneOf(params?.tradetype, ['buy', 'sell'], 'tradetype');
     const url = this.buildUrl('user/trade');
     return this.http.get<FcTradeRecord[]>(
       url,
@@ -247,7 +284,8 @@ export class FcOnlineClient extends AbstractGameClient {
   async getAllMatchList(params: FcMatchListRequest): Promise<string[]> {
     emitDeprecation(
       'FcOnlineClient.getAllMatchList',
-      '넥슨이 전체 매치 목록 API를 종료했습니다. 개별 계정의 매치 기록은 getMatchList()로 조회하세요.',
+      'getAllMatchList()가 조회하는 모든 구단주의 매치 목록은 넥슨이 제공을 끝냈습니다. ' +
+        '개별 계정의 매치 기록은 getMatchList()로 조회해 주세요.',
     );
     const url = this.buildUrl('match');
     return this.http.get<string[]>(
@@ -296,7 +334,8 @@ export class FcOnlineClient extends AbstractGameClient {
    *
    * @param params.matchtype - 매치 종류 번호 (50: 공식경기, 52: 감독모드 등)
    * @param params.players - 조회할 선수 목록. `id` 는 선수 카드 번호(spid), `po` 는 포지션 번호 ({@link FcOnlineClient.getSpPositionMeta} 참고, 예: 0 = GK)
-   * @throws {NexonBadRequestError} matchtype 또는 players가 유효하지 않을 때
+   * @throws {NexonBadRequestError} players가 `{ id, po }` 배열이 아니거나 비어 있을 때(요청 전에 막는다), matchtype이 유효하지 않을 때
+   * @throws {NexonError} 선수 목록이 너무 길어 넥슨 서버가 HTTP 413으로 거절할 때. 50명 이내로 나눠 조회한다
    *
    * @example
    * ```ts
@@ -313,15 +352,15 @@ export class FcOnlineClient extends AbstractGameClient {
    * ```
    */
   async getRankerStats(params: FcRankerStatsRequest): Promise<FcRankerStats[]> {
-    if (params.players.length === 0) {
-      invalidInput('players가 비어 있습니다.', '조회할 선수와 포지션을 한 쌍 이상 지정하세요.');
-    }
+    // 타입 없이 호출하면 params 자체가 빠질 수 있다.
+    const players: unknown = (params as FcRankerStatsRequest | undefined)?.players;
+    assertRankerPlayers(players);
     const url = this.buildUrl('ranker-stats');
     return this.http.get<FcRankerStats[]>(
       url,
       {
         matchtype: params.matchtype,
-        players: JSON.stringify(params.players),
+        players: JSON.stringify(players),
       },
       FC_RANKER_STATS_SHAPE,
     );
@@ -375,8 +414,7 @@ export class FcOnlineClient extends AbstractGameClient {
    *
    * 여기서 말하는 시즌 아이디는 공식경기 시즌이 아니라 선수 클래스 번호입니다.
    *
-   * @deprecated 넥슨은 2026년 11월 19일 이후 제공 종료를 공지했습니다. 선수 클래스는 {@link FcOnlineClient.getClassMeta}, 공식경기 시즌은 {@link FcOnlineClient.getSeasonMeta}를 사용하세요.
-   * @see https://openapi.nexon.com/ko/game/fconline/?id=3
+   * @deprecated 넥슨이 2026년 11월 19일 이후 제공 종료를 안내했고, 2026년 12월에는 포털 문서에서도 이 목록이 빠졌다. 선수 클래스는 {@link FcOnlineClient.getClassMeta}, 공식경기 시즌은 {@link FcOnlineClient.getSeasonMeta} 로 조회한다.
    *
    * @throws {NexonError} 메타데이터를 가져오지 못했을 때
    *
@@ -391,7 +429,8 @@ export class FcOnlineClient extends AbstractGameClient {
   async getSeasonIdMeta(): Promise<FcSeasonIdMeta[]> {
     emitDeprecation(
       'FcOnlineClient.getSeasonIdMeta',
-      '선수 클래스는 getClassMeta()로, 공식경기 시즌은 getSeasonMeta()로 조회하세요.',
+      'getSeasonIdMeta()는 넥슨이 제공 종료를 안내한 목록을 조회합니다. ' +
+        '선수 클래스는 getClassMeta()로, 공식경기 시즌은 getSeasonMeta()로 조회해 주세요.',
     );
     return this.http.get<FcSeasonIdMeta[]>(
       FC_METADATA_ENDPOINTS.SEASON_ID,
@@ -473,14 +512,19 @@ export class FcOnlineClient extends AbstractGameClient {
    * ```
    */
   async getSeasonMeta(): Promise<FcSeasonMeta[]> {
-    const response = await this.http.get<Array<FcSeasonMetaWire | FcSeasonMeta>>(
+    const response = await this.http.get<FcSeasonMetaWire[]>(
       FC_METADATA_ENDPOINTS.SEASON,
       undefined,
       FC_SEASON_META_SHAPE,
     );
-    return response.map((row) =>
-      'seasonid' in row ? { matchtype: row.matchtype, seasonId: Number(row.seasonid) } : row,
-    );
+    return response.map((row) => {
+      const raw = row.seasonid ?? row.seasonId;
+      // 시즌 번호가 아예 없는 행은 숫자를 지어내지 않고 받은 그대로 돌려준다.
+      if (raw === undefined || raw === null) return row as FcSeasonMeta;
+      // 스펙 형태(seasonId 정수)로 온 행은 다른 필드까지 그대로 둔다.
+      if (typeof row.seasonId === 'number') return row as FcSeasonMeta;
+      return { matchtype: row.matchtype, seasonId: Number(raw) };
+    });
   }
 
   /**
@@ -511,8 +555,9 @@ export class FcOnlineClient extends AbstractGameClient {
   /**
    * 선수 카드 번호(spid) 또는 선수 번호(pid)로 선수 액션샷 이미지 주소를 만든다.
    *
-   * 주소만 만들고 서버에 요청하지 않습니다. 선수에 따라 spid 주소와 pid 주소 중 한쪽에만
-   * 이미지가 있으므로, spid 주소가 열리지 않으면 pid(spid 의 뒤 6자리, 앞쪽 0 제외)로 다시 시도하세요.
+   * 주소만 만들고 서버에 요청하지 않는다. 선수에 따라 이미지가 없는 주소가 있다.
+   * spid 주소가 열리지 않으면 pid(spid 의 뒤 6자리, 앞쪽 0 제외) 주소로 다시 시도하고,
+   * 둘 다 열리지 않으면 기본 이미지를 쓴다.
    *
    * @param spid - 선수 카드 번호(spid, 클래스 3자리 + 선수 번호 6자리) 또는 선수 번호(pid)
    * @throws {NexonBadRequestError} 식별자가 양의 정수가 아닐 때
@@ -535,8 +580,9 @@ export class FcOnlineClient extends AbstractGameClient {
   /**
    * 선수 카드 번호(spid) 또는 선수 번호(pid)로 선수 얼굴 이미지 주소를 만든다.
    *
-   * 주소만 만들고 서버에 요청하지 않습니다. 선수에 따라 spid 주소와 pid 주소 중 한쪽에만
-   * 이미지가 있으므로, spid 주소가 열리지 않으면 pid(spid 의 뒤 6자리, 앞쪽 0 제외)로 다시 시도하세요.
+   * 주소만 만들고 서버에 요청하지 않는다. 선수에 따라 이미지가 없는 주소가 있다.
+   * spid 주소가 열리지 않으면 pid(spid 의 뒤 6자리, 앞쪽 0 제외) 주소로 다시 시도하고,
+   * 둘 다 열리지 않으면 기본 이미지를 쓴다.
    *
    * @param spid - 선수 카드 번호(spid, 클래스 3자리 + 선수 번호 6자리) 또는 선수 번호(pid)
    * @throws {NexonBadRequestError} 식별자가 양의 정수가 아닐 때

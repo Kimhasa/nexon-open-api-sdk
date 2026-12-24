@@ -1,7 +1,13 @@
-import { KST_OFFSET_MINUTES, snapshotDate } from '../../_base/maple-date.js';
-import { assertNonEmptyString } from '../../../core/validation/input.js';
+import {
+  KST_OFFSET_MINUTES,
+  isCalendarDate,
+  snapshotDate,
+  toNexonDate,
+} from '../../_base/maple-date.js';
+import { assertOneOf, invalidInput } from '../../../core/validation/input.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
 import type { OcidDateRequest } from '../../_base/maple-base-types.js';
+import { assertOcid } from '../input.js';
 import {
   CHARACTER_LIST_SHAPE,
   CHARACTER_BASIC_SHAPE,
@@ -51,6 +57,7 @@ import type {
   CharacterStat,
   CharacterSymbolEquipment,
   CharacterVMatrix,
+  SkillGrade,
   SkillRequest,
 } from './types.js';
 
@@ -59,6 +66,52 @@ const SNAPSHOT = {
   timezoneOffset: KST_OFFSET_MINUTES,
   apiLabel: '캐릭터',
 } as const;
+
+// 포털 스펙 안내: 링 익스체인지는 2025-08-21부터 2026-03-18까지의 데이터만 조회할 수 있다
+const RING_EXCHANGE_SNAPSHOT = {
+  ...SNAPSHOT,
+  firstDate: '2025-08-21',
+  lastDate: '2026-03-18',
+  apiLabel: '링 익스체인지',
+} as const;
+
+/**
+ * 링 익스체인지 조회 기준일을 확인한다.
+ *
+ * 공용 검사는 오늘이나 미래 날짜에 "date를 생략하세요"를 먼저 안내한다. 이 조회는 2026-03-18까지만
+ * 제공되어 그 안내가 맞지 않으므로, 마지막 날짜를 먼저 검사해 제공 기간과 예비 특수 반지 조회를 알려 준다.
+ */
+function ringExchangeDate(date: string | Date | undefined): string | undefined {
+  const { firstDate, lastDate } = RING_EXCHANGE_SNAPSHOT;
+  let day: unknown = date;
+  if (date === 'today') {
+    day = toNexonDate('today', KST_OFFSET_MINUTES);
+  } else if (typeof date !== 'string' && typeof date?.getTime === 'function') {
+    if (Number.isFinite(date.getTime())) day = toNexonDate(date, KST_OFFSET_MINUTES);
+  }
+  if (typeof day === 'string' && isCalendarDate(day) && day > lastDate) {
+    invalidInput(
+      `링 익스체인지 조회의 date 값 "${day}"은 조회할 수 없는 날짜입니다. 이 정보는 ${lastDate}까지만 있습니다.`,
+      `${firstDate}부터 ${lastDate} 사이의 날짜를 입력해 주세요. 2026-03-19 이후의 반지 정보는 character.getRingReserveSkillEquipment() 로 조회해 주세요.`,
+    );
+  }
+  return snapshotDate(date, RING_EXCHANGE_SNAPSHOT);
+}
+
+// 포털 스펙의 character_skill_grade enum 과 같은 순서다
+const SKILL_GRADES: readonly SkillGrade[] = [
+  '0',
+  '1',
+  '1.5',
+  '2',
+  '2.5',
+  '3',
+  '4',
+  'hyperpassive',
+  'hyperactive',
+  '5',
+  '6',
+];
 
 /**
  * 메이플스토리 캐릭터 정보: 스탯·장비·스킬·심볼·V매트릭스·HEXA 매트릭스·무릉도장 등.
@@ -108,7 +161,7 @@ export class MapleStoryCharacterClient {
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
    *
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonDataNotReadyError} 해당 날짜 데이터 미준비 시
    *
@@ -119,6 +172,7 @@ export class MapleStoryCharacterClient {
    * ```
    */
   async getBasic(params: OcidDateRequest): Promise<CharacterBasic> {
+    assertOcid(params);
     return this.http.get<CharacterBasic>(
       `${MapleStoryCharacterClient.BASE}/character/basic`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -133,7 +187,7 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -142,6 +196,7 @@ export class MapleStoryCharacterClient {
    * ```
    */
   async getPopularity(params: OcidDateRequest): Promise<CharacterPopularity> {
+    assertOcid(params);
     return this.http.get<CharacterPopularity>(
       `${MapleStoryCharacterClient.BASE}/character/popularity`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -156,7 +211,7 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -167,6 +222,7 @@ export class MapleStoryCharacterClient {
    * ```
    */
   async getStat(params: OcidDateRequest): Promise<CharacterStat> {
+    assertOcid(params);
     return this.http.get<CharacterStat>(
       `${MapleStoryCharacterClient.BASE}/character/stat`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -181,7 +237,7 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -193,6 +249,7 @@ export class MapleStoryCharacterClient {
    * ```
    */
   async getHyperStat(params: OcidDateRequest): Promise<CharacterHyperStat> {
+    assertOcid(params);
     return this.http.get<CharacterHyperStat>(
       `${MapleStoryCharacterClient.BASE}/character/hyper-stat`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -207,7 +264,7 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -216,6 +273,7 @@ export class MapleStoryCharacterClient {
    * ```
    */
   async getPropensity(params: OcidDateRequest): Promise<CharacterPropensity> {
+    assertOcid(params);
     return this.http.get<CharacterPropensity>(
       `${MapleStoryCharacterClient.BASE}/character/propensity`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -230,7 +288,7 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -242,6 +300,7 @@ export class MapleStoryCharacterClient {
    * ```
    */
   async getAbility(params: OcidDateRequest): Promise<CharacterAbility> {
+    assertOcid(params);
     return this.http.get<CharacterAbility>(
       `${MapleStoryCharacterClient.BASE}/character/ability`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -253,13 +312,15 @@ export class MapleStoryCharacterClient {
    * 장비창의 장착 장비(프리셋 포함, 캐시 장비 제외)를 조회한다. 스타포스·잠재능력·에디셔널 잠재능력·추가 옵션과 칭호가 함께 온다.
    *
    * 2023년 12월 21일 데이터부터 조회할 수 있습니다.
+   * 칭호를 장착하지 않은 캐릭터는 `title` 이 null 이다.
+   * 훈장 외형(`medal_shape`)과 칭호 외형(`title.title_shape_name` 등) 정보는 2025년 1월 16일 메이플스토리 점검 이후 데이터부터 조회할 수 있다.
    *
    * 장비 카드에 자주 쓰는 필드: 남은 업그레이드 가능 횟수는 `scroll_upgradeable_count`, 장착 슬롯은 프리셋 장비도 `item_equipment_slot`,
    * 칭호 프리셋 1~3번은 `title_preset1`~`3` 이다. 잠재능력·소울이 없는 장비는 해당 필드가 null이다.
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -273,6 +334,7 @@ export class MapleStoryCharacterClient {
    * ```
    */
   async getItemEquipment(params: OcidDateRequest): Promise<CharacterItemEquipment> {
+    assertOcid(params);
     return this.http.get<CharacterItemEquipment>(
       `${MapleStoryCharacterClient.BASE}/character/item-equipment`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -284,10 +346,12 @@ export class MapleStoryCharacterClient {
    * 장착 중인 캐시 장비(코디, 프리셋 포함)를 조회한다.
    *
    * 2023년 12월 21일 데이터부터 조회할 수 있습니다.
+   * 장착 중인 캐시 장비의 스킬 정보(`skills`)는 2025년 1월 16일 메이플스토리 점검 이후 데이터부터 조회할 수 있다.
+   * 캐시 장비(무기) 이펙트 프리즘(`cash_item_effect_prism`)과 표정 합성 정보(`emotion_name`)는 2025년 11월 20일 데이터부터 조회할 수 있다.
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -299,6 +363,7 @@ export class MapleStoryCharacterClient {
    *
    */
   async getCashItemEquipment(params: OcidDateRequest): Promise<CharacterCashItemEquipment> {
+    assertOcid(params);
     return this.http.get<CharacterCashItemEquipment>(
       `${MapleStoryCharacterClient.BASE}/character/cashitem-equipment`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -313,7 +378,7 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -325,6 +390,7 @@ export class MapleStoryCharacterClient {
    *
    */
   async getSymbolEquipment(params: OcidDateRequest): Promise<CharacterSymbolEquipment> {
+    assertOcid(params);
     return this.http.get<CharacterSymbolEquipment>(
       `${MapleStoryCharacterClient.BASE}/character/symbol-equipment`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -339,7 +405,7 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -351,6 +417,7 @@ export class MapleStoryCharacterClient {
    *
    */
   async getSetEffect(params: OcidDateRequest): Promise<CharacterSetEffect> {
+    assertOcid(params);
     return this.http.get<CharacterSetEffect>(
       `${MapleStoryCharacterClient.BASE}/character/set-effect`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -365,7 +432,7 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -376,6 +443,7 @@ export class MapleStoryCharacterClient {
    *
    */
   async getBeautyEquipment(params: OcidDateRequest): Promise<CharacterBeautyEquipment> {
+    assertOcid(params);
     return this.http.get<CharacterBeautyEquipment>(
       `${MapleStoryCharacterClient.BASE}/character/beauty-equipment`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -387,19 +455,25 @@ export class MapleStoryCharacterClient {
    * 장착 안드로이드(외형·캐시 장비·프리셋)를 조회한다.
    *
    * 2023년 12월 21일 데이터부터 조회할 수 있습니다.
+   * 안드로이드를 장착하지 않은 캐릭터는 이름(`android_name`)을 비롯한 안드로이드 정보가 null 이다.
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
    * const android = await client.maplestory.character.getAndroidEquipment({ ocid });
-   * console.log(`안드로이드: ${android.android_name} (${android.android_grade})`);
+   * if (android.android_name) {
+   *   console.log(`안드로이드: ${android.android_name} (${android.android_grade})`);
+   * } else {
+   *   console.log('장착한 안드로이드 없음');
+   * }
    * ```
    *
    */
   async getAndroidEquipment(params: OcidDateRequest): Promise<CharacterAndroidEquipment> {
+    assertOcid(params);
     return this.http.get<CharacterAndroidEquipment>(
       `${MapleStoryCharacterClient.BASE}/character/android-equipment`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -410,19 +484,23 @@ export class MapleStoryCharacterClient {
    * 장착 펫(최대 3마리)과 펫 장비·펫 스킬(자동 버프)을 조회한다.
    *
    * 2023년 12월 21일 데이터부터 조회할 수 있습니다.
+   * 펫을 장착하지 않은 칸은 이름(`pet_1_name` 등)과 펫 장비(`pet_1_equipment` 등)가 null 이다.
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
    * const pet = await client.maplestory.character.getPetEquipment({ ocid });
-   * console.log(`펫1: ${pet.pet_1_name} (${pet.pet_1_nickname})`);
+   * for (const name of [pet.pet_1_name, pet.pet_2_name, pet.pet_3_name]) {
+   *   console.log(name ?? '펫 없음');
+   * }
    * ```
    *
    */
   async getPetEquipment(params: OcidDateRequest): Promise<CharacterPetEquipment> {
+    assertOcid(params);
     return this.http.get<CharacterPetEquipment>(
       `${MapleStoryCharacterClient.BASE}/character/pet-equipment`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -437,8 +515,8 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @param params.character_skill_grade - 전직 차수 ("0"~"6", "1.5", "2.5") 또는 하이퍼 스킬 ("hyperpassive": 하이퍼 패시브, "hyperactive": 하이퍼 액티브). "5" 는 5차(V매트릭스), "6" 은 6차(HEXA 매트릭스) 스킬
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @param params.character_skill_grade - 전직 차수 ("0"~"6", "1.5", "2.5") 또는 하이퍼 스킬 ("hyperpassive": 하이퍼 패시브, "hyperactive": 하이퍼 액티브). "5" 는 5차(V매트릭스), "6" 은 6차(HEXA 매트릭스) 스킬. 제로는 "0" 으로 공용스킬을, "4" 로 알파/베타 스킬을 조회한다
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. character_skill_grade가 빠졌거나 위 목록에 없는 값일 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -453,6 +531,13 @@ export class MapleStoryCharacterClient {
    *
    */
   async getSkill(params: SkillRequest): Promise<CharacterSkill> {
+    assertOcid(params);
+    assertOneOf(
+      params.character_skill_grade,
+      SKILL_GRADES,
+      'character_skill_grade',
+      '전직 차수는 문자열로 넣으세요. 5차 스킬은 "5", 6차 스킬은 "6", 하이퍼 스킬은 "hyperpassive" 또는 "hyperactive" 입니다.',
+    );
     return this.http.get<CharacterSkill>(
       `${MapleStoryCharacterClient.BASE}/character/skill`,
       {
@@ -471,7 +556,7 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -483,6 +568,7 @@ export class MapleStoryCharacterClient {
    *
    */
   async getLinkSkill(params: OcidDateRequest): Promise<CharacterLinkSkill> {
+    assertOcid(params);
     return this.http.get<CharacterLinkSkill>(
       `${MapleStoryCharacterClient.BASE}/character/link-skill`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -497,18 +583,19 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
    * const vm = await client.maplestory.character.getVMatrix({ ocid });
    * for (const core of vm.character_v_core_equipment) {
-   *   console.log(`${core.v_core_name} Lv.${core.v_core_level} (${core.v_core_type})`);
+   *   if (core.v_core_name) console.log(`${core.v_core_name} Lv.${core.v_core_level}`);
    * }
    * ```
    *
    */
   async getVMatrix(params: OcidDateRequest): Promise<CharacterVMatrix> {
+    assertOcid(params);
     return this.http.get<CharacterVMatrix>(
       `${MapleStoryCharacterClient.BASE}/character/vmatrix`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -523,18 +610,19 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
    * const hexa = await client.maplestory.character.getHexaMatrix({ ocid });
-   * for (const core of hexa.character_hexa_core_equipment) {
+   * for (const core of hexa.character_hexa_core_equipment ?? []) {
    *   console.log(`${core.hexa_core_name} Lv.${core.hexa_core_level} (${core.hexa_core_type})`);
    * }
    * ```
    *
    */
   async getHexaMatrix(params: OcidDateRequest): Promise<CharacterHexaMatrix> {
+    assertOcid(params);
     return this.http.get<CharacterHexaMatrix>(
       `${MapleStoryCharacterClient.BASE}/character/hexamatrix`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -549,7 +637,7 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -561,6 +649,7 @@ export class MapleStoryCharacterClient {
    *
    */
   async getHexaMatrixStat(params: OcidDateRequest): Promise<CharacterHexaMatrixStat> {
+    assertOcid(params);
     return this.http.get<CharacterHexaMatrixStat>(
       `${MapleStoryCharacterClient.BASE}/character/hexamatrix-stat`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -575,7 +664,7 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -585,6 +674,7 @@ export class MapleStoryCharacterClient {
    *
    */
   async getDojang(params: OcidDateRequest): Promise<CharacterDojang> {
+    assertOcid(params);
     return this.http.get<CharacterDojang>(
       `${MapleStoryCharacterClient.BASE}/character/dojang`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -599,7 +689,7 @@ export class MapleStoryCharacterClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2025-08-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2025-08-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2025-08-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -615,6 +705,7 @@ export class MapleStoryCharacterClient {
    *
    */
   async getOtherStat(params: OcidDateRequest): Promise<CharacterOtherStat> {
+    assertOcid(params);
     return this.http.get<CharacterOtherStat>(
       `${MapleStoryCharacterClient.BASE}/character/other-stat`,
       {
@@ -636,12 +727,12 @@ export class MapleStoryCharacterClient {
    * 2026년 3월 19일 이후 날짜는 {@link MapleStoryCharacterClient.getRingReserveSkillEquipment} 를 사용하세요.
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
-   * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2025-08-21부터 2026-03-18까지. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
+   * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2025-08-21부터 2026-03-18까지. 이 조회는 2026-03-18까지만 제공되므로 날짜를 꼭 넣는다. 생략하면 제공 기간 밖인 최신 데이터를 요청하게 된다.
    *
    * @deprecated 넥슨 안내에 따라 2026년 3월 19일 이후 데이터는
    * {@link MapleStoryCharacterClient.getRingReserveSkillEquipment} (예비 특수 반지)로 조회한다.
    * 2025-08-21 ~ 2026-03-18 날짜의 기록을 볼 때만 쓴다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2025-08-21부터 2026-03-18까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2025-08-21부터 2026-03-18까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -656,23 +747,18 @@ export class MapleStoryCharacterClient {
   async getRingExchangeSkillEquipment(
     params: OcidDateRequest,
   ): Promise<CharacterRingExchangeSkillEquipment> {
+    assertOcid(params);
     return this.http.get<CharacterRingExchangeSkillEquipment>(
       `${MapleStoryCharacterClient.BASE}/character/ring-exchange-skill-equipment`,
-      {
-        ocid: params.ocid,
-        date: snapshotDate(params.date, {
-          ...SNAPSHOT,
-          firstDate: '2025-08-21',
-          lastDate: '2026-03-18',
-          apiLabel: '링 익스체인지',
-        }),
-      },
+      { ocid: params.ocid, date: ringExchangeDate(params.date) },
       CHARACTER_RING_EXCHANGE_SKILL_EQUIPMENT_SHAPE,
     );
   }
 
   /**
    * 예비 특수 반지 슬롯에 장착한 특수 반지를 조회한다.
+   *
+   * 2026년 3월 19일 데이터부터 조회할 수 있다. 그 전 날짜는 {@link MapleStoryCharacterClient.getRingExchangeSkillEquipment} (링 익스체인지)로 조회한다.
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2026-03-19부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
@@ -693,17 +779,15 @@ export class MapleStoryCharacterClient {
   async getRingReserveSkillEquipment(
     params: OcidDateRequest,
   ): Promise<CharacterRingReserveSkillEquipment> {
-    assertNonEmptyString(
-      params.ocid,
-      'ocid',
-      "client.maplestory.getOcid('캐릭터명') 으로 얻은 값을 전달하세요.",
-    );
+    assertOcid(params);
     return this.http.get<CharacterRingReserveSkillEquipment>(
       `${MapleStoryCharacterClient.BASE}/character/ring-reserve-skill-equipment`,
       {
         ocid: params.ocid,
         date: snapshotDate(params.date, {
           ...SNAPSHOT,
+          // 이 경로의 포털 스펙에는 조회 시작일이 없다. 링 익스체인지 조회의 스펙 설명이 2026-03-19부터 이 경로를 쓰라고
+          // 안내하고, 그 전 날짜는 반지 정보가 null 로 온다는 실측(CHANGELOG 0.2.0)과 맞아 이 날짜를 시작일로 둔다
           firstDate: '2026-03-19',
           apiLabel: '예비 특수 반지 장착',
         }),

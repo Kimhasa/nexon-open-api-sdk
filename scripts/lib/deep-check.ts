@@ -11,18 +11,11 @@
 import { readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import type { MethodReport } from './deep-report.js';
 import { REPO_ROOT } from './specs-portal.js';
 import { fieldPath, isObject } from './specs-schema.js';
 import { analyzeSdk } from './specs-sdk.js';
 import type { SdkShape } from './specs-sdk.js';
-
-interface MethodReport {
-  calls: number;
-  /** 차이 항목("$.path 설명") → 발생 횟수 */
-  differences: Record<string, number>;
-  /** 선언된 응답 타입을 해석할 수 없어 대조하지 못한 이유 */
-  limitation?: string | undefined;
-}
 
 const reportPath = process.env['DEEP_CHECK_REPORT'];
 const methods = new Map(analyzeSdk().map((method) => [method.name, method]));
@@ -86,11 +79,16 @@ function checkValue(
   }
 }
 
+function reportOf(name: string): MethodReport {
+  const report = reports.get(name) ?? { calls: 0, failures: 0, differences: {} };
+  reports.set(name, report);
+  return report;
+}
+
 function inspect(name: string, data: unknown): void {
   const method = methods.get(name);
   if (!method) return;
-  const report = reports.get(name) ?? { calls: 0, differences: {} };
-  reports.set(name, report);
+  const report = reportOf(name);
   report.calls += 1;
   if (!method.response) {
     report.limitation = method.limitation ?? '응답 타입 없음';
@@ -122,10 +120,16 @@ for (const file of clientFiles(resolve(REPO_ROOT, 'src', 'games'))) {
         value(this: unknown, ...args: unknown[]): unknown {
           const result = original.apply(this, args);
           if (result instanceof Promise) {
-            return result.then((data: unknown) => {
-              inspect(name, data);
-              return data;
-            });
+            return result.then(
+              (data: unknown) => {
+                inspect(name, data);
+                return data;
+              },
+              (error: unknown) => {
+                if (methods.has(name)) reportOf(name).failures += 1;
+                throw error;
+              },
+            );
           }
           return result;
         },

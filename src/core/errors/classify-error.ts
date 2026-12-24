@@ -35,7 +35,7 @@ const GAME_NAMES_BY_PATH_PREFIX = new Map([
  *
  * @param status - HTTP 상태 코드
  * @param payload - NEXON Open API 에러 응답 페이로드 (파싱 실패 시 undefined)
- * @param retryAfterMs - Retry-After 헤더값 (밀리초)
+ * @param retryAfterMs - Retry-After 헤더에서 읽은 대기 시간 (밀리초). 헤더가 없거나 읽을 수 없으면 undefined
  * @param context - 요청 URL을 넘기면 `OPENAPI00006` 안내에 조회하려던 게임 이름을 표시합니다.
  *
  * @example
@@ -60,8 +60,8 @@ export function classifyError(
   const code = payload?.error?.name;
   // 서버가 준 원문. 응답 본문을 읽지 못했으면 undefined
   const rawMessage = payload?.error?.message;
-  const nexonMessage = rawMessage ?? 'Unknown error';
-  const baseMessage = `[${code ?? status}] ${nexonMessage}`;
+  // 대체 문구는 사람이 읽는 message 에만 쓴다. nexonMessage 필드에는 서버 원문(rawMessage)만 넣는다
+  const baseMessage = `[${code ?? status}] ${rawMessage ?? 'Unknown error'}`;
 
   if (code === NEXON_ERROR_CODES.INVALID_GAME_OR_PATH) {
     const game = getGameName(context?.url);
@@ -142,7 +142,7 @@ export function classifyError(
     return new NexonBadRequestError(
       `${baseMessage}\n→ 빠졌거나 형식이 틀린 값이 있습니다. ` +
         '이름이 비어 있지 않은지, 날짜가 YYYY-MM-DD 형식인지, 번호와 선택값이 허용 범위 안인지 확인하세요.',
-      { code, nexonMessage },
+      { code, nexonMessage: rawMessage },
     );
   }
 
@@ -159,7 +159,7 @@ export function classifyError(
   }
 
   // 표에 없는 응답
-  return new NexonError(baseMessage, { status, code, nexonMessage });
+  return new NexonError(baseMessage, { status, code, nexonMessage: rawMessage });
 }
 
 function getGameName(url: string | undefined): string | undefined {

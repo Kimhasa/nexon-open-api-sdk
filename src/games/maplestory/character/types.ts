@@ -52,15 +52,15 @@ export interface CharacterBasic {
   readonly character_exp: number;
   /** 현재 레벨의 경험치 퍼센트 (문자열, 예: "43.75") */
   readonly character_exp_rate: string;
-  /** 캐릭터 소속 길드 명 */
-  readonly character_guild_name: string;
+  /** 소속 길드 이름 (길드가 없으면 null) */
+  readonly character_guild_name: string | null;
   /** 캐릭터 외형 이미지 URL. 주소 뒤에 쿼리 파라미터를 붙이면 동작·감정표현을 바꿀 수 있다 (넥슨 안내) */
   readonly character_image: string;
-  /** 캐릭터 생성일 (KST) */
+  /** 캐릭터 생성일 (KST, 일 단위 데이터로 시, 분은 일괄 0으로 표기) */
   readonly character_date_create: string;
   /** 최근 7일간 접속 여부 ("true": 접속, "false": 미접속) */
   readonly access_flag: string;
-  /** 해방 퀘스트 완료 여부 ("0": 미완료, "1": 제네시스 해방, "2": 데스티니 1차 해방) */
+  /** 해방 퀘스트 완료 여부 ("0": 미완료, "1": 제네시스 무기 해방, "2": 데스티니 무기 1차 해방, "3": 데스티니 무기 2차 초월) */
   readonly liberation_quest_clear: string;
 }
 
@@ -80,8 +80,8 @@ export interface CharacterPopularity {
 export interface FinalStat {
   /** 스탯 명 (예: "최소 스탯 공격력") */
   readonly stat_name: string;
-  /** 스탯 값 (예: "43.75") */
-  readonly stat_value: string;
+  /** 스탯 값 (예: "43.75", 값이 없으면 null) */
+  readonly stat_value: string | null;
 }
 
 /** 캐릭터 정보창의 스탯(종합 능력치) — `client.maplestory.character.getStat()` 의 응답. */
@@ -184,14 +184,14 @@ export interface CharacterAbility {
   readonly ability_info: AbilityInfo[];
   /** 보유 명성치 */
   readonly remain_fame: number;
-  /** 적용 중인 어빌리티 프리셋 번호 */
-  readonly preset_no: number;
-  /** 1번 프리셋 */
-  readonly ability_preset_1: AbilityPreset;
-  /** 2번 프리셋 */
-  readonly ability_preset_2: AbilityPreset;
-  /** 3번 프리셋 */
-  readonly ability_preset_3: AbilityPreset;
+  /** 적용 중인 어빌리티 프리셋 번호 (값이 없으면 null) */
+  readonly preset_no: number | null;
+  /** 1번 어빌리티 프리셋 (값이 없으면 null) */
+  readonly ability_preset_1: AbilityPreset | null;
+  /** 2번 어빌리티 프리셋 (값이 없으면 null) */
+  readonly ability_preset_2: AbilityPreset | null;
+  /** 3번 어빌리티 프리셋 (값이 없으면 null) */
+  readonly ability_preset_3: AbilityPreset | null;
 }
 
 // ─── GET /maplestory/v1/character/item-equipment ─────────────────────────────
@@ -410,7 +410,7 @@ export interface ItemEquipment {
   readonly growth_level: number;
   /** 주문서 강화 횟수 (업그레이드한 횟수) */
   readonly scroll_upgrade: string;
-  /** 가위 사용 가능 횟수 (교환 불가 장비는 255) */
+  /** 가위 사용 가능 횟수 (교환 불가 장비와 가위 횟수가 없는 교환 가능 장비는 255) */
   readonly cuttable_count: string;
   /** 황금 망치 재련 적용 ("1": 적용) */
   readonly golden_hammer_flag: string;
@@ -439,8 +439,8 @@ export interface ItemEquipment {
   readonly special_ring_level: number;
   /** 장비 유효 기간 ("expired": 만료, null: 무제한) */
   readonly date_expire: string | null;
-  /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용) */
-  readonly freestyle_flag: string;
+  /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용, 값이 없으면 null) */
+  readonly freestyle_flag: string | null;
   /** 소울 잠재능력 등급 */
   readonly soul_potential_grade?: string | null | undefined;
   /** 소울 증폭 단계 */
@@ -524,8 +524,10 @@ export interface PresetItemEquipment {
   readonly starforce_scroll_flag: string;
   readonly item_starforce_option: ItemEtcOption;
   readonly special_ring_level: number;
+  /** 장비 유효 기간 (KST, "expired": 만료, null: 무제한) */
   readonly date_expire: string | null;
-  readonly freestyle_flag: string;
+  /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용, 값이 없으면 null) */
+  readonly freestyle_flag: string | null;
   /** 소울 잠재능력 등급 */
   readonly soul_potential_grade?: string | null | undefined;
   /** 소울 증폭 단계 */
@@ -550,8 +552,8 @@ export interface ClassItemExceptionalOption extends ItemExceptionalOption {
   readonly exceptional_upgrade?: number | undefined;
 }
 
-/** 에반 드래곤·메카닉 전용 장비 정보. */
-interface ClassItemEquipment extends Omit<
+/** 에반 드래곤 장비와 메카닉 장비 한 개의 정보. `dragon_equipment`, `mechanic_equipment` 의 원소다. */
+export interface ClassItemEquipment extends Omit<
   PresetItemEquipment,
   | 'potential_option_grade'
   | 'additional_potential_option_grade'
@@ -563,21 +565,21 @@ interface ClassItemEquipment extends Omit<
   | 'additional_potential_option_3'
 > {
   /** @deprecated 직업 전용 장비에는 잠재능력 등급이 명세되어 있지 않습니다. */
-  readonly potential_option_grade?: string | undefined;
+  readonly potential_option_grade?: string | null | undefined;
   /** @deprecated 직업 전용 장비에는 에디셔널 잠재능력 등급이 명세되어 있지 않습니다. */
-  readonly additional_potential_option_grade?: string | undefined;
+  readonly additional_potential_option_grade?: string | null | undefined;
   /** @deprecated 직업 전용 장비에는 잠재능력 옵션이 명세되어 있지 않습니다. */
-  readonly potential_option_1?: string | undefined;
+  readonly potential_option_1?: string | null | undefined;
   /** @deprecated 직업 전용 장비에는 잠재능력 옵션이 명세되어 있지 않습니다. */
-  readonly potential_option_2?: string | undefined;
+  readonly potential_option_2?: string | null | undefined;
   /** @deprecated 직업 전용 장비에는 잠재능력 옵션이 명세되어 있지 않습니다. */
-  readonly potential_option_3?: string | undefined;
+  readonly potential_option_3?: string | null | undefined;
   /** @deprecated 직업 전용 장비에는 에디셔널 잠재능력 옵션이 명세되어 있지 않습니다. */
-  readonly additional_potential_option_1?: string | undefined;
+  readonly additional_potential_option_1?: string | null | undefined;
   /** @deprecated 직업 전용 장비에는 에디셔널 잠재능력 옵션이 명세되어 있지 않습니다. */
-  readonly additional_potential_option_2?: string | undefined;
+  readonly additional_potential_option_2?: string | null | undefined;
   /** @deprecated 직업 전용 장비에는 에디셔널 잠재능력 옵션이 명세되어 있지 않습니다. */
-  readonly additional_potential_option_3?: string | undefined;
+  readonly additional_potential_option_3?: string | null | undefined;
   readonly item_exceptional_option: ClassItemExceptionalOption;
   /** @deprecated 직업 전용 장비에는 소울 잠재능력 등급이 명세되어 있지 않습니다. */
   readonly soul_potential_grade?: string | null | undefined;
@@ -607,9 +609,9 @@ export interface TitleInfo {
   readonly title_description: string;
   /** 칭호 유효 기간 ("expired": 만료, null: 무제한) */
   readonly date_expire: string | null;
-  /** 칭호 옵션 유효 기간 */
+  /** 칭호 옵션 유효 기간 (KST, "expired": 만료, null: 무제한) */
   readonly date_option_expire: string | null;
-  /** 외형 설정 칭호 장비 명 (외형 설정에 등록한 칭호가 없으면 null) */
+  /** 외형 설정 칭호 장비 명 (외형 설정에 등록한 칭호가 없으면 null). 칭호 외형 정보는 2025년 1월 16일 메이플스토리 점검 이후 데이터부터 조회할 수 있다 */
   readonly title_shape_name: string | null;
   /** 외형 설정 칭호 아이콘 (외형 설정에 등록한 칭호가 없으면 null) */
   readonly title_shape_icon: string | null;
@@ -671,8 +673,8 @@ export interface CharacterItemEquipment {
   readonly character_gender: string;
   /** 캐릭터 직업 */
   readonly character_class: string;
-  /** 적용 중인 장비 프리셋 번호 */
-  readonly preset_no: number;
+  /** 적용 중인 장비 프리셋 번호 (값이 없으면 null) */
+  readonly preset_no: number | null;
   /** 장착 장비 정보 */
   readonly item_equipment: ItemEquipment[];
   /** 1번 프리셋 장비 정보 */
@@ -681,8 +683,8 @@ export interface CharacterItemEquipment {
   readonly item_equipment_preset_2: PresetItemEquipment[];
   /** 3번 프리셋 장비 정보 */
   readonly item_equipment_preset_3: PresetItemEquipment[];
-  /** 칭호 정보 */
-  readonly title: TitleInfo;
+  /** 장착 중인 칭호 정보 (칭호를 장착하지 않았으면 null) */
+  readonly title: TitleInfo | null;
   /**
    * 칭호 프리셋 1번에 넣어 둔 칭호. 빈 프리셋은 `title_name` 등이 null이다.
    * 포털 스펙에는 없고 실제 응답에 있는 필드 (2026-11-24 실측). 포털 스펙은 `title.title_preset_1` 로 적고 있다.
@@ -692,7 +694,7 @@ export interface CharacterItemEquipment {
   readonly title_preset2?: TitlePresetInfo | null | undefined;
   /** 칭호 프리셋 3번에 넣어 둔 칭호. 포털 스펙에는 없고 실제 응답에 있는 필드 (2026-11-24 실측) */
   readonly title_preset3?: TitlePresetInfo | null | undefined;
-  /** 훈장 외형 정보 (훈장 외형을 설정하지 않았으면 null) */
+  /** 훈장 외형 정보 (훈장 외형을 설정하지 않았으면 null). 2025년 1월 16일 메이플스토리 점검 이후 데이터부터 조회할 수 있다 */
   readonly medal_shape: MedalShape | null;
   /** 에반 드래곤 장비 정보 (에반인 경우 응답) */
   readonly dragon_equipment: ClassItemEquipment[];
@@ -748,15 +750,15 @@ export interface CashItemEquipmentItem {
   readonly cash_item_description: string | null;
   /** 캐시 장비 옵션 */
   readonly cash_item_option: CashItemOption[];
-  /** 캐시 장비 유효 기간 (null: 무제한) */
+  /** 캐시 장비 유효 기간 (KST, "expired": 만료, null: 무제한) */
   readonly date_expire: string | null;
-  /** 캐시 장비 옵션 유효 기간 (null: 무제한) */
+  /** 캐시 장비 옵션 유효 기간 (KST, 분은 일괄 0, "expired": 만료, null: 무제한) */
   readonly date_option_expire: string | null;
   /** 캐시 장비 라벨 정보 (라벨이 없으면 null) */
   readonly cash_item_label: string | null;
   /** 캐시 장비 컬러링프리즘 정보 (null: 미적용) */
   readonly cash_item_coloring_prism: CashItemColoringPrism | null;
-  /** 캐시 장비 이펙트프리즘 정보 */
+  /** 캐시 장비(무기) 이펙트 프리즘 정보 (null: 미적용). 2025년 11월 20일 데이터부터 조회할 수 있다 */
   readonly cash_item_effect_prism: CashItemColoringPrism | null;
   /** 아이템 장착 가능 성별 (성별 제한이 없으면 null) */
   readonly item_gender: string | null;
@@ -767,13 +769,13 @@ export interface CashItemEquipmentItem {
   readonly cash_item_skills?: string[] | undefined;
   /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용) */
   readonly freestyle_flag: string;
-  /** 감정 표현 이름 (감정 표현 아이템이 아니면 null) */
+  /** 표정 합성 정보 (값이 없으면 null). 2025년 11월 20일 데이터부터 조회할 수 있다 */
   readonly emotion_name: string | null;
   /** 컬러링 프리즘 적용 여부 ("0": 미적용, "1": 적용) */
   readonly coloring_prism_flag?: string | undefined;
   /** 이펙트 프리즘 적용 여부 ("0": 미적용, "1": 적용) */
   readonly effect_prism_flag?: string | undefined;
-  /** 스킬명 */
+  /** 스킬명. 장착 중인 캐시 장비의 스킬 정보는 2025년 1월 16일 메이플스토리 점검 이후 데이터부터 조회할 수 있다 */
   readonly skills?: string[] | undefined;
   /** 커스텀 오리진 정보 */
   readonly custom_origin?: CashItemCustomOrigin[] | undefined;
@@ -823,10 +825,10 @@ export interface CharacterCashItemEquipment {
   readonly character_gender: string;
   /** 캐릭터 직업 */
   readonly character_class: string;
-  /** 캐릭터 룩모드 */
+  /** 캐릭터 외형 모드 ("0": 일반 모드, "1": 제로는 베타, 엔젤릭버스터는 드레스 업 모드) */
   readonly character_look_mode: string;
-  /** 적용 중인 캐시 장비 프리셋 번호 */
-  readonly preset_no: number;
+  /** 적용 중인 캐시 장비 프리셋 번호 (값이 없으면 null) */
+  readonly preset_no: number | null;
   /** 장착 캐시 장비 정보 */
   readonly cash_item_equipment_base: CashItemEquipmentItem[];
   /** 1번 프리셋 캐시 장비 정보 */
@@ -955,8 +957,8 @@ export interface HairInfo {
   readonly mix_color: string | null;
   /** 헤어 믹스 컬러의 염색 비율 */
   readonly mix_rate: string;
-  /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용) */
-  readonly freestyle_flag: string;
+  /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용, 값이 없으면 null) */
+  readonly freestyle_flag: string | null;
 }
 
 /** 성형 정보 (캐릭터/안드로이드 공용) */
@@ -969,8 +971,8 @@ export interface FaceInfo {
   readonly mix_color: string | null;
   /** 성형 믹스 컬러의 염색 비율 */
   readonly mix_rate: string;
-  /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용) */
-  readonly freestyle_flag: string;
+  /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용, 값이 없으면 null) */
+  readonly freestyle_flag: string | null;
 }
 
 /** 피부 정보 (캐릭터/안드로이드 공용) */
@@ -1012,7 +1014,7 @@ export interface CharacterBeautyEquipment {
 // ─── GET /maplestory/v1/character/android-equipment ─────────────────────────
 
 /** 안드로이드 캐시 장비의 컬러링프리즘. */
-interface AndroidCashItemColoringPrism extends CashItemColoringPrism {
+export interface AndroidCashItemColoringPrism extends CashItemColoringPrism {
   /** @deprecated 안드로이드 응답에는 순수한 검은색 포함 여부가 명세되어 있지 않습니다. */
   readonly black_inclusive_flag?: string | undefined;
 }
@@ -1035,7 +1037,7 @@ export interface AndroidCashItem {
   readonly date_expire: string | null;
   /** 캐시 아이템 옵션 유효 기간 ("expired": 만료, null: 무제한) */
   readonly date_option_expire: string | null;
-  /** 캐시 아이템 라벨 정보 (라벨이 없으면 null) */
+  /** 캐시 아이템 라벨 정보 (스페셜라벨, 레드라벨, 블랙라벨, 마스터라벨. 라벨이 없으면 null) */
   readonly cash_item_label: string | null;
   /** 캐시 아이템 컬러링프리즘 정보 (null: 미적용) */
   readonly cash_item_coloring_prism: AndroidCashItemColoringPrism | null;
@@ -1053,8 +1055,8 @@ export interface AndroidPresetInfo {
   readonly android_nickname: string;
   /** 안드로이드 아이콘 */
   readonly android_icon: string;
-  /** 안드로이드 아이템 설명 */
-  readonly android_description: string;
+  /** 안드로이드 아이템 설명 (설명이 없으면 null) */
+  readonly android_description: string | null;
   /** 안드로이드 성별 */
   readonly android_gender: string;
   /** 안드로이드 등급 */
@@ -1077,34 +1079,34 @@ export interface AndroidPresetInfo {
 export interface CharacterAndroidEquipment {
   /** 조회 기준일 (KST). `date` 를 생략해 가장 최근 데이터를 조회하면 null */
   readonly date: string | null;
-  /** 안드로이드 명 */
-  readonly android_name: string;
-  /** 안드로이드 닉네임 */
-  readonly android_nickname: string;
-  /** 안드로이드 아이콘 */
-  readonly android_icon: string;
-  /** 안드로이드 아이템 설명 */
-  readonly android_description: string;
-  /** 안드로이드 헤어 정보 */
-  readonly android_hair: HairInfo;
-  /** 안드로이드 성형 정보 */
-  readonly android_face: FaceInfo;
+  /** 안드로이드 명 (안드로이드를 장착하지 않았으면 null) */
+  readonly android_name: string | null;
+  /** 안드로이드 닉네임 (안드로이드를 장착하지 않았으면 null) */
+  readonly android_nickname: string | null;
+  /** 안드로이드 아이콘 (안드로이드를 장착하지 않았으면 null) */
+  readonly android_icon: string | null;
+  /** 안드로이드 아이템 설명 (안드로이드를 장착하지 않았으면 null) */
+  readonly android_description: string | null;
+  /** 안드로이드 헤어 정보 (값이 없으면 null) */
+  readonly android_hair: HairInfo | null;
+  /** 안드로이드 성형 정보 (값이 없으면 null) */
+  readonly android_face: FaceInfo | null;
   /** 안드로이드 피부 정보 (값이 없으면 null) */
   readonly android_skin: SkinInfo | null;
   /** 안드로이드 캐시 아이템 장착 정보 */
   readonly android_cash_item_equipment: AndroidCashItem[];
   /** 이어센서 클립 적용 여부 */
   readonly android_ear_sensor_clip_flag: string;
-  /** 안드로이드 성별 */
-  readonly android_gender: string;
-  /** 안드로이드 등급 */
-  readonly android_grade: string;
-  /** 비인간형 안드로이드 여부 */
-  readonly android_non_humanoid_flag: string;
-  /** 잡화상점 기능 이용 가능 여부 */
-  readonly android_shop_usable_flag: string;
-  /** 적용 중인 프리셋 번호 */
-  readonly preset_no: number;
+  /** 안드로이드 성별 (안드로이드를 장착하지 않았으면 null) */
+  readonly android_gender: string | null;
+  /** 안드로이드 등급 (안드로이드를 장착하지 않았으면 null) */
+  readonly android_grade: string | null;
+  /** 비인간형 안드로이드 여부 (안드로이드를 장착하지 않았으면 null) */
+  readonly android_non_humanoid_flag: string | null;
+  /** 잡화상점 기능 이용 가능 여부 (안드로이드를 장착하지 않았으면 null) */
+  readonly android_shop_usable_flag: string | null;
+  /** 적용 중인 프리셋 번호 (값이 없으면 null) */
+  readonly preset_no: number | null;
   /** 1번 프리셋 안드로이드 정보 (프리셋이 비어 있으면 null) */
   readonly android_preset_1: AndroidPresetInfo | null;
   /** 2번 프리셋 안드로이드 정보 (프리셋이 비어 있으면 null) */
@@ -1221,72 +1223,72 @@ export interface PetLookSlot {
 export interface CharacterPetEquipment {
   /** 조회 기준일 (KST). `date` 를 생략해 가장 최근 데이터를 조회하면 null */
   readonly date: string | null;
-  /** 펫1 명 */
-  readonly pet_1_name: string;
-  /** 펫1 닉네임 */
-  readonly pet_1_nickname: string;
-  /** 펫1 아이콘 */
-  readonly pet_1_icon: string;
-  /** 펫1 설명 */
-  readonly pet_1_description: string;
-  /** 펫1 장착 정보 */
-  readonly pet_1_equipment: PetEquipmentItem;
+  /** 펫1 명 (펫1 칸이 비어 있으면 null) */
+  readonly pet_1_name: string | null;
+  /** 펫1 닉네임 (펫1 칸이 비어 있으면 null) */
+  readonly pet_1_nickname: string | null;
+  /** 펫1 아이콘 (펫1 칸이 비어 있으면 null) */
+  readonly pet_1_icon: string | null;
+  /** 펫1 설명 (펫1 칸이 비어 있으면 null) */
+  readonly pet_1_description: string | null;
+  /** 펫1 펫 장비 정보 (장착한 펫 장비가 없으면 null) */
+  readonly pet_1_equipment: PetEquipmentItem | null;
   /** 펫1 펫 버프 자동스킬 정보 (값이 없으면 null) */
   readonly pet_1_auto_skill: PetAutoSkill | null;
-  /** 펫1 원더 펫 종류 */
-  readonly pet_1_pet_type: string;
+  /** 펫1 원더 펫 종류 (펫1 칸이 비어 있으면 null) */
+  readonly pet_1_pet_type: string | null;
   /** 펫1 펫 보유 스킬 */
   readonly pet_1_skill: string[];
   /** 펫1 마법의 시간 ("expired": 만료, null: 무제한) */
   readonly pet_1_date_expire: string | null;
-  /** 펫1 외형 */
-  readonly pet_1_appearance: string;
-  /** 펫1 외형 아이콘 */
-  readonly pet_1_appearance_icon: string;
-  /** 펫2 명 */
-  readonly pet_2_name: string;
-  /** 펫2 닉네임 */
-  readonly pet_2_nickname: string;
-  /** 펫2 아이콘 */
-  readonly pet_2_icon: string;
-  /** 펫2 설명 */
-  readonly pet_2_description: string;
-  /** 펫2 장착 정보 */
-  readonly pet_2_equipment: PetEquipmentItem;
+  /** 펫1 외형 (펫1 칸이 비어 있으면 null) */
+  readonly pet_1_appearance: string | null;
+  /** 펫1 외형 아이콘 (펫1 칸이 비어 있으면 null) */
+  readonly pet_1_appearance_icon: string | null;
+  /** 펫2 명 (펫2 칸이 비어 있으면 null) */
+  readonly pet_2_name: string | null;
+  /** 펫2 닉네임 (펫2 칸이 비어 있으면 null) */
+  readonly pet_2_nickname: string | null;
+  /** 펫2 아이콘 (펫2 칸이 비어 있으면 null) */
+  readonly pet_2_icon: string | null;
+  /** 펫2 설명 (펫2 칸이 비어 있으면 null) */
+  readonly pet_2_description: string | null;
+  /** 펫2 펫 장비 정보 (장착한 펫 장비가 없으면 null) */
+  readonly pet_2_equipment: PetEquipmentItem | null;
   /** 펫2 펫 버프 자동스킬 정보 (값이 없으면 null) */
   readonly pet_2_auto_skill: PetAutoSkill | null;
-  /** 펫2 원더 펫 종류 */
-  readonly pet_2_pet_type: string;
+  /** 펫2 원더 펫 종류 (펫2 칸이 비어 있으면 null) */
+  readonly pet_2_pet_type: string | null;
   /** 펫2 펫 보유 스킬 */
   readonly pet_2_skill: string[];
   /** 펫2 마법의 시간 ("expired": 만료, null: 무제한) */
   readonly pet_2_date_expire: string | null;
-  /** 펫2 외형 */
-  readonly pet_2_appearance: string;
-  /** 펫2 외형 아이콘 */
-  readonly pet_2_appearance_icon: string;
-  /** 펫3 명 */
-  readonly pet_3_name: string;
-  /** 펫3 닉네임 */
-  readonly pet_3_nickname: string;
-  /** 펫3 아이콘 */
-  readonly pet_3_icon: string;
-  /** 펫3 설명 */
-  readonly pet_3_description: string;
-  /** 펫3 장착 정보 */
-  readonly pet_3_equipment: PetEquipmentItem;
+  /** 펫2 외형 (펫2 칸이 비어 있으면 null) */
+  readonly pet_2_appearance: string | null;
+  /** 펫2 외형 아이콘 (펫2 칸이 비어 있으면 null) */
+  readonly pet_2_appearance_icon: string | null;
+  /** 펫3 명 (펫3 칸이 비어 있으면 null) */
+  readonly pet_3_name: string | null;
+  /** 펫3 닉네임 (펫3 칸이 비어 있으면 null) */
+  readonly pet_3_nickname: string | null;
+  /** 펫3 아이콘 (펫3 칸이 비어 있으면 null) */
+  readonly pet_3_icon: string | null;
+  /** 펫3 설명 (펫3 칸이 비어 있으면 null) */
+  readonly pet_3_description: string | null;
+  /** 펫3 펫 장비 정보 (장착한 펫 장비가 없으면 null) */
+  readonly pet_3_equipment: PetEquipmentItem | null;
   /** 펫3 펫 버프 자동스킬 정보 (값이 없으면 null) */
   readonly pet_3_auto_skill: PetAutoSkill | null;
-  /** 펫3 원더 펫 종류 */
-  readonly pet_3_pet_type: string;
+  /** 펫3 원더 펫 종류 (펫3 칸이 비어 있으면 null) */
+  readonly pet_3_pet_type: string | null;
   /** 펫3 펫 보유 스킬 */
   readonly pet_3_skill: string[];
   /** 펫3 마법의 시간 ("expired": 만료, null: 무제한) */
   readonly pet_3_date_expire: string | null;
-  /** 펫3 외형 */
-  readonly pet_3_appearance: string;
-  /** 펫3 외형 아이콘 */
-  readonly pet_3_appearance_icon: string;
+  /** 펫3 외형 (펫3 칸이 비어 있으면 null) */
+  readonly pet_3_appearance: string | null;
+  /** 펫3 외형 아이콘 (펫3 칸이 비어 있으면 null) */
+  readonly pet_3_appearance_icon: string | null;
   /** 활성화된 펫 유형 ("0": 캐릭터 펫, "1": 월드 공유 펫, "2": 월드 링크 펫) */
   readonly pet_activate_flag?: string | undefined;
   /** 월드 공유 펫1 명 */
@@ -1447,7 +1449,7 @@ export interface CharacterPetEquipment {
     | WorldSharePetEquipmentPreset
     | null
     | undefined;
-  /** 월드 링크 루나 쁘띠 펫 스킬 정보 */
+  /** 월드 링크 루나 쁘띠 펫 스킬 정보 (링크가 없거나 챌린저스 외 월드, 이벤트 기간 외면 null) */
   readonly world_link_petite_luna_pet_skill?: PetiteLunaPetSkill[] | null | undefined;
   /** 펫 외형 슬롯 활성 여부 ("0": 비활성, "1": 활성) */
   readonly pet_look_slot_activate_flag?: string | null | undefined;
@@ -1471,8 +1473,8 @@ export interface SkillInfo {
   readonly skill_description: string;
   /** 스킬 레벨 */
   readonly skill_level: number;
-  /** 스킬 레벨 별 효과 설명 */
-  readonly skill_effect: string;
+  /** 스킬 레벨 별 효과 설명 (효과 설명이 없는 스킬이면 null) */
+  readonly skill_effect: string | null;
   /** 다음 스킬 레벨 효과 설명 (다음 레벨이 없으면 null) */
   readonly skill_effect_next: string | null;
   /** 스킬 아이콘 */
@@ -1489,9 +1491,12 @@ export interface SkillInfo {
  * 스킬 전직 차수.
  *
  * - `"0"`: 0차 스킬 및 제로 공용스킬
- * - `"1"` / `"1.5"` / `"2"` / `"2.5"` / `"3"` / `"4"`: 해당 차수 스킬
- * - `"hyperpassive"` / `"hyperactive"`: 하이퍼 스킬
- * - `"5"` / `"6"`: 5차/6차 스킬
+ * - `"1"`, `"1.5"`, `"2"`, `"2.5"`, `"3"`: 해당 차수 스킬
+ * - `"4"`: 4차 스킬 및 제로 알파/베타 스킬
+ * - `"hyperpassive"`: 하이퍼 패시브 스킬
+ * - `"hyperactive"`: 하이퍼 액티브 스킬
+ * - `"5"`: 5차 스킬
+ * - `"6"`: 6차 스킬
  */
 export type SkillGrade =
   | '0'
@@ -1511,7 +1516,7 @@ export interface SkillRequest {
   /** 캐릭터 식별자 */
   readonly ocid: OCID;
   /** 조회 기준일 (한국 시간, YYYY-MM-DD). 생략하면 가장 최근 데이터 */
-  readonly date?: NexonDate | string;
+  readonly date?: NexonDate | string | undefined;
   /** 조회하고자 하는 전직 차수 */
   readonly character_skill_grade: SkillGrade;
 }
@@ -1522,8 +1527,8 @@ export interface CharacterSkill {
   readonly date: string | null;
   /** 캐릭터 직업 */
   readonly character_class: string;
-  /** 스킬 전직 차수 */
-  readonly character_skill_grade: string;
+  /** 스킬 전직 차수 (값이 없으면 null) */
+  readonly character_skill_grade: string | null;
   /** 스킬 정보 */
   readonly character_skill: SkillInfo[];
 }
@@ -1531,7 +1536,9 @@ export interface CharacterSkill {
 // ─── GET /maplestory/v1/character/link-skill ─────────────────────────────────
 
 /** 장착 링크 스킬 정보. */
-interface EquippedLinkSkillInfo extends SkillInfo {
+export interface EquippedLinkSkillInfo extends SkillInfo {
+  /** 스킬 레벨 별 효과 설명 */
+  readonly skill_effect: string;
   /** @deprecated 장착 링크 스킬 응답에는 컷인 이펙트 명이 명세되어 있지 않습니다. */
   readonly cutin_name?: string | null | undefined;
   /** @deprecated 장착 링크 스킬 응답에는 컷인 이펙트 설명이 명세되어 있지 않습니다. */
@@ -1558,8 +1565,8 @@ export interface LinkSkillInfo {
 export interface CharacterLinkSkill {
   /** 조회 기준일 (KST). `date` 를 생략해 가장 최근 데이터를 조회하면 null */
   readonly date: string | null;
-  /** 캐릭터 직업 */
-  readonly character_class: string;
+  /** 캐릭터 직업 (값이 없으면 null) */
+  readonly character_class: string | null;
   /** 장착 링크 스킬 정보 */
   readonly character_link_skill: EquippedLinkSkillInfo[];
   /** 1번 프리셋 링크 스킬 정보 */
@@ -1568,14 +1575,14 @@ export interface CharacterLinkSkill {
   readonly character_link_skill_preset_2: LinkSkillInfo[];
   /** 3번 프리셋 링크 스킬 정보 */
   readonly character_link_skill_preset_3: LinkSkillInfo[];
-  /** 내 링크 스킬 정보 */
-  readonly character_owned_link_skill: LinkSkillInfo;
-  /** 내 링크 스킬 1번 프리셋 정보 */
-  readonly character_owned_link_skill_preset_1: LinkSkillInfo;
-  /** 내 링크 스킬 2번 프리셋 정보 */
-  readonly character_owned_link_skill_preset_2: LinkSkillInfo;
-  /** 내 링크 스킬 3번 프리셋 정보 */
-  readonly character_owned_link_skill_preset_3: LinkSkillInfo;
+  /** 내 링크 스킬 정보 (값이 없으면 null) */
+  readonly character_owned_link_skill: LinkSkillInfo | null;
+  /** 내 링크 스킬 1번 프리셋 정보 (값이 없으면 null) */
+  readonly character_owned_link_skill_preset_1: LinkSkillInfo | null;
+  /** 내 링크 스킬 2번 프리셋 정보 (값이 없으면 null) */
+  readonly character_owned_link_skill_preset_2: LinkSkillInfo | null;
+  /** 내 링크 스킬 3번 프리셋 정보 (값이 없으면 null) */
+  readonly character_owned_link_skill_preset_3: LinkSkillInfo | null;
 }
 
 // ─── GET /maplestory/v1/character/vmatrix ────────────────────────────────────
@@ -1589,10 +1596,10 @@ export interface VCoreEquipment {
    * @deprecated 2025년 12월 18일 점검 이후 미사용. 이후 데이터는 0으로 응답.
    */
   readonly slot_level: number;
-  /** 코어 명 */
-  readonly v_core_name: string;
-  /** 코어 타입 */
-  readonly v_core_type: string;
+  /** 코어 명 (값이 없으면 null) */
+  readonly v_core_name: string | null;
+  /** 코어 타입 (값이 없으면 null) */
+  readonly v_core_type: string | null;
   /** 코어 레벨 */
   readonly v_core_level: number;
   /**
@@ -1616,12 +1623,12 @@ export interface VCoreEquipment {
 export interface CharacterVMatrix {
   /** 조회 기준일 (KST). `date` 를 생략해 가장 최근 데이터를 조회하면 null */
   readonly date: string | null;
-  /** 캐릭터 직업 */
-  readonly character_class: string;
+  /** 캐릭터 직업 (값이 없으면 null) */
+  readonly character_class: string | null;
   /** V코어 정보 */
   readonly character_v_core_equipment: VCoreEquipment[];
-  /** 잔여 매트릭스 강화 포인트 */
-  readonly character_v_matrix_remain_slot_upgrade_point: number;
+  /** 잔여 매트릭스 강화 포인트 (값이 없으면 null) */
+  readonly character_v_matrix_remain_slot_upgrade_point: number | null;
   /** 프리셋 1의 V코어 정보 */
   readonly character_v_core_equipment_preset_1?: VCorePresetEquipment[] | undefined;
   /** 프리셋 2의 V코어 정보 */
@@ -1636,10 +1643,10 @@ export interface CharacterVMatrix {
 
 /** V코어 프리셋 개별 정보 */
 export interface VCorePresetEquipment {
-  /** 코어 명 */
-  readonly v_core_name: string;
-  /** 코어 타입 */
-  readonly v_core_type: string;
+  /** 코어 명 (값이 없으면 null) */
+  readonly v_core_name: string | null;
+  /** 코어 타입 (값이 없으면 null) */
+  readonly v_core_type: string | null;
   /** 코어의 레벨 */
   readonly v_core_level: number;
 }
@@ -1670,8 +1677,8 @@ export interface HexaCoreEquipment {
 export interface CharacterHexaMatrix {
   /** 조회 기준일 (KST). `date` 를 생략해 가장 최근 데이터를 조회하면 null */
   readonly date: string | null;
-  /** HEXA 코어 정보 */
-  readonly character_hexa_core_equipment: HexaCoreEquipment[];
+  /** HEXA 코어 정보 (값이 없으면 null) */
+  readonly character_hexa_core_equipment: HexaCoreEquipment[] | null;
 }
 
 // ─── GET /maplestory/v1/character/hexamatrix-stat ────────────────────────────
@@ -1700,22 +1707,22 @@ export interface HexaStatCore {
 export interface CharacterHexaMatrixStat {
   /** 조회 기준일 (KST). `date` 를 생략해 가장 최근 데이터를 조회하면 null */
   readonly date: string | null;
-  /** 캐릭터 직업 */
-  readonly character_class: string;
+  /** 캐릭터 직업 (값이 없으면 null) */
+  readonly character_class: string | null;
   /** HEXA 스탯 I 코어 정보 */
   readonly character_hexa_stat_core: HexaStatCore[];
-  /** HEXA 스탯 II 코어 정보 */
-  readonly character_hexa_stat_core_2: HexaStatCore[];
-  /** HEXA 스탯 III 코어 정보 */
-  readonly character_hexa_stat_core_3: HexaStatCore[];
+  /** HEXA 스탯 II 코어 정보 (값이 없으면 null) */
+  readonly character_hexa_stat_core_2: HexaStatCore[] | null;
+  /** HEXA 스탯 III 코어 정보 (값이 없으면 null) */
+  readonly character_hexa_stat_core_3: HexaStatCore[] | null;
   /** HEXA 스탯 IV 코어 정보 */
   readonly character_hexa_stat_core_4?: HexaStatCore[] | null | undefined;
   /** 프리셋 HEXA 스탯 I 코어 정보 */
   readonly preset_hexa_stat_core: HexaStatCore[];
-  /** 프리셋 HEXA 스탯 II 코어 정보 */
-  readonly preset_hexa_stat_core_2: HexaStatCore[];
-  /** 프리셋 HEXA 스탯 III 코어 정보 */
-  readonly preset_hexa_stat_core_3: HexaStatCore[];
+  /** 프리셋 HEXA 스탯 II 코어 정보 (값이 없으면 null) */
+  readonly preset_hexa_stat_core_2: HexaStatCore[] | null;
+  /** 프리셋 HEXA 스탯 III 코어 정보 (값이 없으면 null) */
+  readonly preset_hexa_stat_core_3: HexaStatCore[] | null;
   /** 프리셋 HEXA 스탯 IV 코어 정보 */
   readonly preset_hexa_stat_core_4?: HexaStatCore[] | null | undefined;
 }
@@ -1732,8 +1739,8 @@ export interface CharacterDojang {
   readonly world_name: string;
   /** 무릉도장 최고 기록 층수 */
   readonly dojang_best_floor: number;
-  /** 무릉도장 최고 기록 달성 일 (KST) */
-  readonly date_dojang_record: string;
+  /** 무릉도장 최고 기록 달성 일 (KST, 기록이 없으면 null) */
+  readonly date_dojang_record: string | null;
   /** 무릉도장 최고 층수를 클리어하는 데 걸린 시간 (초) */
   readonly dojang_best_time: number;
 }

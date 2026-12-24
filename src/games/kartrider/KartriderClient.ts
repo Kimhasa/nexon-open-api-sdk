@@ -12,7 +12,7 @@ import type { KartriderOuidLookup } from './user/types.js';
  * 포털 스펙: `specs/openapi/kartrush/` (https://openapi.nexon.com/ko/game/kartrush/)
  *
  * - 게임 데이터는 평균 10분 후 확인 가능합니다.
- * - 2022년 1월 1일 이후 데이터를 조회할 수 있습니다.
+ * - 2022년 1월 1일 이후 데이터를 조회할 수 있습니다. (단, 2022년 1월 이전에 발생한 데이터는 응답 결과에 포함되지 않을 수 있음)
  *
  * @example
  * ```ts
@@ -59,7 +59,8 @@ export class KartriderClient extends AbstractGameClient {
    * (예: `|카러플라이더|` → `_카러플라이더_`).
    *
    * @param racerName - 조회할 라이더명. SDK가 `|`를 `_`로 바꿔 조회한다.
-   * @throws {NexonBadRequestError} racerName이 비어 있거나(요청 전 차단) 유효하지 않을 때
+   * @throws {NexonBadRequestError} racerName이 비어 있을 때 (요청 전 차단)
+   * @throws {NexonNotFoundError} 라이더를 찾을 수 없을 때 (라이더명 확인)
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *

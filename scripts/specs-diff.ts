@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { appendFileSync } from 'node:fs';
-import { diffSnapshots, renderDiff, SEVERITIES } from './lib/specs-diff.js';
+import { compareSnapshots, renderDiff, SEVERITIES } from './lib/specs-diff.js';
 import { readDirectorySnapshot, readGitSnapshot, readLiveSnapshot } from './lib/specs-snapshot.js';
 
 async function main(): Promise<void> {
@@ -13,14 +13,20 @@ async function main(): Promise<void> {
   });
   const before = readGitSnapshot(values.base ?? 'HEAD');
   const after = values.live ? await readLiveSnapshot([...before.keys()]) : readDirectorySnapshot();
-  const changes = diffSnapshots(before, after);
-  const counts = Object.fromEntries(
-    SEVERITIES.map((severity) => [
-      `${severity.toLowerCase()}_count`,
-      changes.filter((change) => change.severity === severity).length,
-    ]),
+  const { changes, notes } = compareSnapshots(before, after);
+  // 참고 항목(note_count)은 SEMVER 등급이 아니므로 기존 세 건수와 changes 배열에는 넣지 않는다.
+  const counts = {
+    ...Object.fromEntries(
+      SEVERITIES.map((severity) => [
+        `${severity.toLowerCase()}_count`,
+        changes.filter((change) => change.severity === severity).length,
+      ]),
+    ),
+    note_count: notes.length,
+  };
+  console.log(
+    values.json ? JSON.stringify({ counts, changes, notes }, null, 2) : renderDiff(changes, notes),
   );
-  console.log(values.json ? JSON.stringify({ counts, changes }, null, 2) : renderDiff(changes));
   const output = process.env['GITHUB_OUTPUT'];
   if (output) {
     appendFileSync(

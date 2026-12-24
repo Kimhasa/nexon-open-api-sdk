@@ -27,6 +27,7 @@ export class MapleStoryMGuildClient {
    * @param guildName - 길드 이름
    *
    * @throws {NexonBadRequestError} 월드명이나 길드명이 비어 있을 때
+   * @throws {NexonNotFoundError} 그 월드에서 길드를 찾을 수 없을 때 (월드 이름이 틀린 경우 포함)
    * @throws {NexonError} NEXON Open API 요청이 실패했을 때
    *
    * @example
@@ -74,8 +75,9 @@ export class MapleStoryMGuildClient {
    * ```
    */
   async getBasic(params: MGuildIdRequest): Promise<MGuildBasic> {
+    // 타입 검사 없이 쓰는 JavaScript 호출이 요청 객체를 통째로 빠뜨려도 입력 안내를 받도록 `params?.` 로 읽는다.
     assertNonEmptyString(
-      params.oguild_id,
+      params?.oguild_id,
       'oguild_id',
       'guild.getId()로 길드 식별자를 조회하세요.',
     );

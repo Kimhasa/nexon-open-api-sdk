@@ -156,6 +156,8 @@ function render(root: string): string {
     '',
     '넥슨에 요청을 보내지 않고 받은 데이터를 다루는 함수다. 예: 메이플 캐릭터 외형 이미지의 동작·표정 주소, 잠재능력 옵션 문자열("STR +12%") 파싱과 합산, 로그용 식별자 마스킹.',
     '',
+    '장비 옵션 도우미(`parseItemOption`, `summarizeItemOptions`, `sumItemTotalOptions`, `getItemStarforce`)는 메이플스토리(`client.maplestory`) 장비용이다. 메이플스토리M(`client.maplestorym`) 장비는 옵션이 목록으로 와서 넣을 수 없다.',
+    '',
     ...helpers.map(
       (helper) => `- \`${helper.signature}\`${helper.summary ? ` — ${helper.summary}` : ''}`,
     ),

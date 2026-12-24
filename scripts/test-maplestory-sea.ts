@@ -94,6 +94,12 @@ if (ocid) {
   await test('character.getItemEquipment', async () => {
     const r = await client.maplestorySEA.character.getItemEquipment({ ocid: ocid! });
     if (!r.item_equipment) throw new Error('item_equipment 없음');
+    // 포털 스펙은 두 값을 "true"/"false" 로 적는다. 실제 값은 아직 확인하지 못해 눈으로 볼 수 있게 출력한다
+    const values = (key: 'golden_hammer_flag' | 'starforce_scroll_flag'): string =>
+      JSON.stringify([...new Set(r.item_equipment.map((item) => item[key]))]);
+    console.log(
+      `    golden_hammer_flag: ${values('golden_hammer_flag')}, starforce_scroll_flag: ${values('starforce_scroll_flag')}`,
+    );
   });
 
   await test('character.getCashItemEquipment', async () => {

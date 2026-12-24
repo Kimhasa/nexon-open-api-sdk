@@ -88,7 +88,7 @@ specs/
 | `yarn specs:notices --report <p>`  | 마지막으로 확인한 공지 이후의 새 공지를 저장하고 공지 기준 갱신           |
 
 로그인과 API 키는 필요 없다. 포털에는 요청을 순차로 보낸다 (전체 60여 건, 30초 안팎).
-`specs:diff`와 `specs:drift` 모두 `--json`을 지원한다.
+`specs:diff`와 `specs:drift` 모두 `--json`을 지원한다. `specs:diff --json`은 `counts`, `changes`(SEMVER 등급이 있는 변경), `notes`(등급이 없는 참고 항목)를 낸다. `specs:drift --json`은 게임별 `findings`(`reason`이 없으면 baseline 외 drift), `deprecated`, `unresolved`, `hints`(확인 필요)와 전체 `staleBaseline`(낡은 baseline)을 낸다.
 
 ### 종료 코드
 
@@ -103,7 +103,8 @@ specs/
 
 `specs:check`의 변경 여부는 표준 출력의 `changes_detected=true|false`와, GitHub Actions에서는 step output
 (`changes_detected`, `changes_count`, `report_path`, `fingerprint`)으로 확인한다.
-`specs:diff`는 `major_count`, `deprecate_count`, `minor_count`를 step output에 쓴다.
+`specs:diff`는 `major_count`, `deprecate_count`, `minor_count`, `note_count`를 step output에 쓴다. `note_count`는 참고 항목 수이고 앞의 세 건수에 들어가지 않는다.
+`specs:drift --strict`의 종료 코드는 baseline 외 drift만 본다. 확인 필요, 분석 불가, 낡은 baseline은 보고서와 GitHub Actions 경고 주석에 건수가 나오지만 종료 코드를 바꾸지 않는다.
 
 ### Semver 분류
 
@@ -114,14 +115,17 @@ specs/
 | MINOR     | 오퍼레이션, 응답 필드, 선택 파라미터 추가                                                                    | 새 메서드를 추가하고 새 필드·파라미터를 optional로 노출                       |
 | MINOR     | 타입의 합집합 확장, enum 값 추가·제한 해제, 파라미터 필수 해제, 응답 필수화, null 제약 완화(입력)·강화(응답) | 호환되는 범위에서 타입을 조정                                                 |
 | DEPRECATE | 오퍼레이션, 응답 필드 또는 파라미터 삭제                                                                     | MINOR에서 `@deprecated`와 optional 또는 메서드 호출 경고, 다음 MAJOR에서 제거 |
+| DEPRECATE | `deprecated: true` 표시 추가                                                                                 | `@deprecated`만 붙인다. 필드는 계속 오므로 optional로 바꾸지 않는다           |
 | MAJOR     | 호환되지 않는 타입·format 변경(배열↔객체 포함), enum 값 삭제·제한 도입                                       | 공개 타입과 호출 계약 변경을 검토                                             |
 | MAJOR     | 필수 파라미터 추가, 선택→필수, 응답 필수 해제, 응답에 null 허용 또는 입력에서 null 제외                      | 영향 범위와 마이그레이션 검토                                                 |
 | MINOR     | 오퍼레이션에 200 응답 스키마 추가                                                                            | 새 응답 계약을 검토                                                           |
 | MAJOR     | 오퍼레이션의 200 응답 스키마 제거, 배열 원소 스키마 지정 여부 변경                                           | 응답 계약 변경을 검토                                                         |
 
 diff는 200 응답의 미디어 유형별로 배열 원소와 중첩 속성까지 비교한다. 같은 YAML의 `#/components/…` 참조를 해석한다.
-설명, 예제, 요청 본문, 합성 스키마(`oneOf`, `allOf` 등) 자체의 변경은 manifest 보고서에서 확인한다.
+예제, 요청 본문, 합성 스키마(`oneOf`, `allOf` 등) 자체의 변경은 manifest 보고서에서 확인한다.
 같은 게임에 동일한 method와 path가 여러 카테고리에 나오면 파일 경로순 첫 문서를 사용한다.
+
+설명(`description`)과 요약(`summary`), 값 범위(`minimum`, `maximum`), 기본값(`default`) 변경과 `deprecated` 표시 삭제는 SEMVER 등급 없이 보고서의 "참고" 절에 나온다. 포털은 구조를 그대로 두고 설명 문장으로만 미사용이나 null 응답을 알리기도 하므로(2026-12-17 메이플스토리 유니온 아티팩트) 이 절도 읽는다. 안내가 SDK에 반영됐는지는 drift의 "확인 필요"가 알려 준다.
 
 drift는 직접 HTTP 호출이 있는 SDK 메서드를 JSON 200 응답과 비교한다. 의도적으로 변환하는 반환 타입은 JSON 결과의 `operation`, `path`, `kind` 값을 복사하고 확인한 `reason`을 필수로 작성한다.
 
@@ -136,15 +140,49 @@ drift는 직접 HTTP 호출이 있는 SDK 메서드를 JSON 200 응답과 비교
 ]
 ```
 
+baseline 항목은 `operation`, `path`, `kind`로 drift와 맞춘다. `type-mismatch`와 `enum-mismatch`처럼 값이 있는 항목에는 JSON 결과의 `spec`, `sdk` 값을 함께 적을 수 있다. 값을 적으면 그 값까지 같을 때만 인정하므로, 포털이나 SDK 타입이 사유와 다른 값으로 바뀌면 다시 baseline 외 drift로 드러난다.
+
+```json
+{
+  "operation": "GET /example/v1/meta/enchant",
+  "path": "response.enchant_grade",
+  "kind": "type-mismatch",
+  "spec": "number",
+  "sdk": "string",
+  "reason": "2026-11-24 실 API 응답은 포털에 적힌 number가 아니라 string이다."
+}
+```
+
+drift 보고서에는 baseline 외 drift 말고도 세 가지가 따로 나온다. 셋 다 `--strict`를 실패시키지 않는다.
+
+- **확인 필요:** 사람이 스펙 설명을 읽고 판단할 항목이다. 반영하거나, 의도한 차이면 같은 `operation`, `path`, `kind`로 baseline에 올린다.
+  - `retirement-notice`: 설명이 미사용이나 삭제 예정을 알렸는데 SDK에 `@deprecated`가 없다. 한국어, 영어, 번체 중국어의 정해진 표현만 찾는다.
+  - `null-notice`: 설명이 null 응답을 말하는데 SDK 타입이 null을 받지 않는다.
+  - `enum-mismatch`: 목록 밖의 값도 받는 타입(`'연' | (string & {})`)의 자동 완성 후보가 스펙 enum과 다르다.
+- **분석 불가:** 합성 스키마, 유니온 타입, 동적 URL처럼 도구가 비교하지 못한 곳이다. 스펙과 타입을 직접 대조한다.
+- **낡은 baseline:** 지금의 어떤 drift와도 맞지 않는 항목이다. 포털이 표기를 고쳐 차이가 사라졌으면 항목과 그 차이를 설명하던 SDK 주석을 지운다. 값만 달라졌으면 사유를 다시 확인한다.
+
+drift가 비교하는 범위는 다음과 같다.
+
+- 응답 필드는 타입 이름, null 허용 여부, `deprecated: true` 표시(`missing-sdk-deprecation`)를 비교한다. `format`, `enum`, `required`는 비교하지 않는다.
+- 쿼리는 키, 필수 여부, enum 값을 비교하고 path 파라미터는 enum 값만 비교한다. SDK 타입이 정해진 값만 받으면 스펙 enum과 다를 때 drift(`enum-mismatch`)다. header 파라미터, 쿼리 타입, 값 범위, 직렬화는 비교하지 않는다.
+- 한쪽이 단일 객체이고 다른 쪽이 목록이면 `type-mismatch`를 보고한 뒤에도 객체와 목록 원소의 필드를 계속 비교한다 (원소 경로는 `[]`).
+- 한쪽에만 있는 객체(`missing-sdk-field`, `missing-spec-field`)의 하위 필드는 비교하지 않는다. 이런 항목을 baseline에 올렸으면 포털이 바뀔 때 그 아래를 직접 확인한다. 지금은 퍼스트 디센던트 `GET /static/tfd/meta/{language_code}/core-type.json`의 `available_item_option`이 해당한다.
+- 응답 객체의 단일 문자열 필드를 그대로 돌려주는 메서드(`getOcid` 등)는 그 필드와 반환 타입을 비교한다.
+- `http.get`에 적은 원응답 타입은 비교하지 않는다. 영웅전 랭킹이나 FC 온라인 `getSeasonMeta`처럼 원응답을 바꿔 반환 타입이 스펙과 같아지는 차이는 보고되지 않으므로 baseline 대신 코드 주석에 실측 날짜와 함께 남긴다.
+- `HttpClient`를 직접 호출하지 않는 공개 메서드는 대상에서 빠진다.
+
+런타임 shape(`shapes.ts`)가 응답 타입의 최상위 키와 맞는지는 `yarn test`(`tests/unit/specs/response-shapes.test.ts`)가 확인한다.
+
 ## 포털 변경 대응 절차
 
 1. 월요일 00:00 UTC의 **API Monitor** 실행 요약과 `specs/auto-update` → `main` PR을 확인한다. PR 생성·갱신에 실패하면 `api-change` 이슈에서 보고서와 비교 링크를 확인한다. 공지 목록은 [넥슨 포털 공지](https://openapi.nexon.com/ko/support/notice/) 페이지가 사용하는 공개 JSON으로 수집한다.
-2. PR 본문의 `specs:diff` 결과를 심각도별로 읽는다. 로컬에서 재검토할 때는 `yarn specs:diff --base origin/main`을 실행한다.
-3. 스펙 갱신 커밋이 있는 브랜치에서 `yarn specs:drift --game <slug>`로 SDK 반영 대상을 확인한다. `yarn specs:coverage`로 누락된 엔드포인트를 점검한다.
+2. PR 본문의 `specs:diff` 결과를 심각도별로 읽는다. 로컬에서 재검토할 때는 `yarn specs:diff --base origin/main`을 실행한다. "참고" 절의 설명 변경도 읽고 미사용 안내, JSDoc의 코드값 설명, SDK 입력 검증 범위를 맞춘다. 참고 항목만 있는 변경에는 SDK Auto Update가 실행되지 않으므로 사람이 반영한다.
+3. 스펙 갱신 커밋이 있는 브랜치에서 `yarn specs:drift --game <slug>`로 SDK 반영 대상을 확인한다. `yarn specs:coverage`로 누락된 엔드포인트를 점검한다. 보고서의 "확인 필요"는 설명을 읽고 반영하고, "낡은 baseline"에 나온 항목은 `specs/drift-baseline.json`에서 지운다.
 4. SDK Auto Update가 제안한 MINOR와 DEPRECATE 수정을 검토한다. MAJOR와 새 게임의 공용 진입점 변경은 직접 판단하고 수정한다.
 5. `CHANGELOG.md`와 [SEMVER.md](../SEMVER.md)에 따른 버전을 검토하고 사람이 머지한다.
 
-CI의 **Spec Drift** 게이트는 커밋된 스펙과 SDK 코드를 로컬에서 읽어 `yarn specs:drift --strict`를 실행한다. 새 drift는 수정하거나 의도적인 차이의 사유를 `specs/drift-baseline.json`에 기록해야 한다. 응답 타입에서 스펙보다 넓게 `null`을 허용하는 경우와 포털에서 제거한 API를 `@deprecated`로 유지하는 경우는 허용한다. 후자는 보고서에서 따로 집계한다.
+CI의 **Spec Drift** 게이트는 커밋된 스펙과 SDK 코드를 로컬에서 읽어 `yarn specs:drift --strict`를 실행한다. 새 drift는 수정하거나 의도적인 차이의 사유를 `specs/drift-baseline.json`에 기록해야 한다. 응답 타입에서 스펙보다 넓게 `null`을 허용하는 경우는 허용한다. 포털에서 제거됐거나 그 경로에 명세되지 않았지만 공개 타입 호환을 위해 `@deprecated`로 유지하는 필드, 쿼리, 오퍼레이션도 허용하고 보고서에서 따로 집계한다 (다음 MAJOR에서 삭제). 도구는 `@deprecated` 표시만 보고 그 필드가 예전 스펙에 있었는지는 확인하지 않는다. 그러므로 넓은 타입을 다시 쓰면서 딸려 온 새 필드를 `@deprecated`로 내보내지 말고 `Omit`으로 뺀다.
 
 ### 워크플로 운영
 

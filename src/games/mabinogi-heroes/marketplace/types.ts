@@ -45,9 +45,17 @@ export interface HeroesMarketItemOption {
   readonly prefix_enchant_preset_2?: string | null | undefined;
   /** 2번 프리셋 접미 인챈트 명 */
   readonly suffix_enchant_preset_2?: string | null | undefined;
-  /** 1번 프리셋 정령합성 능력치 */
+  /**
+   * 1번 프리셋 정령합성 능력치.
+   * 포털 스펙 기준 배열이며 거래 기록에서는 실 API로 확인하지 못했다 (2026-11-24 실측은 인챈트 스크롤 거래 기록만 다뤘다).
+   * 장착 아이템(`character.getItemEquipment()`)의 같은 필드는 실측에서 배열이 아니라 단일 객체였다.
+   */
   readonly power_infusion_preset_1?: readonly HeroesStatValue[] | null | undefined;
-  /** 2번 프리셋 정령합성 능력치 */
+  /**
+   * 2번 프리셋 정령합성 능력치.
+   * 포털 스펙 기준 배열이며 거래 기록에서는 실 API로 확인하지 못했다 (2026-11-24 실측은 인챈트 스크롤 거래 기록만 다뤘다).
+   * 장착 아이템(`character.getItemEquipment()`)의 같은 필드는 실측에서 배열이 아니라 단일 객체였다.
+   */
   readonly power_infusion_preset_2?: readonly HeroesStatValue[] | null | undefined;
   /**
    * 아이템 귀속 해제 제한 횟수.

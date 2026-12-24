@@ -42,7 +42,7 @@ AI 코딩 도구는 프로젝트의 지침 파일을 참고합니다. 다음 내
 - 사용법과 메서드 목록은 `node_modules/nexon-open-api/llms-full.txt`를 먼저 읽습니다. 필드 이름은 타입을 참고합니다.
 - API Key는 게임별로 발급됩니다. `.env`의 `NEXON_<게임>_API_KEY`를 서버에서만 읽습니다.
 - 조회는 이름 → 식별자(ocid·ouid) → 정보 순서로 진행합니다. 식별자는 화면·URL·로그에 원문으로 남기지 않습니다.
-- 최신 데이터는 `date`를 생략합니다. 오늘이나 미래 날짜는 지정하지 않습니다.
+- 날짜가 선택인 조회는 `date`를 생략하면 최신 데이터입니다. 오늘이나 미래 날짜는 지정하지 않습니다. 랭킹처럼 `date`가 필수인 조회는 어제 날짜를 기본으로 씁니다.
 - 에러는 `instanceof`로 구분합니다. 캐릭터 없음은 `NexonNotFoundError`, 점검은 `NexonMaintenanceError`, API Key 오류는 `NexonAuthError`, 호출량 초과는 `NexonRateLimitError`로 처리합니다.
 - 결과를 캐시하고 화면에 "Data based on NEXON Open API"를 표시합니다.
 ```
@@ -74,7 +74,7 @@ AI 코딩 도구는 프로젝트의 지침 파일을 참고합니다. 다음 내
 - [ ] API 호출에 `nexon-open-api`를 사용합니다.
 - [ ] API Key를 `.env`에서 읽습니다. 브라우저 코드에 API Key를 포함하지 않습니다.
 - [ ] 여러 게임을 조회할 때는 게임별 API Key와 `NexonClient`를 사용합니다.
-- [ ] 최신 데이터를 조회할 때는 `date`를 생략합니다. 오늘 날짜는 지정하지 않습니다.
+- [ ] 날짜가 선택인 조회에서 최신 데이터가 필요하면 `date`를 생략합니다. 오늘 날짜는 지정하지 않습니다. 랭킹처럼 `date`가 필수인 조회에는 어제 날짜를 넣습니다.
 - [ ] 없는 캐릭터(`NexonNotFoundError`), 점검(`NexonMaintenanceError`), 호출 허용량(`NexonRateLimitError`)를 나눠 안내한다
 - [ ] `| null` 인 필드를 확인하고 쓴다
 - [ ] 식별자(ocid·ouid)를 화면·URL·로그에 원문으로 남기지 않습니다.

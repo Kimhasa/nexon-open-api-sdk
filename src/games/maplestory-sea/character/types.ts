@@ -332,9 +332,9 @@ export interface SEAItemEquipment {
   readonly growth_level: number;
   /** Scroll upgrade count */
   readonly scroll_upgrade: string;
-  /** Scissors of Karma usable count (255 = untradeable) */
+  /** 가위 사용 가능 횟수. 교환 불가 장비나 가위 횟수가 없는 장비는 "255". */
   readonly cuttable_count: string;
-  /** Golden Hammer applied ("1": applied) */
+  /** 황금 망치 재련 적용 여부 ("true" 적용, "false" 미적용). 포털 스펙 기준이고 실제 응답 값은 확인하지 못했다. */
   readonly golden_hammer_flag: string;
   /** Scroll resilience count */
   readonly scroll_resilience_count: string;
@@ -350,7 +350,7 @@ export interface SEAItemEquipment {
   readonly item_etc_option: SEAItemEtcOption;
   /** Starforce enhancement level */
   readonly starforce: string;
-  /** Starforce scroll flag ("0": not used, "1": used) */
+  /** 놀라운 장비 강화 주문서 사용 여부 ("true" 사용, "false" 미사용). 포털 스펙 기준이고 실제 응답 값은 확인하지 못했다. */
   readonly starforce_scroll_flag: string;
   /** Starforce option */
   readonly item_starforce_option: SEAItemEtcOption;
@@ -405,7 +405,9 @@ export interface SEAPresetItemEquipment {
   readonly growth_exp: number;
   readonly growth_level: number;
   readonly scroll_upgrade: string;
+  /** 가위 사용 가능 횟수. 교환 불가 장비나 가위 횟수가 없는 장비는 "255". */
   readonly cuttable_count: string;
+  /** 황금 망치 재련 적용 여부 ("true" 적용, "false" 미적용). 포털 스펙 기준이고 실제 응답 값은 확인하지 못했다. */
   readonly golden_hammer_flag: string;
   readonly scroll_resilience_count: string;
   /** 업그레이드 가능 횟수. 포털 스펙의 이름. 2026-11-24 실제 응답에는 없고 scroll_upgradeable_count로 온다. */
@@ -418,25 +420,30 @@ export interface SEAPresetItemEquipment {
   readonly soul_option: string | null;
   readonly item_etc_option: SEAItemEtcOption;
   readonly starforce: string;
+  /** 놀라운 장비 강화 주문서 사용 여부 ("true" 사용, "false" 미사용). 포털 스펙 기준이고 실제 응답 값은 확인하지 못했다. */
   readonly starforce_scroll_flag: string;
   readonly item_starforce_option: SEAItemEtcOption;
   readonly special_ring_level: number;
+  /** 장비 유효 기간 (SGT). 만료되었으면 날짜 대신 "expired", 무제한이면 null. */
   readonly date_expire: string | null;
   /** 프리스타일 쿠폰 적용 여부 ("0" 미적용, "1" 적용). 적용 정보가 없으면 null. */
   readonly freestyle_flag: string | null;
 }
 
 /** Exceptional options on Evan dragon or Mechanic equipment. */
-interface SEAClassItemExceptionalOption extends SEAItemExceptionalOption {
+export interface SEAClassItemExceptionalOption extends SEAItemExceptionalOption {
   /** @deprecated The portal omits the upgrade count for class equipment. */
   readonly exceptional_upgrade?: number | undefined;
 }
 
-/** Evan dragon or Mechanic equipment. */
+/**
+ * 에반 드래곤 장비 또는 메카닉 장비 하나. `dragon_equipment`, `mechanic_equipment` 의 원소다.
+ *
+ * 장비 슬롯과 업그레이드 가능 횟수는 프리셋 장비처럼 포털 스펙의 이름과 실제 응답에서 확인한 이름을 모두 선택 필드로 둔다.
+ * 직업 전용 장비의 실제 응답은 확인하지 못했으므로 둘 다 확인해서 읽는다 (예: `item_equipment_slot ?? equipment_slot`).
+ */
 export interface SEAClassItemEquipment extends Omit<
   SEAPresetItemEquipment,
-  | 'item_equipment_slot'
-  | 'scroll_upgradeable_count'
   | 'potential_option_flag'
   | 'additional_potential_option_flag'
   | 'potential_option_grade'
@@ -448,31 +455,22 @@ export interface SEAClassItemEquipment extends Omit<
   | 'additional_potential_option_2'
   | 'additional_potential_option_3'
 > {
-  /** 직업 전용 장비 슬롯. */
-  readonly equipment_slot: string;
-  /** 직업 전용 장비의 업그레이드 가능 횟수. */
-  readonly scroll_upgradable_count: string;
-  readonly item_description: string;
-  readonly item_gender: string;
-  readonly soul_name: string;
-  readonly soul_option: string;
-  readonly freestyle_flag: string;
   /** @deprecated The portal omits potential options for class equipment. */
-  readonly potential_option_grade?: string | undefined;
+  readonly potential_option_grade?: string | null | undefined;
   /** @deprecated The portal omits potential options for class equipment. */
-  readonly additional_potential_option_grade?: string | undefined;
+  readonly additional_potential_option_grade?: string | null | undefined;
   /** @deprecated The portal omits potential options for class equipment. */
-  readonly potential_option_1?: string | undefined;
+  readonly potential_option_1?: string | null | undefined;
   /** @deprecated The portal omits potential options for class equipment. */
-  readonly potential_option_2?: string | undefined;
+  readonly potential_option_2?: string | null | undefined;
   /** @deprecated The portal omits potential options for class equipment. */
-  readonly potential_option_3?: string | undefined;
+  readonly potential_option_3?: string | null | undefined;
   /** @deprecated The portal omits potential options for class equipment. */
-  readonly additional_potential_option_1?: string | undefined;
+  readonly additional_potential_option_1?: string | null | undefined;
   /** @deprecated The portal omits potential options for class equipment. */
-  readonly additional_potential_option_2?: string | undefined;
+  readonly additional_potential_option_2?: string | null | undefined;
   /** @deprecated The portal omits potential options for class equipment. */
-  readonly additional_potential_option_3?: string | undefined;
+  readonly additional_potential_option_3?: string | null | undefined;
   readonly item_exceptional_option: SEAClassItemExceptionalOption;
 }
 
@@ -484,9 +482,9 @@ export interface SEATitleInfo {
   readonly title_icon: string;
   /** Title description */
   readonly title_description: string;
-  /** Title expiry date (null = permanent) */
+  /** 칭호 유효 기간 (SGT). 값이 없으면 null. */
   readonly date_expire: string | null;
-  /** Title option expiry date */
+  /** 칭호 옵션 유효 기간 (SGT). 만료되었으면 날짜 대신 "expired", 무제한이면 null. */
   readonly date_option_expire: string | null;
   /** 칭호 외형 이름. 값이 없으면 null. */
   readonly title_shape_name: string | null;
@@ -504,7 +502,8 @@ export interface SEAMedalShape {
   readonly medal_shape_description: string | null;
   readonly medal_shape_changed_name: string;
   readonly medal_shape_changed_icon: string;
-  readonly medal_shape_changed_description: string;
+  /** 모루로 바꾼 훈장 외형의 설명. 설명이 없으면 null. */
+  readonly medal_shape_changed_description: string | null;
 }
 
 /** 장착 장비(캐시 장비 제외) — `client.maplestorySEA.character.getItemEquipment()` 의 응답. */
@@ -589,7 +588,7 @@ export interface SEACashItemEquipmentItem {
   readonly cash_item_coloring_prism: SEACashItemColoringPrism | null;
   /** 캐시 장비 착용 성별 제한. 제한이 없으면 null. */
   readonly item_gender: string | null;
-  /** @deprecated Use skill_info for skill names and levels. */
+  /** @deprecated 넥슨이 앞으로 제거한다고 안내한 필드다. 스킬 이름과 레벨은 `skill_info` 에서 읽는다. */
   readonly skills?: readonly string[] | undefined;
   /** Skill information granted to the cash equipment */
   readonly skill_info?: readonly SEACashItemSkillInfo[] | undefined;
@@ -879,22 +878,22 @@ export interface SEAPetItemOption {
 
 /** Pet equipment info */
 export interface SEAPetEquipmentInfo {
-  /** Item name */
-  readonly item_name: string;
-  /** Item icon */
-  readonly item_icon: string;
-  /** Item description */
-  readonly item_description: string;
+  /** 펫 장비 이름. 펫 장비를 착용하지 않았으면 null. */
+  readonly item_name: string | null;
+  /** 펫 장비 아이콘. 펫 장비를 착용하지 않았으면 null. */
+  readonly item_icon: string | null;
+  /** 펫 장비 설명. 펫 장비를 착용하지 않았으면 null. */
+  readonly item_description: string | null;
   /** Displayed item options */
   readonly item_option: readonly SEAPetItemOption[];
   /** Number of upgrades */
   readonly scroll_upgrade: number;
   /** Number of upgrades available */
   readonly scroll_upgradable: number;
-  /** Item appearance */
-  readonly item_shape: string;
-  /** Item appearance icon */
-  readonly item_shape_icon: string;
+  /** 펫 장비 외형 이름. 펫 장비를 착용하지 않았으면 null. */
+  readonly item_shape: string | null;
+  /** 펫 장비 외형 아이콘. 펫 장비를 착용하지 않았으면 null. */
+  readonly item_shape_icon: string | null;
 }
 
 /** Pet auto buff skill info */
@@ -983,10 +982,35 @@ export interface SEACharacterPetEquipment {
 
 // ─── GET /maplestorysea/v1/character/skill ────────────────────────────────────
 
+/**
+ * 스킬을 조회할 전직 차수 또는 하이퍼 스킬 종류.
+ *
+ * - `'0'`: 0차 스킬과 제로 공용 스킬
+ * - `'1'`, `'1.5'`, `'2'`, `'2.5'`, `'3'`: 해당 차수 스킬
+ * - `'4'`: 4차 스킬과 제로 알파/베타 스킬
+ * - `'hyperpassive'`, `'hyperactive'`: 하이퍼 패시브, 하이퍼 액티브 스킬
+ * - `'5'`, `'6'`: 5차, 6차 스킬
+ */
+export type SEASkillGrade =
+  | '0'
+  | '1'
+  | '1.5'
+  | '2'
+  | '2.5'
+  | '3'
+  | '4'
+  | 'hyperpassive'
+  | 'hyperactive'
+  | '5'
+  | '6';
+
 /** Skill request parameters */
 export interface SEASkillRequest extends OcidDateRequest {
-  /** Job advancement level ("0"~"6", "hyperpassive", "hyperactive") */
-  readonly character_skill_grade: string;
+  /**
+   * 전직 차수 ("0", "1", "1.5", "2", "2.5", "3", "4", "5", "6") 또는 하이퍼 스킬 ("hyperpassive", "hyperactive").
+   * 값마다의 뜻은 {@link SEASkillGrade} 에 있다.
+   */
+  readonly character_skill_grade: SEASkillGrade | (string & {});
 }
 
 /** Skill info element */

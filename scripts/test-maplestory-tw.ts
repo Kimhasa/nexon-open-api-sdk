@@ -8,8 +8,7 @@
  */
 import 'dotenv/config';
 import { ok } from 'node:assert/strict';
-import { TW_WORLD_NAMES } from '../src/games/maplestory-tw/guild/types.js';
-import { NexonClient } from '../src/index.js';
+import { NexonClient, TW_WORLD_NAMES } from '../src/index.js';
 
 const apiKey = process.env['NEXON_MAPLESTORY_TW_API_KEY'];
 const characterName = process.env['MAPLESTORY_TW_CHARACTER'];

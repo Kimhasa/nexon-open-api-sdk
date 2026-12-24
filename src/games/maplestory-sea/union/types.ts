@@ -130,7 +130,7 @@ export interface SEAUnionArtifact {
   readonly union_artifact_effect: readonly SEAUnionArtifactEffect[];
   /** Artifact crystal information */
   readonly union_artifact_crystal: readonly SEAUnionArtifactCrystal[];
-  /** 남아 있는 유니온 아티팩트 포인트. 값이 없으면 null. */
+  /** 남은 아티팩트 AP (Remaining artifact AP). 값이 없으면 null. */
   readonly union_artifact_remain_ap: number | null;
 }
 

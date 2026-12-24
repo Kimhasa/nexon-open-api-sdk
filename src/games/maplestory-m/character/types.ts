@@ -14,7 +14,7 @@ export interface MCharacterBasic {
   readonly character_date_last_logout: string;
   /**
    * 캐릭터 직업 명.
-   * @deprecated character_class를 사용해주세요.
+   * @deprecated 넥슨이 일정 기간 이후 삭제한다고 안내한 필드다. `character_class` 를 사용한다.
    */
   readonly character_job_name: string;
   /** 캐릭터 직업 명 */
@@ -27,7 +27,19 @@ export interface MCharacterBasic {
   readonly character_exp_rate: string;
   /** 캐릭터 레벨 */
   readonly character_level: number;
-  /** 캐릭터 외형 이미지 */
+  /**
+   * 캐릭터 외형 이미지 URL. 이펙트형 장비를 장착한 경우 이펙트를 제외한 외형만 이미지에 적용된다.
+   *
+   * 주소 뒤에 물음표(?)와 쿼리 파라미터를 붙이면 동작, 감정표현, 캔버스 크기를 바꿀 수 있다 (넥슨 안내).
+   * 여러 개는 앰퍼샌드(&)로 잇고, 액션과 감정표현은 `action=A00.2` 처럼 프레임 번호를 붙일 수 있다.
+   * 예: `?action=A00.2&emotion=E00`
+   *
+   * - `action`: 액션 (A00 ~ A41, 기본값 A00 stand1)
+   * - `emotion`: 감정표현 (E00 ~ E24, 기본값 E00)
+   * - `wmotion`: 무기 모션 (W00 ~ W04, 기본값 W00)
+   * - `width`, `height`: 캔버스 가로, 세로 크기 (96 ~ 1000)
+   * - `x`, `y`: 아바타 발 기준 x축, y축 좌표
+   */
   readonly character_image: string;
 }
 
@@ -83,7 +95,7 @@ export interface MCharacterHyperStat {
 
 /** 가입한 길드 — `client.maplestorym.character.getGuild()` 의 응답. */
 export interface MCharacterGuild {
-  /** 가입한 길드 명 */
+  /** 가입한 길드 명. 길드에 가입하지 않은 캐릭터의 값은 실 API 미검증이다. 빈 값도 함께 처리하면 안전하다 (예: `guild_name || '없음'`) */
   readonly guild_name: string;
 }
 
@@ -171,7 +183,7 @@ export interface MItemEquipment {
   readonly item_icon: string;
   /**
    * 기본 옵션.
-   * @deprecated item_basic_option을 사용해주세요.
+   * @deprecated 넥슨이 향후 제거한다고 안내한 필드다. 같은 내용이 들어 있는 `item_basic_option` 을 사용한다.
    */
   readonly item_option: string;
   /** 기본 옵션 */
@@ -298,7 +310,7 @@ export interface MCharacterCashItemEquipment {
   readonly use_preset_no: number;
   /** 적용 중인 드레스업 모드의 프리셋 번호 */
   readonly use_additional_preset_no: number;
-  /** 캐릭터 외형 모드 (0:일반 모드, 1:엔젤릭버스터인 경우 드레스 업 모드) */
+  /** 캐릭터 외형 모드 ("0", "3": 일반 모드, "1", "4": 엔젤릭버스터인 경우 드레스 업 모드) */
   readonly character_look_mode: string;
   /** 장착 코디 정보 */
   readonly cash_item_equipment: MCashItemEquipmentItem[];
@@ -640,7 +652,7 @@ export interface MStellaMemorize {
   readonly skill_name: string;
   /** 스킬 아이콘 */
   readonly skill_icon: string;
-  /** 스킬을 장착한 스킬 세팅 */
+  /** 스킬을 장착한 스킬 세팅. 포털 스펙 기준 문자열이다. `equipment_skill[]` 의 같은 이름 필드는 2026-11-24 실측에서 숫자였다 */
   readonly equipment_skill_set: string;
 }
 

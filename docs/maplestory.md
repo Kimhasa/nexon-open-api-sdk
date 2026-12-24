@@ -109,12 +109,12 @@ API Key는 게임별로 발급됩니다. 발급 및 설치 방법은 [시작 가
 
 ### 내 강화 기록 (4개)
 
-| 게임에서 부르는 이름      | SDK 메서드                                  | 주요 응답 필드                                                                 |
-| ------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------ |
-| 스타포스 강화 기록        | `history.getStarforce({ count, date })`     | `starforce_history` (`before_starforce_count` → `after_starforce_count`, 결과) |
-| 큐브 사용 기록            | `history.getCube({ count, date })`          | `cube_history` (`cube_type`, 사용 전후 잠재능력 옵션)                          |
-| 잠재능력 재설정 기록      | `history.getPotential({ count, date })`     | `potential_history` (재설정 전후 옵션, `potential_option_grade`)               |
-| 소울 잠재능력 재설정 기록 | `history.getSoulPotential({ count, date })` | `soul_potential_history` (재설정 전후 옵션, `soul_potential_grade`)            |
+| 게임에서 부르는 이름        | SDK 메서드                                  | 주요 응답 필드                                                                 |
+| --------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------ |
+| 스타포스 강화 기록          | `history.getStarforce({ count, date })`     | `starforce_history` (`before_starforce_count` → `after_starforce_count`, 결과) |
+| 큐브 및 특수 재화 사용 기록 | `history.getCube({ count, date })`          | `cube_history` (`cube_type`, 사용 전후 잠재능력 옵션)                          |
+| 잠재능력 재설정 기록        | `history.getPotential({ count, date })`     | `potential_history` (재설정 전후 옵션, `potential_option_grade`)               |
+| 소울 잠재능력 재설정 기록   | `history.getSoulPotential({ count, date })` | `soul_potential_history` (재설정 전후 옵션, `soul_potential_grade`)            |
 
 ### 랭킹 (6개)
 
@@ -178,7 +178,8 @@ API Key는 게임별로 발급됩니다. 발급 및 설치 방법은 [시작 가
 
 - 게임에서 바뀐 내용은 **평균 15분 뒤**에 조회됩니다.
 - **캐릭터·유니온·길드:** `date`를 생략하면 가장 최근 데이터를 받습니다. 이때 응답의 `date`는 `null` 입니다. 날짜를 지정하면 2023-12-21부터 어제까지, 선택한 날의 하루치(0시~24시, 한국 시간)를 받습니다. 어제 데이터는 오늘 오전 2시부터 조회할 수 있습니다.
-- **조회 시작일이 다른 정보:** 유니온 아티팩트는 2024-01-18, 유니온 챔피언은 2025-02-20, 기타 능력치 영향 요소는 2025-08-21, 예비 특수 반지 장착은 2026-03-19부터입니다. 링 익스체인지는 2025-08-21부터 2026-03-18까지입니다.
+- **조회 시작일이 다른 정보:** 유니온 아티팩트는 2024-01-18, 유니온 챔피언은 2025-02-20, 기타 능력치 영향 요소는 2025-08-21, 예비 특수 반지 장착은 2026-03-19부터입니다. 그 전의 특수 반지는 링 익스체인지 조회로 2025-08-21부터 2026-03-18까지 볼 수 있습니다.
+- **같은 조회 안에서 조회 시작일이 다른 값:** 장착 장비의 훈장 외형(`medal_shape`)과 칭호 외형(`title.title_shape_name` 등), 캐시 장비의 스킬 정보(`skills`)는 2025년 1월 16일 메이플스토리 점검 이후 데이터부터 조회할 수 있습니다. 캐시 장비(무기) 이펙트 프리즘(`cash_item_effect_prism`)과 표정 합성 정보(`emotion_name`)는 2025년 11월 20일 데이터부터 조회할 수 있습니다.
 - **랭킹:** `date`는 필수입니다. 2023-12-22부터 오늘까지의 날짜 중 최근 2년 이내를 조회할 수 있습니다. 오늘 랭킹은 오전 9시 30분경부터 나옵니다.
 - **강화 기록:** 오늘을 포함해 최근 2년 이내를 조회할 수 있습니다. 스타포스는 2023-12-27부터, 잠재능력 재설정은 2024-01-25부터입니다. 스타포스는 강화 후 최대 5분, 큐브·잠재능력 재설정·소울 잠재능력 재설정은 최대 30분 뒤에 조회됩니다.
 - **스케줄러:** 14일 전부터 오늘까지 지정할 수 있습니다. `date`를 생략하면 오늘의 수행 현황을 받습니다. 보스·무릉도장·길드 콘텐츠·에픽던전은 완료할 때, 나머지는 접속 중과 접속 종료 때 갱신됩니다. 그날 접속하지 않은 캐릭터는 결과가 없을 수 있습니다.
@@ -196,21 +197,30 @@ API Key는 게임별로 발급됩니다. 발급 및 설치 방법은 [시작 가
   const yesterday = toNexonDate(new Date(Date.now() - 24 * 60 * 60 * 1000), 540);
   ```
 
-- **월드 이름:** 게임 이름 그대로. 스카니아, 베라, 루나, 제니스, 크로아, 유니온, 엘리시움, 이노시스, 레드, 오로라, 아케인, 노바, 에오스, 핼리오스, 챌린저스, 챌린저스2, 챌린저스3, 챌린저스4. (리부트·리부트2는 2024년 12월 19일에 에오스·핼리오스로 바뀌었습니다.)
+- **월드 이름:** 게임 이름 그대로. 스카니아, 베라, 루나, 제니스, 크로아, 유니온, 엘리시움, 이노시스, 레드, 오로라, 아케인, 노바, 에오스, 핼리오스, 챌린저스, 챌린저스2, 챌린저스3, 챌린저스4. (리부트와 리부트2는 2024년 12월 19일에 에오스와 핼리오스로 바뀌었습니다.) 유니온 랭킹은 넥슨 문서의 월드 목록에 챌린저스, 챌린저스2, 챌린저스3, 챌린저스4가 없습니다.
 - **스킬 차수(`character_skill_grade`):** `'0'`(0차·제로 공용), `'1'`, `'1.5'`, `'2'`, `'2.5'`, `'3'`, `'4'`(제로 알파/베타 포함), `'hyperpassive'`(하이퍼 패시브), `'hyperactive'`(하이퍼 액티브), `'5'`(5차), `'6'`(6차).
 - **길드 랭킹 종류(`ranking_type`):** `0` 주간 명성치, `1` 플래그 레이스, `2` 지하 수로.
 - **무릉도장 구간(`difficulty`):** `0` 일반, `1` 통달.
-- **종합 랭킹의 월드 종류(`world_type`):** `0` 일반 월드, `1` 에오스·핼리오스. `world_name`을 넣으면 무시됩니다.
+- **종합 랭킹의 월드 종류(`world_type`):** `0` 일반 월드, `1` 에오스와 핼리오스. 생략하면 `0`(일반 월드)이므로, 에오스와 핼리오스의 순위는 `world_type: 1`이나 `world_name`으로 따로 조회해 주세요. `world_name`을 넣으면 무시됩니다.
 - **직업(`class`):** `'전사-히어로'`, `'마법사-비숍'`, `'궁수-전체 전직'`처럼 `직업 계열-전직 이름` 형식입니다.
 - **강화 기록의 `count`:** 10~1000. 첫 페이지는 `date`, 다음 페이지는 `cursor`를 넣습니다.
 
 ### 주의할 점
 
 - **숫자와 참/거짓이 문자열로 올 때가 많습니다.** 스타포스(`starforce: "22"`), 스탯 값(`stat_value: "43.75"`), 최근 7일 접속 여부(`access_flag: "true"`) 등은 문자열입니다. 계산하려면 `Number()`로 바꾸고, 참/거짓은 `=== 'true'`로 비교하세요.
+- **비어 있는 칸은 `null`로 올 수 있습니다.** 화면에 그대로 붙이면 "null"이라는 글자가 보이므로 값이 있는지 먼저 확인해 주세요.
+  - 소속 길드가 없는 캐릭터: 기본 정보의 `character_guild_name`
+  - 장착하지 않은 것: 칭호 `title`, 안드로이드의 `android_name`과 나머지 안드로이드 정보, 펫 칸의 `pet_1_name`, 펫 장비 `pet_1_equipment` (펫 2와 펫 3도 같습니다)
+  - 기록이 없는 것: 무릉도장 최고 기록 날짜 `date_dojang_record`
+  - 그 밖에 적용 중인 프리셋 번호 `preset_no`, HEXA 코어 목록 `character_hexa_core_equipment`, HEXA 스탯 II와 III 코어, 이 캐릭터가 주는 링크 스킬 `character_owned_link_skill`, 스킬 효과 설명 `skill_effect`도 `null`일 수 있습니다.
 - **스탯은 이름으로 찾습니다.** `getStat()`의 `final_stat`은 `{ stat_name, stat_value }` 목록이므로 `find((s) => s.stat_name === '전투력')`처럼 꺼냅니다.
-- **필수 값이 비어 있으면 요청을 보내지 않습니다.** 빈 캐릭터 이름, 빈 `ocid`·`replay_id`, 범위를 벗어난 `count` 등은 넥슨 서버에 가기 전에 `NexonBadRequestError`로 알려 줍니다. 에러 메시지에 고치는 방법이 들어 있습니다.
+- **필수 값이 비어 있으면 요청을 보내지 않습니다.** 넥슨 서버에 가기 전에 `NexonBadRequestError` (`OPENAPI00004`)로 알려 주며, 에러 메시지에 고치는 방법이 들어 있습니다. 다음 값을 확인합니다.
+  - 이름과 식별자: 캐릭터 이름, 길드 이름과 월드 이름, `ocid`(캐릭터, 유니온, 연무장, 스케줄러 조회), `oguild_id`, `replay_id`, 공지 식별자(`notice_id`)
+  - 목록에서 고르는 값: 스킬 차수 `character_skill_grade`, 길드 랭킹 종류 `ranking_type`, 무릉도장 구간 `difficulty`
+  - 범위가 있는 값: 강화 기록의 `count`(10~1000), 연무장 스킬 사용 내역의 `page_no`(1 이상)
+  - 숫자로 받는 `count`, `ranking_type`, `difficulty`, 공지 식별자에 `'10'` 같은 문자열을 넣어도 에러로 알려 줍니다. 명령어나 주소에서 읽은 값은 `Number()`로 바꿔 넣어 주세요.
 - **더 이상 권장하지 않는 것**
-  - `character.getRingExchangeSkillEquipment()` — 2025-08-21 ~ 2026-03-18 데이터만 있습니다. 그 뒤 날짜는 `character.getRingReserveSkillEquipment()`를 쓰세요.
+  - `character.getRingExchangeSkillEquipment()`: 2025-08-21부터 2026-03-18까지의 데이터만 있으므로 `date`를 꼭 넣어 주세요. 그 뒤 날짜는 `character.getRingReserveSkillEquipment()`를 쓰세요.
   - `ranking.getGuild()`의 `ocid` — 넥슨이 지원을 끝냈습니다. 넣으면 경고를 한 번 띄우고 무시합니다. 특정 길드는 `guild_name`으로 찾으세요.
   - 캐시 장비의 `cash_item_skills` — `skills`를 쓰세요.
   - V매트릭스의 `slot_level`, `v_core_skill_1`~`3` — 2025년 12월 18일 점검 뒤로는 값이 채워지지 않습니다 (`0` / `null`).
@@ -236,10 +246,10 @@ if (basic.liberation_quest_clear === '1') console.log('제네시스 해방 완�
 
 - `character_level`, `character_exp_rate` — 레벨과 현재 레벨의 경험치 퍼센트(문자열)
 - `character_class`, `character_class_level` — 직업과 전직 차수
-- `character_guild_name` — 소속 길드 이름
+- `character_guild_name`: 소속 길드 이름. 길드가 없으면 `null`
 - `character_image` — 캐릭터 외형 이미지 주소. `characterImageUrl(basic.character_image, { action: 'A06', emotion: 'E02' })`로 동작·감정표현·무기 모션을 바꾼 주소를 만들 수 있습니다 ([코디 카드 레시피](./recipes/maplestory-coordi-card.md)).
 - `access_flag` — 최근 7일 안에 접속했는지 (`"true"` / `"false"`)
-- `liberation_quest_clear` — 해방 퀘스트. `"0"` 미완료, `"1"` 제네시스 해방, `"2"` 데스티니 1차 해방
+- `liberation_quest_clear`: 해방 퀘스트 완료 여부. `"0"` 미완료, `"1"` 제네시스 무기 해방, `"2"` 데스티니 무기 1차 해방, `"3"` 데스티니 무기 2차 초월
 
 과거 날짜의 기록을 보려면 `date`를 넣습니다. 레벨 변화 그래프를 그릴 때 씁니다.
 
@@ -261,7 +271,7 @@ for (const item of equip.item_equipment) {
 }
 // 출력 예시
 // [모자] 아이템 이름 ★22
-//   잠재능력(레전드리): STR : +12%
+//   잠재능력(레전드리): STR +12%
 //   주스탯 합계 STR 150
 ```
 
@@ -299,6 +309,13 @@ console.log(`잠재능력 보스 데미지 ${boss?.total ?? 0}% · 에디셔널 
 | 스타포스 별 개수를 숫자로                  | `getItemStarforce(item)`                          |
 | 외형 이미지의 동작·감정표현·무기 모션 변경 | `characterImageUrl(basic.character_image, { … })` |
 
+장비 도우미 함수에 넣을 수 있는 장비는 다음과 같습니다.
+
+- 장착 장비, 프리셋 장비, 에반 드래곤 장비와 메카닉 장비, 그리고 연무장 `getCharacterInfo()`의 `item_object.item_equipment_object.item_equipment`를 넣을 수 있습니다.
+- `sumItemTotalOptions()`와 `getItemStarforce()`는 필드 이름만 읽으므로 MapleStorySEA와 MapleStoryTaiwan 장비에도 쓸 수 있습니다.
+- `parseItemOption()`과 `summarizeItemOptions()`는 메이플스토리의 한국어 문구 기준입니다. 다른 언어로 온 확률 효과와 레벨 비례 옵션은 나누지 못하고 원문 그대로 남길 수 있습니다.
+- 메이플스토리M 장비는 옵션이 목록으로 와서 넣을 수 없습니다. 넣으면 0이나 빈 합계 대신 `NexonBadRequestError`로 알려 줍니다.
+
 환산 계산기처럼 장비를 분석하는 도구는 [장비 분석 도구 레시피](./recipes/maplestory-equipment-calculator.md)를, 코디를 보여 주는 도구는 [코디 카드 레시피](./recipes/maplestory-coordi-card.md)를 보세요.
 
 `preset_no`는 지금 쓰는 장비 프리셋 번호이고, `item_equipment_preset_1`~`3`에 프리셋별 장비가 들어 있습니다. 프리셋 장비의 장착 슬롯도 `item_equipment_slot` 입니다. 칭호는 `title`, 칭호 프리셋 1~3번은 `title_preset1`~`3` (빈 프리셋은 `title_name`이 `null`), 에반의 드래곤 장비는 `dragon_equipment`, 메카닉 장비는 `mechanic_equipment` 입니다.
@@ -308,7 +325,7 @@ console.log(`잠재능력 보스 데미지 ${boss?.total ?? 0}% · 에디셔널 
 ```js
 // 6차 스킬(HEXA) 강화 현황
 const hexa = await client.maplestory.character.getHexaMatrix({ ocid });
-for (const core of hexa.character_hexa_core_equipment) {
+for (const core of hexa.character_hexa_core_equipment ?? []) {
   console.log(`${core.hexa_core_type} | ${core.hexa_core_name} Lv.${core.hexa_core_level}`);
 }
 
@@ -359,10 +376,11 @@ const guildId = await client.maplestory.guild.getId('길드명', '스카니아')
 const guild = await client.maplestory.guild.getBasic({ oguild_id: guildId });
 
 console.log(`${guild.guild_name} Lv.${guild.guild_level} — 마스터 ${guild.guild_master_name}`);
-console.log(`길드원 ${guild.guild_member_count}명:`, guild.guild_member.join(', '));
+console.log(`길드 캐릭터 ${guild.guild_member_count}명:`, guild.guild_member.join(', '));
 ```
 
 - `guild_member` — 길드원 캐릭터 이름 목록. 각 길드원의 레벨·직업은 이름으로 `getOcid()` → `character.getBasic()`을 다시 조회해야 합니다.
+- `guild_member_count` 길드 캐릭터 전체 수, `guild_user_count` 길드원 수 (값이 없을 수 있습니다)
 - `guild_fame` 명성치, `guild_point` 길드 포인트(GP)
 - `guild_skill` 길드 스킬, `guild_noblesse_skill` 노블레스 스킬
 
@@ -387,8 +405,8 @@ for (const h of all) {
 ```
 
 - 한 번에 `count` 개(10~1000)까지 받고, 더 있으면 응답의 `next_cursor`를 `cursor`에 넣어 이어서 받습니다. `next_cursor`가 `null`이면 끝입니다.
-- 스타포스: `item_upgrade_result` 강화 결과, `starcatch_result` 스타 캐치, `chance_time` 찬스 타임, `destroy_defence` 파괴 방지, `starforce_event_list` 당시 진행 중이던 스타포스 이벤트
-- 큐브·잠재능력 재설정: `cube_type` 사용한 큐브, `potential_type` 대상(잠재능력 / 에디셔널 잠재능력), `before_potential_option` → `after_potential_option` 전후 옵션, `item_upgrade_result` 결과, `miracle_time_flag` 미라클 타임
+- 스타포스: `item_upgrade_result` 강화 결과, `starcatch_result` 스타 캐치, `chance_time` 찬스 타임, `destroy_defence` 파괴 방지, `starforce_event_list` 당시 진행 중이던 스타포스 이벤트, `upgrade_item` 사용한 주문서 또는 특수 재화
+- 큐브 및 특수 재화, 잠재능력 재설정: `cube_type` 사용한 큐브 또는 특수 재화, `potential_type` 대상(잠재능력 / 에디셔널 잠재능력), `before_potential_option` → `after_potential_option` 전후 옵션, `item_upgrade_result` 결과, `miracle_time_flag` 미라클 타임
 - `upgrade_guarantee`는 천장에 도달해 등급이 확정 상승했는지, `upgrade_guarantee_count`는 지금까지 쌓인 횟수입니다.
 - 옵션 재설정을 3회 진행한 결과가 섞여 있으면 `count` 보다 적게 올 수 있습니다 (넥슨 안내).
 
@@ -410,6 +428,7 @@ console.log(mine.ranking[0]?.ranking);
 ```
 
 - 모든 랭킹은 `date`가 필수입니다. 다음 순위는 `page`를 2, 3… 으로 올려 조회합니다.
+- 월드를 지정하지 않은 종합 랭킹은 일반 월드의 순위입니다. 에오스와 핼리오스는 `world_type: 1`이나 `world_name`으로 조회합니다.
 - `ocid`를 넣으면 그 캐릭터의 순위만 받습니다 (길드 랭킹 제외).
 - 무릉도장·더 시드의 `dojang_time_record`, `theseed_time_record`는 초 단위 클리어 시간입니다.
 
@@ -423,16 +442,25 @@ for (const e of events.event_notice) {
 }
 ```
 
-목록은 최근 20개입니다. 본문(`contents`)이 필요하면 목록의 `notice_id`를 `getDetail()` 계열에 넣습니다. 캐시샵 공지의 `ongoing_flag`가 `"true"` 면 상시 판매입니다.
+목록은 최근 20개입니다. 본문(`contents`)이 필요하면 목록의 `notice_id`를 `getDetail()` 계열에 넣습니다. 캐시샵 공지의 `ongoing_flag`가 `"true"` 면 상시 판매입니다. 상시 판매 공지는 목록의 `date_sale_start`와 `date_sale_end`가 `null` 이므로, 판매 기간을 표시하기 전에 `ongoing_flag`를 먼저 확인해 주세요.
 
 ### 연무장
 
-리플레이를 등록한 캐릭터만 조회할 수 있습니다. 먼저 리플레이 식별자(replay_id)를 조회한 뒤, 해당 식별자로 나머지 정보를 조회합니다.
+리플레이를 등록한 캐릭터만 조회할 수 있습니다. 먼저 리플레이 식별자(replay_id)를 조회한 뒤, 해당 식별자로 나머지 정보를 조회합니다. 리플레이를 등록하지 않은 캐릭터로 `getReplayId()`를 부르면 빈 목록이 아니라 `NexonBadRequestError` (`OPENAPI00004`)를 받습니다.
 
 ```js
+import { NexonBadRequestError } from 'nexon-open-api';
+
 // 스킬별 데미지 비중 표
-const { replay_list } = await client.maplestory.battlePractice.getReplayId({ ocid });
-const replayId = replay_list[0]?.replay_id;
+let replayId;
+try {
+  const { replay_list } = await client.maplestory.battlePractice.getReplayId({ ocid });
+  replayId = replay_list[0]?.replay_id;
+} catch (err) {
+  // 리플레이를 등록하지 않은 캐릭터
+  if (!(err instanceof NexonBadRequestError)) throw err;
+  console.log('등록한 연무장 리플레이가 없습니다.');
+}
 
 if (replayId) {
   const result = await client.maplestory.battlePractice.getResult({ replay_id: replayId });
@@ -569,12 +597,12 @@ async function summarize(characterName) {
       client.maplestory.union.getUnion({ ocid }),
       client.maplestory.character.getDojang({ ocid }),
     ]);
-    const power = stat.final_stat.find((s) => s.stat_name === '전투력')?.stat_value ?? '-';
+    const power = stat.final_stat.find((s) => s.stat_name === '전투력')?.stat_value;
 
     return [
       `**${basic.character_name}** (${basic.world_name})`,
       `Lv.${basic.character_level} ${basic.character_class}`,
-      `전투력 ${Number(power).toLocaleString('ko-KR')}`,
+      `전투력 ${power ? Number(power).toLocaleString('ko-KR') : '정보 없음'}`,
       `유니온 Lv.${union.union_level} (${union.union_grade})`,
       `무릉도장 ${dojang.dojang_best_floor}층`,
     ].join('\n');

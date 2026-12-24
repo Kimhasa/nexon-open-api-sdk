@@ -12,15 +12,15 @@ export const seaUnionRaiderFixture: SEAUnionRaider = {
   union_occupied_stat: ['union occupied stat'],
   union_inner_stat: [
     {
-      stat_field_id: 'stat field id',
+      stat_field_id: '0',
       stat_field_effect: 'stat field effect',
     },
   ],
   union_block: [
     {
-      block_type: 'block type',
+      block_type: 'Warrior',
       block_class: null,
-      block_level: 'block level',
+      block_level: '250',
       block_control_point: {
         x: 1,
         y: 1,
@@ -39,15 +39,15 @@ export const seaUnionRaiderFixture: SEAUnionRaider = {
     union_occupied_stat: ['union occupied stat'],
     union_inner_stat: [
       {
-        stat_field_id: 'stat field id',
+        stat_field_id: '0',
         stat_field_effect: 'stat field effect',
       },
     ],
     union_block: [
       {
-        block_type: 'block type',
+        block_type: 'Warrior',
         block_class: null,
-        block_level: 'block level',
+        block_level: '250',
         block_control_point: {
           x: 1,
           y: 1,
@@ -77,7 +77,16 @@ export const seaUnionArtifactFixture: SEAUnionArtifact = {
   ],
   union_artifact_crystal: [
     {
-      name: 'name',
+      name: 'crystal name',
+      validity_flag: '0',
+      date_expire: '2023-12-21T17:28+08:00',
+      level: 5,
+      crystal_option_name_1: 'crystal option name 1',
+      crystal_option_name_2: 'crystal option name 2',
+      crystal_option_name_3: 'crystal option name 3',
+    },
+    {
+      name: 'crystal name 2',
       validity_flag: '0',
       date_expire: null,
       level: 1,
@@ -97,8 +106,8 @@ export const seaUnionChampionFixture: SEAUnionChampion = {
     {
       champion_name: 'ExampleChampion',
       champion_slot: 1,
-      champion_grade: 'champion grade',
-      champion_class: 'champion class',
+      champion_grade: 'SSS',
+      champion_class: 'Night Lord',
       champion_badge_info: [
         {
           stat: 'stat',

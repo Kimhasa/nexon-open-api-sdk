@@ -54,6 +54,6 @@ export interface FcRankerStats {
   readonly spPosition: number;
   /** 선수의 20경기 평균 스탯 */
   readonly status: FcRankerPlayerStatus;
-  /** 랭커 유저의 선수 스탯이 집계된 시간 (UTC0) */
+  /** 랭커 유저의 선수 스탯이 집계된 시간 (UTC0). 포털 예시처럼 끝에 `Z` 가 없으면 `new Date()` 가 현지 시각으로 읽으므로 `Z` 를 붙여 읽는다 */
   readonly createDate: string;
 }

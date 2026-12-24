@@ -398,11 +398,13 @@ if (eventNoticeId) {
 }
 
 let cashshopNoticeId: number | undefined;
+let ongoingCashshopNoticeId: number | undefined;
 
 await test('notice.getCashshopList', async () => {
   const r = await client.maplestory.notice.getCashshopList();
   if (!r.cashshop_notice) throw new Error('cashshop_notice 없음');
   cashshopNoticeId = r.cashshop_notice[0]?.notice_id;
+  ongoingCashshopNoticeId = r.cashshop_notice.find((n) => n.ongoing_flag === 'true')?.notice_id;
 });
 
 if (cashshopNoticeId) {
@@ -410,6 +412,16 @@ if (cashshopNoticeId) {
     const r = await client.maplestory.notice.getCashshopDetail(cashshopNoticeId!);
     if (!r.title) throw new Error('title 없음');
   });
+}
+
+// 상시 판매 공지는 목록의 판매 기간이 null 이다. 상세 응답도 같은지 test:deep 에서 대조하려고 따로 조회한다
+if (ongoingCashshopNoticeId) {
+  await test('notice.getCashshopDetail (상시 판매)', async () => {
+    const r = await client.maplestory.notice.getCashshopDetail(ongoingCashshopNoticeId!);
+    if (r.ongoing_flag !== 'true') throw new Error('ongoing_flag 가 true 가 아님');
+  });
+} else {
+  console.log('  ⏭️  상시 판매 캐시샵 공지가 없어 상세 판매 기간 확인 생략');
 }
 
 // ─── Summary ─────────────────────────────────────────────────────────────────

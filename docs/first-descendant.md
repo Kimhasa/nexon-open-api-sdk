@@ -46,19 +46,19 @@ try {
 
 | 게임에서 부르는 이름                   | SDK 메서드                                                                       | 주요 응답 필드                                                                                              |
 | -------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| 닉네임으로 계정 식별자(ouid) 조회      | `getOuid(userName)`                                                              | `ouid` (계정 식별자)                                                                                        |
+| 닉네임으로 계정 식별자(ouid) 조회      | `getOuid(userName)`                                                              | 계정 식별자 반환                                                                                            |
 | 프로필의 마스터리 랭크                 | `user.getBasic({ ouid })`                                                        | `user_name` (닉네임), `mastery_rank_level` (마스터리 랭크), `mastery_rank_exp` (마스터리 경험치)            |
 | 장착 계승자·모듈·커스터마이징          | `user.getDescendant({ ouid })`                                                   | `descendant_id` (계승자 번호), `module` (장착 모듈), `customizing` (커스터마이징)                           |
 | 모든 슬롯의 장착 무기                  | `user.getWeapon({ ouid, language_code })`                                        | `weapon` (장착 무기), `weapon[].module` (무기 모듈)                                                         |
-| 장착 반응로                            | `user.getReactor({ ouid, language_code })`                                       | `reactor_id` (반응로 번호), `reactor_additional_stat` (추가 스탯)                                           |
+| 장착 반응로                            | `user.getReactor({ ouid, language_code })`                                       | `reactor_id` (반응로 번호), `reactor_additional_stat` (랜덤 옵션)                                           |
 | 모든 슬롯의 장착 외장 부품             | `user.getExternalComponent({ ouid, language_code })`                             | `external_component` (슬롯별 외장 부품)                                                                     |
-| 계승자별 아르케 조율                   | `user.getArcheTuning({ ouid, descendant_group_id })`                             | `arche_tuning` (슬롯별 조율 보드와 노드)                                                                    |
+| 계승자 그룹별 아르케 조율              | `user.getArcheTuning({ ouid, descendant_group_id })`                             | `arche_tuning` (슬롯별 조율 보드와 노드)                                                                    |
 | 획득처 도감                            | `meta.getAcquisitionDetail(languageCode?)`                                       | `acquisition_detail_id` (획득처 번호), `acquisition_detail_name` (획득처 안내)                              |
 | 아르케 조율 노드 도감                  | `meta.getArcheTuningNode(languageCode?)`                                         | `node_id` (노드 번호), `node_name` (노드 이름)                                                              |
 | 수집형 아이템 도감                     | `meta.getCollectibleItem(languageCode?)`                                         | `collectible_item_id` (수집형 아이템 번호), `collectible_item_name` (이름)                                  |
 | 소비 아이템 도감                       | `meta.getConsumableMaterial(languageCode?)`                                      | `consumable_material_id` (소비 아이템 번호), `consumable_material_name` (이름)                              |
-| 코어 유형 도감                         | `meta.getCoreType(languageCode?)`                                                | `core_type_id` (코어 유형 번호), `core_option` (코어 옵션)                                                  |
-| 커스터마이징 아이템 도감               | `meta.getCustomizingItem(languageCode?)`                                         | `customizing_item_id` (꾸미기 아이템 번호), `customizing_item_name` (이름)                                  |
+| 코어 타입 도감                         | `meta.getCoreType(languageCode?)`                                                | `core_type_id` (코어 타입 번호), `core_option` (코어 옵션)                                                  |
+| 커스터마이징 아이템 도감               | `meta.getCustomizingItem(languageCode?)`                                         | `customizing_item_id` (커스터마이징 아이템 번호), `customizing_item_name` (이름)                            |
 | 계승자 도감                            | `meta.getDescendant(languageCode?)`                                              | `descendant_id` (계승자 번호), `descendant_name` (이름), `descendant_skill` (스킬)                          |
 | 계승자 그룹 도감                       | `meta.getDescendantGroup(languageCode?)`                                         | `descendant_group_id` (계승자 그룹 번호), `descendant_group_name` (이름)                                    |
 | 외장 부품 도감                         | `meta.getExternalComponent(languageCode?)`                                       | `external_component_id` (외장 부품 번호), `external_component_name` (이름), `set_option_detail` (세트 효과) |
@@ -66,7 +66,7 @@ try {
 | 훈장 도감                              | `meta.getMedal(languageCode?)`                                                   | `medal_id` (훈장 번호), `medal_detail` (훈장 단계별 정보)                                                   |
 | 모듈 도감                              | `meta.getModule(languageCode?)`                                                  | `module_id` (모듈 번호), `module_name` (이름), `module_stat` (강화 단계별 효과)                             |
 | 변이 세포 도감                         | `meta.getNodeItem(languageCode?)`                                                | `node_item_id` (변이 세포 번호), `node_item_name` (이름)                                                    |
-| 변이 세포 소켓 유형 도감               | `meta.getNodeSocketType(languageCode?)`                                          | `node_item_socket_type` (소켓 유형), `node_item_socket_name` (이름)                                         |
+| 변이 세포 소켓 타입 도감               | `meta.getNodeSocketType(languageCode?)`                                          | `node_item_socket_type` (소켓 타입), `node_item_socket_name` (이름)                                         |
 | 반응로 도감                            | `meta.getReactor(languageCode?)`                                                 | `reactor_id` (반응로 번호), `reactor_name` (이름), `reactor_skill_power` (스킬 위력)                        |
 | 연구 도감                              | `meta.getResearch(languageCode?)`                                                | `research_id` (연구 번호), `research_material` (연구 재료)                                                  |
 | 난이도 보상 도감                       | `meta.getReward(languageCode?)`                                                  | `map_name` (지역 이름), `battle_zone` (전장별 보상)                                                         |
@@ -78,10 +78,10 @@ try {
 | 무기 도감                              | `meta.getWeapon(languageCode?)`                                                  | `weapon_id` (무기 번호), `weapon_name` (이름), `firearm_atk` (총기 공격력)                                  |
 | 무기 유형 도감                         | `meta.getWeaponType(languageCode?)`                                              | `weapon_type` (무기 유형), `weapon_type_name` (이름)                                                        |
 | 적응도 레벨                            | `meta.getAdaptLevel()`                                                           | `level` (적응도 레벨), `exp_per_level` (레벨별 경험치)                                                      |
-| 비정형 물질 개봉 보상                  | `meta.getAmorphousReward()`                                                      | `amorphous_reward_id` (비정형 물질 보상 번호), `open_reward` (개봉 보상)                                    |
+| 비정형 물질 오픈 보상                  | `meta.getAmorphousReward()`                                                      | `amorphous_reward_id` (비정형 물질 보상 번호), `open_reward` (오픈 보상)                                    |
 | 아르케 조율 보드                       | `meta.getArcheTuningBoard()`                                                     | `arche_tuning_board_id` (보드 번호), `node` (노드 배치)                                                     |
 | 아르케 조율 보드 그룹                  | `meta.getArcheTuningBoardGroup()`                                                | `arche_tuning_board_group_id` (보드 그룹 번호)                                                              |
-| 코어 슬롯                              | `meta.getCoreSlot()`                                                             | `core_slot_id` (코어 슬롯 번호), `available_core_type_id` (장착 가능한 코어 유형)                           |
+| 코어 슬롯                              | `meta.getCoreSlot()`                                                             | `core_slot_id` (코어 슬롯 번호), `available_core_type_id` (장착 가능한 코어 타입)                           |
 | 계승자 레벨별 경험치                   | `meta.getDescendantLevelDetail()`                                                | `descendant_level` (계승자 레벨), `exp_per_level` (레벨별 경험치)                                           |
 | 조력자 레벨별 경험치                   | `meta.getFellowLevelDetail()`                                                    | `fellow_level` (조력자 레벨), `exp_per_level` (레벨별 경험치)                                               |
 | 마스터리 랭크별 경험치                 | `meta.getMasteryRankLevelDetail()`                                               | `mastery_level` (마스터리 랭크), `exp_per_level` (랭크별 경험치)                                            |
@@ -91,12 +91,12 @@ try {
 
 ## 알아두기
 
-- 계정마다 식별자(ouid)가 부여됩니다. 닉네임의 대소문자를 맞추고 `#` 뒤 태그까지 입력합니다. 게임 콘텐츠가 바뀌면 식별자가 달라질 수 있습니다. 저장한 식별자로 조회가 실패하면 닉네임으로 다시 조회합니다. 6개월 이상 접속하지 않은 계정은 조회되지 않을 수 있습니다.
+- 계정마다 식별자(ouid)가 부여됩니다. 닉네임의 대소문자를 맞추고 `#` 뒤 태그까지 입력합니다. 게임 콘텐츠가 바뀌면 식별자가 달라질 수 있습니다. 저장한 식별자로 조회가 실패하면 닉네임으로 다시 조회합니다. 6개월 이상 접속하지 않은 계정은 조회되지 않을 수 있습니다. 이 경우 게임에 로그인한 뒤 다시 조회합니다.
 - 게임에서 바꾼 정보는 평균 10분 뒤에 볼 수 있습니다. 계승자의 장착 모듈·커스터마이징과 무기의 장착 모듈은 게임을 재접속하거나 매칭이 있는 콘텐츠를 완료한 뒤 갱신됩니다. 리더보드는 평균 1시간 단위로 갱신됩니다.
 - 메타데이터는 계승자·무기·모듈 등이 들어 있는 게임 속 도감입니다. 계정 조회 결과의 ID를 이름으로 바꿀 때 씁니다. 도감은 항목 전체를 배열로 반환합니다. 정적 도감 경로에 직접 요청하면 API Key 없이 받을 수 있습니다. 수백 KB에서 2 MB가 넘는 파일도 있으므로 서비스에서 재사용할 수 있게 캐시합니다.
 - 언어 코드는 계승자 이름이나 장비 옵션 이름을 어느 언어로 받을지 정합니다. 생략하면 한국어(`ko`)입니다. 도감은 `meta.getWeapon('en')`처럼 위치 인자로, 장착 무기·반응로·외장 부품은 `{ ouid, language_code: 'en' }`으로 전달합니다. 공통 도감은 언어 인자가 없습니다.
 - 지원 언어는 `ko` 한국어, `en` 영어, `de` 독일어, `fr` 프랑스어, `ja` 일본어, `zh-CN` 중국어 간체, `zh-TW` 중국어 번체, `it` 이탈리아어, `pl` 폴란드어, `pt` 포르투갈어, `ru` 러시아어, `es` 스페인어입니다. 대소문자를 구분합니다. TypeScript 타입은 `TfdLanguageCode`, 실행 중 사용할 목록은 `TFD_LANGUAGE_CODES`입니다.
-- 필수 ID가 비어 있거나 언어 코드, 추천 기간, 리더보드 조건이 잘못되면 SDK가 요청 전에 `NexonBadRequestError`(`OPENAPI00004`)를 던집니다.
+- 필수 ID가 비어 있거나 언어 코드, 추천 기간, 리더보드 조건이 잘못되면 SDK가 요청 전에 `NexonBadRequestError`(`OPENAPI00004`)를 던집니다. 없는 닉네임을 `getOuid()`로 조회하면 `NexonNotFoundError`가 납니다. 태그가 빠졌거나 대소문자가 다를 때도 같습니다.
 
 ## 카테고리별 사용법
 
@@ -126,7 +126,7 @@ for (const part of gear.external_component) {
 - `module`의 `module_id`는 도감의 모듈 번호입니다. `module_enchant_level`은 장착한 모듈의 강화 단계입니다.
 - `module_capacity`와 `module_max_capacity`는 실제 적용된 모듈 수용량과 장착 가능한 최대 수용량입니다.
 - 장착 무기와 외장 부품의 `core_unlock_flag`는 문자열 `"0"`이면 잠금, `"1"`이면 개방입니다.
-- 값이 없는 항목은 `null`로 옵니다. 칭호를 달지 않은 계정의 `title_prefix_id`·`title_suffix_id`, 커스터마이징의 진화 단계(`customizing_item_evolution_stage`, `customizing_item_current_evolution_stage`), 장착 무기의 `module_max_capacity`·`module_capacity`·`energy_activator_use_count`·`perk_ability_enchant_level`·`core_unlock_flag`가 그렇습니다.
+- 값이 없는 항목은 `null`로 옵니다. 칭호를 달지 않은 계정의 `title_prefix_id`와 `title_suffix_id`, 슬롯 구분이 없는 커스터마이징의 `customizing_item_slot_id`, 커스터마이징의 진화 단계(`customizing_item_evolution_stage`, `customizing_item_current_evolution_stage`), 장착 무기의 `module_max_capacity`, `module_capacity`, `energy_activator_use_count`, `perk_ability_enchant_level`, `core_unlock_flag`, 아르케 조율을 하지 않은 계승자의 `arche_tuning_board_group_id`가 그렇습니다.
 - `additional_stat_value`와 `core_option_value`는 문자열입니다. 아르케 조율 노드의 `position_row`, `position_column`도 문자열입니다. `descendant_group_id`는 `meta.getDescendantGroup()`에서 찾습니다.
 
 ### 계승자·무기·모듈 도감
@@ -143,7 +143,7 @@ console.log(weaponById.size, levels[0]?.exp_per_level);
 ```
 
 - `weapon_id`와 `weapon_name`은 장착 정보와 무기 도감을 연결하는 번호와 표시 이름입니다.
-- `image_url`은 장비 등의 이미지 주소입니다. 값이 없는 도감 항목은 `null`일 수 있습니다. `weapon_perk_ability_name`, `module_type`, `arche_type`도 비어 있을 수 있습니다.
+- `image_url`은 도감 항목의 이미지 주소입니다. 소비 아이템 도감의 `image_url`, 무기 도감의 `weapon_perk_ability_image_url`, 커스터마이징 아이템 도감의 `customizing_item_image_url`, 변이 세포 소켓 타입 도감의 `node_item_socket_image_url`은 값이 없으면 `null`입니다. `weapon_perk_ability_name`, `module_type`, `arche_type`도 비어 있을 수 있습니다.
 - 마스터리 랭크 도감은 실응답의 `mastery_level`을 제공합니다. 공식 스펙의 `mastery_rank_level`은 타입에서 선택 필드로 남아 있습니다.
 - 코어 옵션의 후보는 `core_option[].detail[].available_item_option`에 있고 `option_grade`는 숫자입니다. 조력자 효과의 `operator_type`은 응답에서 빠질 수 있습니다.
 
@@ -197,8 +197,9 @@ console.log(squad.leaderboard[0]?.stage);
 
 - `leaderboard_type`은 필수입니다. `'Solo'`에는 계승자 번호(`descendant_id`, 계승자 도감 `meta.getDescendant()`에서 찾습니다), `'Squad'`에는 인원수(`squad_user_count`, 숫자 `2`·`3`·`4`)를 반드시 함께 넣습니다. 빠뜨리면 SDK가 요청 전에 `NexonBadRequestError`를 던집니다.
 - `platform_type`은 `'All'`(기본값), `'Pc'`, `'PlayStation'`, `'Xbox'`입니다. 보이드 요격전의 `contents_type`은 `'RiskMode'`만 받으며 생략해도 같은 값이 적용됩니다.
+- 보이드 요격전 리더보드의 현재 콘텐츠는 임계점 돌파 라바 시타델입니다 (2026-12-24 포털 안내 기준). 어떤 요격전의 기록인지 고르는 조건은 없고, 대상 콘텐츠는 바뀔 수 있습니다.
 - `ranking`은 순위, `score`는 클리어 타임, `stage`는 도전 단계입니다. `score`와 `stage`는 문자열입니다.
-- `member`는 참가자 목록입니다. 보이드 요격전의 `leaderboard`, 각 기록의 `ranking`과 `score`, 멤버의 일부 필드는 `null`일 수 있습니다.
+- `member`는 참가자 목록입니다. 멤버의 `user_name`, `mastery_rank_level`, `descendant_id`, `platform_type`은 두 리더보드 모두 `null`일 수 있습니다. 보이드 요격전은 `leaderboard`와 각 기록의 `ranking`, `score`도 `null`일 수 있습니다.
 
 <details>
 <summary>NEXON Open API 경로</summary>

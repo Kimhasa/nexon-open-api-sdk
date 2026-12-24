@@ -1,6 +1,7 @@
 import { KST_OFFSET_MINUTES, snapshotDate } from '../../_base/maple-date.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
 import type { OcidDateRequest } from '../../_base/maple-base-types.js';
+import { assertOcid } from '../input.js';
 import {
   UNION_SHAPE,
   UNION_RAIDER_SHAPE,
@@ -38,7 +39,7 @@ export class MapleStoryUnionClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -48,6 +49,7 @@ export class MapleStoryUnionClient {
    *
    */
   async getUnion(params: OcidDateRequest): Promise<Union> {
+    assertOcid(params);
     return this.http.get<Union>(
       `${MapleStoryUnionClient.BASE}/user/union`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -62,7 +64,7 @@ export class MapleStoryUnionClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2023-12-21부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2023-12-21부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -75,6 +77,7 @@ export class MapleStoryUnionClient {
    *
    */
   async getRaider(params: OcidDateRequest): Promise<UnionRaider> {
+    assertOcid(params);
     return this.http.get<UnionRaider>(
       `${MapleStoryUnionClient.BASE}/user/union-raider`,
       { ocid: params.ocid, date: snapshotDate(params.date, SNAPSHOT) },
@@ -89,7 +92,7 @@ export class MapleStoryUnionClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2024-01-18부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2024-01-18부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2024-01-18부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -101,6 +104,7 @@ export class MapleStoryUnionClient {
    *
    */
   async getArtifact(params: OcidDateRequest): Promise<UnionArtifact> {
+    assertOcid(params);
     return this.http.get<UnionArtifact>(
       `${MapleStoryUnionClient.BASE}/user/union-artifact`,
       {
@@ -122,7 +126,7 @@ export class MapleStoryUnionClient {
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestory.getOcid('캐릭터명')` 으로 얻는다
    * @param params.date - 조회 기준일 (한국 시간, YYYY-MM-DD). 2025-02-20부터 어제까지. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} 날짜 형식이 잘못되었거나 2025-02-20부터 어제까지의 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때. 날짜 형식이 잘못되었거나 2025-02-20부터 어제까지의 범위를 벗어났을 때.
    *
    * @example
    * ```ts
@@ -134,6 +138,7 @@ export class MapleStoryUnionClient {
    *
    */
   async getChampion(params: OcidDateRequest): Promise<UnionChampion> {
+    assertOcid(params);
     return this.http.get<UnionChampion>(
       `${MapleStoryUnionClient.BASE}/user/union-champion`,
       {

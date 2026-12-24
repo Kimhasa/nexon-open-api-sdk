@@ -7,6 +7,16 @@ export const twCharacterVMatrixFixture: TWCharacterVMatrix = {
     {
       slot_id: '1',
       slot_level: 1,
+      v_core_name: 'Fixture V core',
+      v_core_type: 'v core type',
+      v_core_level: 1,
+      v_core_skill_1: 'v core skill 1',
+      v_core_skill_2: 'v core skill 2',
+      v_core_skill_3: 'v core skill 3',
+    },
+    {
+      slot_id: '2',
+      slot_level: 1,
       v_core_name: null,
       v_core_type: null,
       v_core_level: 1,
@@ -16,4 +26,11 @@ export const twCharacterVMatrixFixture: TWCharacterVMatrix = {
     },
   ],
   character_v_matrix_remain_slot_upgrade_point: 1,
+};
+
+/** 직업과 잔여 매트릭스 강화 포인트 값이 없는 응답 */
+export const twCharacterVMatrixWithoutPointFixture: TWCharacterVMatrix = {
+  ...twCharacterVMatrixFixture,
+  character_class: null,
+  character_v_matrix_remain_slot_upgrade_point: null,
 };

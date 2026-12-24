@@ -3,7 +3,15 @@ export { MapleStoryTWCharacterClient } from './character/MapleStoryTWCharacterCl
 export { MapleStoryTWGuildClient } from './guild/MapleStoryTWGuildClient.js';
 export { MapleStoryTWUnionClient } from './union/MapleStoryTWUnionClient.js';
 
+// 식별자와 날짜 타입, 공통 요청 타입
+export type { OCID, GuildId } from '../_base/maple-base-types.js';
 export type { TWDate, TWOcidResponse, TWOcidDateRequest, TWGuildIdDateRequest } from './types.js';
+// sub-client를 직접 만들 때 두 번째 인자로 넣는 날짜 변환 함수의 타입
+export type { TWFormatQueryDate } from './query-params.js';
+
+// 스킬 차수와 월드 목록. 봇의 선택지처럼 실행 중에도 목록이 필요하므로 값으로 내보낸다
+export { TW_SKILL_GRADES } from './character/types.js';
+export { TW_WORLD_NAMES } from './guild/types.js';
 
 export type {
   TWCharacterBasic,

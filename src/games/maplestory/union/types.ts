@@ -175,8 +175,8 @@ export interface UnionArtifact {
   readonly union_artifact_effect: readonly UnionArtifactEffect[];
   /** 아티팩트 크리스탈 정보 */
   readonly union_artifact_crystal: readonly UnionArtifactCrystal[];
-  /** 잔여 아티팩트 AP */
-  readonly union_artifact_remain_ap: number;
+  /** 잔여 아티팩트 AP (값이 없으면 null) */
+  readonly union_artifact_remain_ap: number | null;
   /** 적용 중인 프리셋 번호 */
   readonly use_preset_no?: number | null | undefined;
   /** 아티팩트 프리셋 1번 정보 */

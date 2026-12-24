@@ -2,6 +2,8 @@ import { assertNonEmptyString, assertOneOf } from '../../../core/validation/inpu
 import { lookupByName, requireFoundId } from '../../../core/errors/name-lookup.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
 import type { GuildId } from '../../_base/maple-base-types.js';
+import { assertGuildId } from '../input.js';
+import { formatTaiwanDate } from '../query-params.js';
 import type { TWFormatQueryDate } from '../query-params.js';
 import { GUILD_ID_SHAPE, GUILD_BASIC_SHAPE } from '../shapes.js';
 import type { TWGuildIdDateRequest } from '../types.js';
@@ -14,7 +16,8 @@ export class MapleStoryTWGuildClient {
 
   constructor(
     private readonly http: HttpClient,
-    private readonly formatDate: TWFormatQueryDate,
+    // 0.2.0 에서 필수였던 인자다. 두 인자로 만든 기존 코드가 계속 동작하도록 선택 인자로 남긴다
+    private readonly formatDate: TWFormatQueryDate = formatTaiwanDate,
   ) {}
 
   /**
@@ -34,7 +37,7 @@ export class MapleStoryTWGuildClient {
    * ```
    */
   async getId(guildName: string, worldName: TWWorldName): Promise<GuildId> {
-    assertNonEmptyString(guildName, 'guildName', 'Enter a MapleStoryTaiwan guild name.');
+    assertNonEmptyString(guildName, 'guildName', 'MapleStoryTaiwan 길드 이름을 입력하세요.');
     assertOneOf(worldName, TW_WORLD_NAMES, 'worldName');
     const notFound = {
       message: `${worldName} 월드에서 '${guildName}' 길드를 찾을 수 없습니다.`,
@@ -69,11 +72,7 @@ export class MapleStoryTWGuildClient {
    * ```
    */
   async getBasic(params: TWGuildIdDateRequest): Promise<TWGuildBasic> {
-    assertNonEmptyString(
-      params.oguild_id,
-      'oguild_id',
-      'Use the identifier returned by guild.getId().',
-    );
+    assertGuildId(params);
     const query = { oguild_id: params.oguild_id, date: this.formatDate(params.date, '2025-10-15') };
     return this.http.get<TWGuildBasic>(
       `${MapleStoryTWGuildClient.BASE}/guild/basic`,

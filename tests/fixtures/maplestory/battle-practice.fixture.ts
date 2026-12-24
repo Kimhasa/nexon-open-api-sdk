@@ -51,6 +51,14 @@ export const battlePracticeSkillTimelineFixture: BattlePracticeSkillTimeline = {
       sequence_name: '샘플 시퀀스',
       sequence_key: '샘플',
     },
+    // 시퀀스가 없는 스킬 사용. 포털 스펙에는 null 표기가 없고 SDK 타입이 스펙보다 넓게 null 을 받는 경우다
+    {
+      elapse_time: 2,
+      skill_name: '샘플 일반 스킬',
+      hexa_skill_specificity_flag: '0',
+      sequence_name: null,
+      sequence_key: null,
+    },
   ],
 };
 
@@ -231,16 +239,16 @@ export const battlePracticeCharacterInfoFixture: BattlePracticeCharacterInfo = {
           },
           growth_exp: 123456,
           growth_level: 10,
-          scroll_upgrade: '레전드리',
+          scroll_upgrade: '8',
           cuttable_count: '10',
           golden_hammer_flag: '1',
           scroll_resilience_count: '10',
-          scroll_upgrade_able_count: '레전드리',
+          scroll_upgrade_able_count: '0',
           soul_name: '샘플 소울',
           soul_option: '공격력 +10',
           soul_pad: '10',
           soul_mad: '10',
-          soul_active: '샘플',
+          soul_active: '1',
           item_etc_option: {
             str: '10',
             dex: '10',
@@ -363,11 +371,11 @@ export const battlePracticeCharacterInfoFixture: BattlePracticeCharacterInfo = {
           },
           growth_exp: 123456,
           growth_level: 10,
-          scroll_upgrade: '레전드리',
+          scroll_upgrade: '8',
           cuttable_count: '10',
           golden_hammer_flag: '1',
           scroll_resilience_count: '10',
-          scroll_upgrade_able_count: '레전드리',
+          scroll_upgrade_able_count: '0',
           soul_name: '샘플 소울',
           soul_option: '공격력 +10',
           item_etc_option: {
@@ -482,11 +490,11 @@ export const battlePracticeCharacterInfoFixture: BattlePracticeCharacterInfo = {
           },
           growth_exp: 123456,
           growth_level: 10,
-          scroll_upgrade: '레전드리',
+          scroll_upgrade: '8',
           cuttable_count: '10',
           golden_hammer_flag: '1',
           scroll_resilience_count: '10',
-          scroll_upgrade_able_count: '레전드리',
+          scroll_upgrade_able_count: '0',
           soul_name: '샘플 소울',
           soul_option: '공격력 +10',
           item_etc_option: {
@@ -988,5 +996,24 @@ export const battlePracticeCharacterInfoFixture: BattlePracticeCharacterInfo = {
         skill_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
       },
     ],
+  },
+};
+
+/**
+ * 예비 특수 반지를 장착하지 않고, 효과 설명이 없는 스킬을 가진 캐릭터의 연무장 정보.
+ * 반지 레벨의 null 은 포털 스펙에 없고 실 API 로도 직접 확인하지 못했다. 공개된 다른 라이브러리의 연무장 응답 타입을 따랐다.
+ */
+export const battlePracticeCharacterInfoNoRingFixture: BattlePracticeCharacterInfo = {
+  ...battlePracticeCharacterInfoFixture,
+  skill_object: {
+    character_skill: battlePracticeCharacterInfoFixture.skill_object.character_skill.map(
+      (skill) => ({ ...skill, skill_effect: null }),
+    ),
+  },
+  ring_reserve_skill_object: {
+    special_ring_reserve_name: null,
+    special_ring_reserve_level: null,
+    special_ring_reserve_icon: null,
+    special_ring_reserve_description: null,
   },
 };

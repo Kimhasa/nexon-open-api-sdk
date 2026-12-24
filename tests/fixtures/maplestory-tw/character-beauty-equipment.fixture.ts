@@ -16,7 +16,7 @@ export const twCharacterBeautyEquipmentFixture: TWCharacterBeautyEquipment = {
     base_color: 'base color',
     mix_color: null,
     mix_rate: '1',
-    freestyle_flag: '0',
+    freestyle_flag: null,
   },
   character_skin: {
     skin_name: 'Fixture skin',

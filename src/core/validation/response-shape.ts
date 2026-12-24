@@ -73,6 +73,7 @@ export interface ShapeMismatch {
   readonly typeMismatches: ReadonlyArray<{
     readonly key: string;
     readonly expected: ExpectedType;
+    /** 실제로 온 값의 타입. null 은 `'null'`, 배열은 `'array'`, 그 밖에는 `typeof` 결과다 */
     readonly actual: string;
   }>;
 }
@@ -134,7 +135,7 @@ function validateArrayShape(url: string, data: unknown, shape: ArrayShape): Shap
   return null;
 }
 
-function isObjectRecord(data: unknown): boolean {
+function isObjectRecord(data: unknown): data is Record<string, unknown> {
   return typeof data === 'object' && data !== null && !Array.isArray(data);
 }
 
@@ -158,12 +159,14 @@ function arrayTypeMismatch(
 }
 
 function validateObjectShape(url: string, data: unknown, shape: ObjectShape): ShapeMismatch | null {
-  if (typeof data !== 'object' || data === null) {
+  // null 과 배열도 typeof 로는 'object' 라서 따로 가려낸다.
+  // 배열을 그대로 통과시키면 인덱스('0', '1', ...)가 모두 unexpectedKeys 로 나와 원인이 가려진다
+  if (!isObjectRecord(data)) {
     return {
       url,
       unexpectedKeys: [],
       missingKeys: Object.keys(shape.expectedKeys),
-      typeMismatches: [{ key: '(root)', expected: 'object', actual: typeof data }],
+      typeMismatches: [{ key: '(root)', expected: 'object', actual: responseType(data) }],
     };
   }
 
@@ -185,10 +188,11 @@ function validateObjectShape(url: string, data: unknown, shape: ObjectShape): Sh
 
     if (expectedType === 'any' || expectedType === 'optional') continue;
 
-    const value = (data as Record<string, unknown>)[key];
-    const actualType = Array.isArray(value) ? 'array' : typeof value;
+    const value = data[key];
+    // null 은 'null' 로 보고한다. typeof 를 그대로 쓰면 "expected string, got object" 가 되어 원인을 알 수 없다
+    const actualType = responseType(value);
 
-    // null은 object로 취급 (NEXON Open API에서 null 응답이 올 수 있음)
+    // 'object' 로 선언한 키에는 null 을 허용한다 (NEXON Open API는 값이 없는 객체를 null 로 준다)
     if (actualType !== expectedType && !(value === null && expectedType === 'object')) {
       typeMismatches.push({ key, expected: expectedType, actual: actualType });
     }
@@ -199,7 +203,7 @@ function validateObjectShape(url: string, data: unknown, shape: ObjectShape): Sh
     for (const [key, message] of Object.entries(shape.deprecatedKeys)) {
       if (responseKeys.has(key)) {
         responseKeys.delete(key);
-        emitDeprecation(`response.${key}`, message);
+        emitDeprecation(deprecatedKeyId(url, key), message);
       }
     }
   }
@@ -211,4 +215,21 @@ function validateObjectShape(url: string, data: unknown, shape: ObjectShape): Sh
   }
 
   return { url, unexpectedKeys, missingKeys, typeMismatches };
+}
+
+/**
+ * deprecated 키 경고를 한 번만 내기 위한 id 를 만든다.
+ *
+ * 키 이름만 쓰면 다른 API의 같은 이름 키(`use_preset_no` 등)가 먼저 경고한 쪽에 묻힌다.
+ * 그래서 API 경로를 함께 넣는다. 쿼리는 뺀다. 식별자(ocid)가 들어 있어서 넣으면 캐릭터마다 경고가
+ * 다시 나오고, 식별자가 프로세스가 끝날 때까지 경고 기록에 남기 때문이다.
+ */
+function deprecatedKeyId(url: string, key: string): string {
+  let path: string;
+  try {
+    path = new URL(url).pathname;
+  } catch {
+    path = url.split(/[?#]/)[0] ?? url;
+  }
+  return `response:${path}:${key}`;
 }

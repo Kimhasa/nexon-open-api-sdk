@@ -42,7 +42,7 @@ export class FirstDescendantClient extends AbstractGameClient {
    *
    * @param userName - 대소문자와 태그를 포함한 닉네임(예: `'닉네임#1234'`)
    * @throws {NexonBadRequestError} userName이 비어 있을 때 (요청 전 SDK 검증)
-   * @throws {NexonBadRequestError} 닉네임 형식이 잘못됐거나 계정을 찾을 수 없을 때
+   * @throws {NexonNotFoundError} 계정을 찾을 수 없을 때. 태그 누락이나 대소문자 차이도 여기에 해당한다 (넥슨의 `OPENAPI00004` 를 SDK가 바꿔 알리며 `code` 는 `'OPENAPI00004'` 그대로다)
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *

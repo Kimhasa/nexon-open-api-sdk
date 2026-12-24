@@ -25,10 +25,12 @@ corepack yarn lint            # ESLint
 corepack yarn test            # Vitest 단위 테스트 (MSW로 네트워크를 가로챈다)
 corepack yarn build           # dist/ 에 CJS + ESM 빌드
 corepack yarn check:exports   # 빌드된 패키지의 진입점별 CJS/ESM 타입 해석 검사
+corepack yarn examples:check  # 빌드된 타입으로 examples/ 타입 검사
+corepack yarn docs:llms:check # llms-full.txt 가 소스와 같은지 검사
 corepack yarn format:check    # Prettier
 ```
 
-게임 API를 추가·수정했다면 `corepack yarn specs:coverage` 로 스펙 대비 경로도 확인합니다. 줄 끝은 `.gitattributes` 로 LF에 고정되어 있습니다.
+게임 API를 추가·수정했다면 `corepack yarn specs:coverage` 로 스펙 대비 경로도 확인합니다. 공개 메서드나 JSDoc 첫 줄을 바꿨다면 `corepack yarn docs:llms` 로 `llms-full.txt` 를 다시 만듭니다. 줄 끝은 `.gitattributes` 로 LF에 고정되어 있습니다.
 
 ## 스펙 기반 개발
 
@@ -45,7 +47,7 @@ SDK 코드는 넥슨 포털이 공개하는 OpenAPI YAML(`specs/openapi/{slug}/{
 
 게임이나 메서드를 추가할 때는 스펙을 읽고 types → shapes → client → fixture → MSW 핸들러 → 단위 테스트 → 문서 → `API_METADATA` 순서로 만듭니다. 단계별 규칙은 [CLAUDE.md의 "Spec-Driven 게임 추가 워크플로우"](CLAUDE.md#spec-driven-게임-추가-워크플로우)를 따릅니다.
 
-SDK가 스펙과 의도적으로 다르게 동작하는 곳(예: FC 온라인 `getMaxDivision` 의 배열 정규화)은 `specs/drift-baseline.json` 에 이유와 함께 기록합니다.
+공개 반환 타입이 스펙과 의도적으로 다른 곳(예: FC 온라인 `getMaxDivision` 의 배열 정규화)은 `specs/drift-baseline.json` 에 이유와 함께 기록합니다. FC 온라인 `getSeasonMeta` 와 마비노기 영웅전 랭킹처럼 원응답 형태만 다르고 반환 타입은 스펙과 같은 변환은 `yarn specs:drift` 에 잡히지 않으므로 코드 주석에 실측 날짜와 함께 남깁니다.
 
 ## 포털 변경 자동 대응
 
@@ -66,6 +68,8 @@ SDK가 스펙과 의도적으로 다르게 동작하는 곳(예: FC 온라인 `g
 | ---------- | ---------------------------------- | ------------------------------------------- |
 | Type Check | `yarn type-check`                  | SDK와 테스트·스크립트의 타입 오류           |
 | Lint       | `yarn lint`                        | ESLint 규칙 위반                            |
+| Examples   | `yarn examples:check`              | 빌드된 패키지 기준 `examples/` 의 타입 오류 |
+| LLM Docs   | `yarn docs:llms:check`             | 소스와 다른 `llms-full.txt`                 |
 | Format     | `yarn format:check`                | Prettier 형식 위반                          |
 | Spec Drift | `yarn specs:drift --strict`        | baseline에 없는 SDK 타입과 공식 스펙의 차이 |
 | Test       | `yarn test`, `yarn test:coverage`  | 단위 테스트 실패 (Node.js 22, 24, 26)       |
@@ -93,7 +97,7 @@ corepack yarn test:maplestory   # test:{game} 목록은 package.json 참고
 corepack yarn test:deep         # 15개 게임 전부, 또는 test:deep maplestory v4 처럼 일부만
 ```
 
-`yarn test:deep` 은 E2E가 대표 필드 몇 개만 보는 한계를 메웁니다. 응답에 예상하지 못한 `null`, 타입에 없는 필드, 응답에 없는 필수 필드, 타입 차이가 있으면 메서드와 경로를 출력합니다. 캐릭터마다 장비·펫·스킬 구성이 달라 드러나는 차이도 달라지므로, 직업·레벨·월드가 다른 캐릭터 몇 명으로 돌려 보는 것이 좋습니다 (`.env` 의 캐릭터 변수를 바꾸거나 같은 이름의 환경변수로 덮어씁니다). 포털 스펙과 다르게 실제 응답에 맞춘 필드는 `specs/drift-baseline.json` 에 근거를 남깁니다.
+`yarn test:deep` 은 E2E가 대표 필드 몇 개만 보는 한계를 메웁니다. 응답에 예상하지 못한 `null`, 타입에 없는 필드, 응답에 없는 필수 필드, 타입 차이가 있으면 메서드와 경로를 출력합니다. E2E가 부르지 않았거나 에러만 받아 응답을 확인하지 못한 공개 메서드도 게임별로 출력합니다. API Key 소유 계정이나 이전 API Key가 필요한 메서드가 있어 실패로 보지는 않습니다. 캐릭터마다 장비·펫·스킬 구성이 달라 드러나는 차이도 달라지므로, 직업·레벨·월드가 다른 캐릭터 몇 명으로 돌려 보는 것이 좋습니다 (`.env` 의 캐릭터 변수를 바꾸거나 같은 이름의 환경변수로 덮어씁니다). 포털 스펙과 다르게 실제 응답에 맞춘 필드는 `specs/drift-baseline.json` 에 근거를 남깁니다.
 
 API 키는 게임마다 따로 발급됩니다. 실 키로 확인한 뒤에는 `src/core/metadata/api-metadata.ts` 의 `lastVerifiedAt` 과 `note` 를 갱신하고, README의 "실서버 검증 현황"과 `docs/why.md` 의 "실서버 검증 내용" 수치도 맞춥니다. 실제 캐릭터명·계정 식별자는 fixture와 문서에 넣지 않습니다.
 

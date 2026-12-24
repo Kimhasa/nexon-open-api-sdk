@@ -50,7 +50,7 @@ export interface StarforceHistoryItem {
   readonly chance_time: string;
   /** 파괴 방지 필드 이벤트 */
   readonly event_field_flag: string;
-  /** 사용 주문서 명 */
+  /** 사용 주문서 및 특수 재화 명 */
   readonly upgrade_item: string;
   /** 프로텍트 실드 */
   readonly protect_shield: string;
@@ -180,15 +180,15 @@ export interface SoulPotentialHistory {
 
 // ─── GET /maplestory/v1/history/cube ─────────────────────────────────────────
 
-/** 큐브 사용 결과 */
+/** 큐브 및 특수 재화 사용 결과 */
 export interface CubeHistoryItem {
-  /** 큐브 히스토리 식별자 */
+  /** 큐브 및 특수 재화 히스토리 식별자 */
   readonly id: string;
   /** 캐릭터 명 */
   readonly character_name: string;
   /** 사용 일시 (KST) */
   readonly date_create: string;
-  /** 사용 큐브 */
+  /** 사용 큐브 및 특수 재화 */
   readonly cube_type: string;
   /** 사용 결과 */
   readonly item_upgrade_result: string;
@@ -198,7 +198,7 @@ export interface CubeHistoryItem {
   readonly item_equipment_part: string;
   /** 장비 레벨 */
   readonly item_level: number;
-  /** 큐브 사용한 장비 */
+  /** 큐브 및 특수 재화 사용한 장비 */
   readonly target_item: string;
   /** 잠재능력 등급 */
   readonly potential_option_grade: string;
@@ -218,12 +218,12 @@ export interface CubeHistoryItem {
   readonly after_additional_potential_option: readonly PotentialOption[];
 }
 
-/** 큐브 사용 결과 조회 응답 */
+/** 큐브 및 특수 재화 사용 결과 조회 응답 */
 export interface CubeHistory {
   /** 결과 건 수 */
   readonly count: number;
   /** 페이징 처리를 위한 cursor (마지막 페이지면 null) */
   readonly next_cursor: string | null;
-  /** 큐브 히스토리 */
+  /** 큐브 및 특수 재화 히스토리 */
   readonly cube_history: readonly CubeHistoryItem[];
 }

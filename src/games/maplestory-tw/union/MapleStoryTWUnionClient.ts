@@ -1,5 +1,5 @@
 import type { HttpClient } from '../../../core/http/HttpClient.js';
-import { ocidDateParams } from '../query-params.js';
+import { formatTaiwanDate, ocidDateParams } from '../query-params.js';
 import type { TWFormatQueryDate } from '../query-params.js';
 import {
   USER_UNION_SHAPE,
@@ -18,7 +18,8 @@ export class MapleStoryTWUnionClient {
 
   constructor(
     private readonly http: HttpClient,
-    private readonly formatDate: TWFormatQueryDate,
+    // 0.2.0 에서 필수였던 인자다. 두 인자로 만든 기존 코드가 계속 동작하도록 선택 인자로 남긴다
+    private readonly formatDate: TWFormatQueryDate = formatTaiwanDate,
   ) {}
 
   /**
@@ -120,6 +121,8 @@ export class MapleStoryTWUnionClient {
    * ```
    */
   async getChampion(params: TWOcidDateRequest): Promise<TWUnionChampion> {
+    // 포털은 이 조회의 date 만 KST 기준이라고 적지만, 같은 응답의 date 는 +08:00(TST)이고 나머지 유니온 조회도
+    // TST 기준이라 UTC+8 로 처리한다. 실제 서버의 기준 시간대는 확인하지 못했다
     const query = ocidDateParams(params, this.formatDate, '2025-12-18');
     return this.http.get<TWUnionChampion>(
       `${MapleStoryTWUnionClient.BASE}/user/union-champion`,

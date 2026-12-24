@@ -11,7 +11,7 @@ import type { BaramYeonOCID, BaramYeonServerName } from './types.js';
  * 포털 스펙: `specs/openapi/baramy/` (https://openapi.nexon.com/ko/game/baramy/)
  *
  * - 게임 데이터는 평균 10분 후 확인 가능합니다.
- * - 2022년 1월 1일 이후 데이터를 조회할 수 있습니다.
+ * - 2022년 1월 1일 이후 데이터를 조회할 수 있습니다. (단, 2022년 1월 이전에 발생한 데이터는 응답 결과에 포함되지 않을 수 있음)
  *
  * @example
  * ```ts
@@ -42,7 +42,8 @@ export class BaramYeonClient extends AbstractGameClient {
    *
    * @param characterName - 조회할 캐릭터 이름
    * @param serverName - 캐릭터가 속한 서버 이름 (`'연'`, `'무휼'`, `'세류'`, `'해명'`, `'낙랑'`, `'하백'`, `'비류'`, `'온조'`)
-   * @throws {NexonBadRequestError} characterName·serverName이 비어 있거나(요청 전 차단) 유효하지 않을 때
+   * @throws {NexonBadRequestError} characterName 또는 serverName이 비어 있을 때 (요청 전 차단)
+   * @throws {NexonNotFoundError} 그 서버에서 캐릭터를 찾을 수 없을 때 (캐릭터 이름과 서버 이름 확인)
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *

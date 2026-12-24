@@ -250,6 +250,43 @@ describe('classifyError', () => {
       expect(err).toBeInstanceOf(NexonServerError);
       expect(err).not.toBeInstanceOf(NexonMaintenanceError);
     });
+
+    it('본문을 읽지 못한 404 → NexonError (base), nexonMessage 는 대체 문구가 아니라 undefined 다', () => {
+      const err = classifyError(404, undefined);
+      expect(err.constructor).toBe(NexonError);
+      expect(err.status).toBe(404);
+      expect(err.code).toBeUndefined();
+      expect(err.nexonMessage).toBeUndefined();
+      // 사람이 읽는 message 에는 대체 문구를 그대로 쓴다
+      expect(err.message).toBe('[404] Unknown error');
+    });
+  });
+
+  it('원문이 없는 OPENAPI00004 도 nexonMessage 는 undefined 다', () => {
+    const payload = { error: { name: 'OPENAPI00004' } } as unknown as Parameters<
+      typeof classifyError
+    >[1];
+    const err = classifyError(400, payload);
+    expect(err).toBeInstanceOf(NexonBadRequestError);
+    expect(err.code).toBe('OPENAPI00004');
+    expect(err.nexonMessage).toBeUndefined();
+    expect(err.message).toContain('[OPENAPI00004] Unknown error');
+  });
+
+  it.each([
+    [400, 'OPENAPI00003'],
+    [400, 'OPENAPI00005'],
+    [400, 'OPENAPI00006'],
+    [400, 'OPENAPI00009'],
+    [400, 'OPENAPI00010'],
+    [403, 'OPENAPI00002'],
+    [429, 'OPENAPI00007'],
+    [500, 'OPENAPI00001'],
+    [503, 'OPENAPI00011'],
+    [418, 'UNKNOWN_CODE'],
+  ])('원문이 없으면 어떤 분류에서도 nexonMessage 가 undefined 다 (%i %s)', (status, name) => {
+    const payload = { error: { name } } as unknown as Parameters<typeof classifyError>[1];
+    expect(classifyError(status, payload).nexonMessage).toBeUndefined();
   });
 
   it('OPENAPI00007 → retryAfterMs 를 담는다', () => {

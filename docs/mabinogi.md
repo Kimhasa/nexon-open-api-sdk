@@ -108,6 +108,8 @@ console.log(byKeyword.auction_item.length);
 - `auction_item`은 판매 중인 매물입니다. `item_count`는 수량, `auction_price_per_unit`은 개당 판매가입니다.
 - `auction_history`는 최근 1시간 거래 내역입니다. `date_auction_buy`로 거래 시각을 확인합니다.
 - `next_cursor`는 조회한 검색의 다음 페이지를 불러오는 값입니다.
+- 인챈트 스크롤 아이템은 "인챈트 스크롤"로 검색한 뒤 아이템 세부 옵션(`item_option[].option_value`)에서 인챈트 스크롤 종류를 확인합니다.
+- 반짝이는 색상의 코드 정보는 제공되지 않습니다.
 
 ### 거대한 외침의 뿔피리
 

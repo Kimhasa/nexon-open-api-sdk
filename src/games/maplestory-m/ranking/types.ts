@@ -73,9 +73,9 @@ export interface MSharenianWaterwayRankingRequest extends MRankingBaseRequest {
 export interface MLevelRankingItem {
   /** 랭킹 조회 기준일 (KST) */
   readonly date: string;
-  /** 랭킹 순위 */
+  /** 전체 월드 랭킹 순위 */
   readonly ranking: number;
-  /** 월드 랭킹 순위 */
+  /** 소속 월드 랭킹 순위 */
   readonly world_ranking: number;
   /** 캐릭터 명 */
   readonly character_name: string;
@@ -101,9 +101,9 @@ export interface MLevelRanking {
 export interface MDojangRankingItem {
   /** 랭킹 조회 기준일 (KST) */
   readonly date: string;
-  /** 랭킹 순위 */
+  /** 전체 월드 랭킹 순위 */
   readonly ranking: number;
-  /** 월드 랭킹 순위 */
+  /** 소속 월드 랭킹 순위 */
   readonly world_ranking: number;
   /** 캐릭터 명 */
   readonly character_name: string;
@@ -113,7 +113,7 @@ export interface MDojangRankingItem {
   readonly character_class: string;
   /** 캐릭터 레벨 */
   readonly character_level: number;
-  /** 무릉도장 층수 */
+  /** 무릉도장 클리어 최고 층 수 */
   readonly dojang_floor: number;
   /** 길드 명. 길드에 가입하지 않은 캐릭터는 null */
   readonly guild_name: string | null;
@@ -129,9 +129,9 @@ export interface MDojangRanking {
 export interface MRootOfTimeRankingItem {
   /** 랭킹 조회 기준일 (KST) */
   readonly date: string;
-  /** 랭킹 순위 */
+  /** 전체 월드 랭킹 순위 */
   readonly ranking: number;
-  /** 월드 랭킹 순위 */
+  /** 소속 월드 랭킹 순위 */
   readonly world_ranking: number;
   /** 캐릭터 명 */
   readonly character_name: string;
@@ -157,9 +157,9 @@ export interface MRootOfTimeRanking {
 export interface MUnionRankingItem {
   /** 랭킹 조회 기준일 (KST) */
   readonly date: string;
-  /** 랭킹 순위 */
+  /** 전체 월드 랭킹 순위 */
   readonly ranking: number;
-  /** 월드 랭킹 순위 */
+  /** 소속 월드 랭킹 순위 */
   readonly world_ranking: number;
   /** 캐릭터 명 */
   readonly character_name: string;
@@ -171,7 +171,7 @@ export interface MUnionRankingItem {
   readonly union_grade: string;
   /** 유니온 등급 아이콘 */
   readonly union_grade_icon: string;
-  /** 유니온 레벨 */
+  /** 유니온 레벨 총합 */
   readonly union_level: number;
   /** 길드 명. 길드에 가입하지 않은 캐릭터는 null */
   readonly guild_name: string | null;
@@ -187,9 +187,9 @@ export interface MUnionRanking {
 export interface MCombatPowerRankingItem {
   /** 랭킹 조회 기준일 (KST) */
   readonly date: string;
-  /** 랭킹 순위 */
+  /** 전체 월드 랭킹 순위 */
   readonly ranking: number;
-  /** 월드 랭킹 순위 */
+  /** 소속 월드 랭킹 순위 */
   readonly world_ranking: number;
   /** 캐릭터 명 */
   readonly character_name: string;
@@ -215,9 +215,9 @@ export interface MCombatPowerRanking {
 export interface MKerningMTowerRankingItem {
   /** 랭킹 조회 기준일 (KST) */
   readonly date: string;
-  /** 랭킹 순위 */
+  /** 전체 월드 랭킹 순위 */
   readonly ranking: number;
-  /** 월드 랭킹 순위 */
+  /** 소속 월드 랭킹 순위 */
   readonly world_ranking: number;
   /** 캐릭터 명 */
   readonly character_name: string;
@@ -255,9 +255,9 @@ export interface MHonorBadge {
 export interface MAchievementRankingItem {
   /** 랭킹 조회 기준일 (KST) */
   readonly date: string;
-  /** 랭킹 순위 */
+  /** 전체 월드 랭킹 순위 */
   readonly ranking: number;
-  /** 월드 랭킹 순위 */
+  /** 소속 월드 랭킹 순위 */
   readonly world_ranking: number;
   /** 캐릭터 명 */
   readonly character_name: string;
@@ -283,9 +283,9 @@ export interface MAchievementRanking {
 export interface MSharenianRankingItem<Score extends string | number = string> {
   /** 랭킹 조회 기준일 (KST) */
   readonly date: string;
-  /** 랭킹 순위 */
+  /** 전체 월드 랭킹 순위 */
   readonly ranking: number;
-  /** 월드 랭킹 순위 */
+  /** 소속 월드 랭킹 순위 */
   readonly world_ranking: number;
   /** 길드 명 */
   readonly guild_name: string;

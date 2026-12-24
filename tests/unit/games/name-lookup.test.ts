@@ -1,7 +1,7 @@
 /**
  * 이름으로 고유 번호를 찾는 메서드가 "없는 이름"을 NexonNotFoundError 로 알리는지 확인한다.
  *
- * 넥슨은 없는 캐릭터·계정 이름에 HTTP 400 + `OPENAPI00004` 를 돌려주고 (14개 게임),
+ * 넥슨은 없는 캐릭터·계정 이름에 HTTP 400 + `OPENAPI00004` 를 돌려주고 (이름 조회가 있는 13개 게임),
  * 메이플스토리·SEA·TW 길드 이름 조회는 HTTP 200 + `{ oguild_id: null }` 을 돌려준다 (2026-11-24 실측).
  */
 import { describe, expect, it } from 'vitest';

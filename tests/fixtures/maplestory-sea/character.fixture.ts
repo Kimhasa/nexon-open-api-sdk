@@ -93,7 +93,7 @@ const equipment = {
   growth_level: 1,
   scroll_upgrade: 'scroll upgrade',
   cuttable_count: 'cuttable count',
-  golden_hammer_flag: '0',
+  golden_hammer_flag: 'false',
   scroll_resilience_count: 'scroll resilience count',
   soul_name: 'soul name',
   soul_option: 'soul option',
@@ -111,7 +111,7 @@ const equipment = {
     jump: 'jump',
   },
   starforce: 'starforce',
-  starforce_scroll_flag: '0',
+  starforce_scroll_flag: 'false',
   item_starforce_option: {
     str: 'str',
     dex: 'dex',
@@ -162,7 +162,8 @@ const presetEquipment: SEAPresetItemEquipment = {
   freestyle_flag: null,
 };
 
-const classEquipment: SEAClassItemEquipment = {
+// 포털 스펙의 필드 이름으로 채운 직업 전용 장비
+const dragonEquipment: SEAClassItemEquipment = {
   ...equipment,
   equipment_slot: 'Dragon Mask',
   scroll_upgradable_count: '2',
@@ -176,6 +177,19 @@ const classEquipment: SEAClassItemEquipment = {
     attack_power: 'attack power',
     magic_power: 'magic power',
   },
+};
+
+// 프리셋 장비의 실제 응답과 같은 필드 이름을 쓰고, 설명과 소울 등이 없는 직업 전용 장비
+const mechanicEquipment: SEAClassItemEquipment = {
+  ...equipment,
+  item_equipment_slot: 'Mechanic Engine',
+  scroll_upgradeable_count: '2',
+  item_description: null,
+  item_gender: null,
+  soul_name: null,
+  soul_option: null,
+  item_exceptional_option: dragonEquipment.item_exceptional_option,
+  freestyle_flag: null,
 };
 
 const cashEquipment: SEACashItemEquipmentItem = {
@@ -195,6 +209,7 @@ const cashEquipment: SEACashItemEquipmentItem = {
   cash_item_label: null,
   cash_item_coloring_prism: null,
   item_gender: null,
+  skills: ['skill name'],
   skill_info: [
     {
       skill_name: 'skill name',
@@ -369,8 +384,8 @@ export const seaCharacterItemEquipmentFixture: SEACharacterItemEquipment = {
         max_mp_rate: 'max mp rate',
         base_equipment_level: 1,
       },
-      potential_option_flag: '0',
-      additional_potential_option_flag: '0',
+      potential_option_flag: 'false',
+      additional_potential_option_flag: 'false',
       potential_option_grade: 'potential option grade',
       additional_potential_option_grade: 'additional potential option grade',
       potential_option_1: 'potential option 1',
@@ -412,7 +427,7 @@ export const seaCharacterItemEquipmentFixture: SEACharacterItemEquipment = {
       growth_level: 1,
       scroll_upgrade: 'scroll upgrade',
       cuttable_count: 'cuttable count',
-      golden_hammer_flag: '0',
+      golden_hammer_flag: 'true',
       scroll_resilience_count: 'scroll resilience count',
       scroll_upgradeable_count: '2',
       soul_name: 'soul name',
@@ -431,7 +446,7 @@ export const seaCharacterItemEquipmentFixture: SEACharacterItemEquipment = {
         jump: 'jump',
       },
       starforce: 'starforce',
-      starforce_scroll_flag: '0',
+      starforce_scroll_flag: 'false',
       item_starforce_option: {
         str: 'str',
         dex: 'dex',
@@ -469,17 +484,17 @@ export const seaCharacterItemEquipmentFixture: SEACharacterItemEquipment = {
     medal_shape_description: null,
     medal_shape_changed_name: 'medal shape changed name',
     medal_shape_changed_icon: 'https://example.test/icon.png',
-    medal_shape_changed_description: 'medal shape changed description',
+    medal_shape_changed_description: null,
   },
-  dragon_equipment: [classEquipment],
-  mechanic_equipment: [classEquipment],
+  dragon_equipment: [dragonEquipment],
+  mechanic_equipment: [mechanicEquipment],
 };
 
 export const seaCharacterCashItemEquipmentFixture: SEACharacterCashItemEquipment = {
   date: '2025-04-21T00:00+08:00',
   character_gender: 'Male',
   character_class: 'Night Lord',
-  character_look_mode: 'character look mode',
+  character_look_mode: '0',
   preset_no: null,
   cash_item_equipment_base: [cashEquipment],
   cash_item_equipment_preset_1: [cashEquipment],
@@ -499,16 +514,16 @@ export const seaCharacterSymbolEquipmentFixture: SEACharacterSymbolEquipment = {
       symbol_name: 'symbol name',
       symbol_icon: 'https://example.test/icon.png',
       symbol_description: 'symbol description',
-      symbol_force: 'symbol force',
+      symbol_force: '30',
       symbol_level: 1,
-      symbol_str: 'symbol str',
-      symbol_dex: 'symbol dex',
-      symbol_int: 'symbol int',
-      symbol_luk: 'symbol luk',
-      symbol_hp: 'symbol hp',
-      symbol_drop_rate: 'symbol drop rate',
-      symbol_meso_rate: 'symbol meso rate',
-      symbol_exp_rate: 'symbol exp rate',
+      symbol_str: '0',
+      symbol_dex: '0',
+      symbol_int: '0',
+      symbol_luk: '300',
+      symbol_hp: '0',
+      symbol_drop_rate: '0',
+      symbol_meso_rate: '0',
+      symbol_exp_rate: '0',
       symbol_growth_count: 1,
       symbol_require_growth_count: 1,
     },
@@ -683,17 +698,33 @@ export const seaCharacterPetEquipmentFixture: SEACharacterPetEquipment = {
   pet_1_date_expire: '2023-12-21T17:00+08:00',
   pet_1_appearance: 'pet 1 appearance',
   pet_1_appearance_icon: 'https://example.test/icon.png',
-  pet_2_name: null,
-  pet_2_nickname: null,
-  pet_2_icon: null,
-  pet_2_description: null,
-  pet_2_equipment: null,
-  pet_2_auto_skill: null,
-  pet_2_pet_type: null,
-  pet_2_skill: null,
-  pet_2_date_expire: null,
-  pet_2_appearance: null,
-  pet_2_appearance_icon: null,
+  // 펫은 있지만 펫 장비를 착용하지 않은 칸
+  pet_2_name: 'Example Pet 2',
+  pet_2_nickname: 'Example Companion 2',
+  pet_2_icon: 'https://example.test/icon.png',
+  pet_2_description: 'pet 2 description',
+  pet_2_equipment: {
+    item_name: null,
+    item_icon: null,
+    item_description: null,
+    item_option: [],
+    scroll_upgrade: 0,
+    scroll_upgradable: 0,
+    item_shape: null,
+    item_shape_icon: null,
+  },
+  pet_2_auto_skill: {
+    skill_1: 'Example Buff Skill',
+    skill_1_icon: 'https://example.test/icon.png',
+    skill_2: null,
+    skill_2_icon: null,
+  },
+  pet_2_pet_type: 'pet 2 pet type',
+  pet_2_skill: ['pet 2 skill'],
+  pet_2_date_expire: '2023-12-21T17:00+08:00',
+  pet_2_appearance: 'pet 2 appearance',
+  pet_2_appearance_icon: 'https://example.test/icon.png',
+  // 펫을 장착하지 않은 칸
   pet_3_name: null,
   pet_3_nickname: null,
   pet_3_icon: null,
@@ -710,12 +741,21 @@ export const seaCharacterPetEquipmentFixture: SEACharacterPetEquipment = {
 export const seaCharacterSkillFixture: SEACharacterSkill = {
   date: '2025-04-21T00:00+08:00',
   character_class: 'Night Lord',
-  character_skill_grade: null,
+  character_skill_grade: '6',
   character_skill: [
     {
-      skill_name: 'skill name',
+      skill_name: 'Example Skill',
       skill_description: 'skill description',
       skill_level: 1,
+      skill_effect: 'skill effect',
+      skill_effect_next: 'skill effect next',
+      skill_icon: 'https://example.test/icon.png',
+    },
+    // 다음 레벨이 없는 스킬
+    {
+      skill_name: 'Example Mastered Skill',
+      skill_description: 'skill description',
+      skill_level: 30,
       skill_effect: 'skill effect',
       skill_effect_next: null,
       skill_icon: 'https://example.test/icon.png',
@@ -795,20 +835,31 @@ export const seaCharacterLinkSkillFixture: SEACharacterLinkSkill = {
 
 export const seaCharacterVMatrixFixture: SEACharacterVMatrix = {
   date: '2025-04-21T00:00+08:00',
-  character_class: null,
+  character_class: 'Night Lord',
   character_v_core_equipment: [
     {
-      slot_id: 'slot id',
-      slot_level: 1,
+      slot_id: '0',
+      slot_level: 5,
+      v_core_name: 'Example Boost Node',
+      v_core_type: 'Boost Node',
+      v_core_level: 25,
+      v_core_skill_1: 'Example Skill 1',
+      v_core_skill_2: 'Example Skill 2',
+      v_core_skill_3: 'Example Skill 3',
+    },
+    // 코어를 장착하지 않은 슬롯
+    {
+      slot_id: '1',
+      slot_level: 0,
       v_core_name: null,
       v_core_type: null,
-      v_core_level: 1,
+      v_core_level: 0,
       v_core_skill_1: null,
       v_core_skill_2: null,
       v_core_skill_3: null,
     },
   ],
-  character_v_matrix_remain_slot_upgrade_point: null,
+  character_v_matrix_remain_slot_upgrade_point: 1,
 };
 
 export const seaCharacterHexaMatrixFixture: SEACharacterHexaMatrix = {

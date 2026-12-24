@@ -9,7 +9,7 @@
  * TFD_LANGUAGE 로 메타데이터 언어를 바꿀 수 있다 (기본값 ko).
  */
 import 'dotenv/config';
-import { NexonClient, TFD_LANGUAGE_CODES } from '../src/index.js';
+import { NexonClient, TFD_LANGUAGE_CODES, maskIdentifiers } from '../src/index.js';
 import type { TfdLanguageCode, TfdOuid } from '../src/index.js';
 
 const apiKey = process.env['NEXON_TFD_API_KEY'];
@@ -25,7 +25,14 @@ if (LANGUAGE === undefined) {
 const language: TfdLanguageCode = LANGUAGE;
 
 // 메타데이터는 키를 검증하지 않으므로 키가 없어도 자리표시자로 클라이언트를 만든다
-const client = new NexonClient({ apiKey: apiKey || 'no-api-key' });
+const client = new NexonClient({
+  apiKey: apiKey || 'no-api-key',
+  responseValidation: true,
+  logger: {
+    onResponseShapeMismatch: (mismatch) =>
+      console.warn({ ...mismatch, url: maskIdentifiers(mismatch.url) }),
+  },
+});
 const tfd = client.firstDescendant;
 
 let passed = 0;

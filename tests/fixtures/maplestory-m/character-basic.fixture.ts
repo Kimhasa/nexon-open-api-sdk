@@ -12,5 +12,5 @@ export const mCharacterBasicFixture: MCharacterBasic = {
   character_exp: 12345678,
   character_exp_rate: '45.67',
   character_level: 250,
-  character_image: 'https://open.api.nexon.com/static/maplestorym/Character/test.png',
+  character_image: 'https://open.api.nexon.com/static/maplestorym/character/code/ABCDEFG',
 };

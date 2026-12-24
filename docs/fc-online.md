@@ -27,21 +27,31 @@ try {
   const basic = await fc.getBasic(ouid);
   const maxDivisions = await fc.getMaxDivision(ouid);
 
-  // 3. 숫자를 이름으로 바꿀 이름표
-  const [matchTypes, divisions] = await Promise.all([fc.getMatchTypeMeta(), fc.getDivisionMeta()]);
+  // 3. 숫자를 이름으로 바꿀 이름표. 등급 이름표는 공식경기용과 볼타용이 따로 있다
+  const [matchTypes, divisions, voltaDivisions] = await Promise.all([
+    fc.getMatchTypeMeta(),
+    fc.getDivisionMeta(),
+    fc.getDivisionVoltaMeta(),
+  ]);
   const matchName = new Map(matchTypes.map((m) => [m.matchtype, m.desc]));
   const divisionName = new Map(divisions.map((d) => [d.divisionId, d.divisionName]));
+  const voltaDivisionName = new Map(voltaDivisions.map((d) => [d.divisionId, d.divisionName]));
+  // 볼타 매치 종류 번호: 볼타 친선, 볼타 공식, 볼타 AI대전, 볼타 커스텀
+  const voltaMatchTypes = new Set([204, 214, 224, 234]);
 
   console.log(`${basic.nickname} (Lv.${basic.level})`);
   for (const d of maxDivisions) {
     const match = matchName.get(d.matchType) ?? `매치 ${d.matchType}`;
-    const division = divisionName.get(d.division) ?? `등급 ${d.division}`;
+    // 등급 번호가 같아도 이름이 다르다. 예: 2000은 공식경기에서 월드클래스1, 볼타에서 내셔널 스타1부
+    const names = voltaMatchTypes.has(d.matchType) ? voltaDivisionName : divisionName;
+    const division = names.get(d.division) ?? `등급 ${d.division}`;
     console.log(`${match} 최고 등급: ${division} (${d.achievementDate.slice(0, 10)})`);
   }
   // 출력 예시
   // 닉네임 (Lv.1500)
   // 공식경기 최고 등급: 월드클래스1 (2026-08-15)
   // 감독모드 최고 등급: 프로1 (2026-05-02)
+  // 볼타 공식 최고 등급: 내셔널 스타1부 (2026-03-11)
 } catch (err) {
   if (err instanceof NexonNotFoundError) {
     console.log('그런 구단주가 없습니다. 닉네임을 다시 확인해 주세요.');
@@ -142,14 +152,26 @@ console.log(official?.division); // 등급 번호. 기록이 없으면 undefined
 ### 데이터 반영 시점
 
 - **매시 정각에 두 시간 전까지의 경기 데이터가 갱신됩니다.** 예를 들어 오후 3시 5분에 조회하면 오후 1시까지의 기록이 나옵니다. 방금 끝난 경기는 바로 보이지 않습니다.
-- **시각은 모두 UTC입니다.** `matchDate`, `tradeDate`, `achievementDate`는 한국 시간보다 9시간 늦게 표시되므로 화면에 보여 줄 때 한국 시간으로 바꾸세요.
+- **시각은 모두 UTC입니다.** `matchDate`, `tradeDate`, `achievementDate`와 랭커 기록의 `createDate`는 한국 시간보다 9시간 늦게 표시되므로 화면에 보여 줄 때 한국 시간으로 바꿔 주세요. 넥슨 문서의 예시(`2023-10-29T12:22:48`)처럼 문자열 끝에 `Z`가 없으면 `new Date()`에 그대로 넣을 때 실행 환경의 현지 시각으로 읽혀서, 한국에서는 9시간이 어긋납니다. 아래처럼 UTC로 읽은 다음 한국 시간으로 바꿉니다. 문자열 앞 10자만 잘라 쓰면 UTC 기준 날짜입니다.
+
+```js
+// 넥슨이 준 UTC 시각을 한국 시간으로 바꿔 보여 준다
+function toKoreaTime(utcText) {
+  // 끝에 Z 나 +09:00 같은 표기가 없을 때만 Z 를 붙여 UTC 로 읽는다
+  const hasOffset = /(Z|[+-]\d\d:?\d\d)$/.test(utcText);
+  const date = new Date(hasOffset ? utcText : `${utcText}Z`);
+  return date.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+}
+
+console.log(toKoreaTime('2023-10-29T12:22:48')); // 2023. 10. 29. 오후 9:22:48
+```
 
 ### 주의할 점
 
 - `getTradeList()`는 API Key를 발급한 넥슨 계정 본인의 이적시장 거래 기록만 조회합니다.
 - **한 번에 100개까지.** `getMatchList()`, `getTradeList()`는 `limit`(최대 100)과 `offset`(건너뛸 개수)으로 나눠 받습니다. 다음 100개는 `offset: 100` 입니다.
 - **상대 기록이 없을 수 있습니다.** 매치 통계가 만들어지기 전에 상대가 경기를 종료하면 `matchInfo`에 상대 구단주가 빠질 수 있습니다.
-- **랭커 기록은 한 번에 50명 이내로.** `getRankerStats()`에 선수를 너무 많이 넣으면 넥슨 서버가 요청을 거절할 수 있습니다.
+- **랭커 기록은 한 번에 50명 이내로.** `getRankerStats()`에 선수를 너무 많이 넣으면 넥슨 서버가 요청을 거절할 수 있습니다 (HTTP 413, `NexonError`). `players`에는 JSON 문자열이 아니라 `{ id, po }` 배열을 그대로 넣습니다. 인코딩은 SDK가 처리합니다.
 - **선수 이미지는 없는 선수도 있습니다.** 아래 [선수 이미지](#선수-이미지)를 참고해 주세요.
 - **현재 시즌 번호는 숫자로 반환합니다.** 넥슨은 `getSeasonMeta()`의 시즌 번호를 문자열(`"202606"`)로 주지만, 경기 기록의 `seasonId`와 바로 비교할 수 있도록 SDK가 숫자(`202606`)로 바꿔 `seasonId`에 담습니다. 경기 기록의 `seasonId`가 이 목록에 없으면 EA 리그 경기로 구분할 수 있습니다.
 - **필수 값이 비어 있으면 요청을 보내지 않습니다.** 빈 닉네임, 잘못된 `tradetype` 등은 `NexonBadRequestError`로 바로 알려 줍니다.
@@ -157,7 +179,7 @@ console.log(official?.division); // 등급 번호. 기록이 없으면 undefined
 ### 더 이상 권장하지 않는 메서드
 
 - **`getAllMatchList()` — 쓸 수 없습니다.** 모든 구단주의 경기 목록을 주던 기능으로, 넥슨이 2026년 7월 7일에 제공을 끝냈습니다 ([넥슨 공지](https://openapi.nexon.com/support/notice/3495136/)). 호출하면 경고가 뜨고 넥슨 서버가 오류를 돌려줍니다. 구단주별 경기 목록은 `getMatchList({ ouid, matchtype })`로 받으세요.
-- **`getSeasonIdMeta()`는 `getClassMeta()`로 바꿔 주세요.** 이름과 달리 공식경기 시즌이 아니라 선수 클래스 목록을 예전 형식으로 주던 기능입니다. 넥슨이 2026년 11월 19일 이후 제공을 끝낸다고 공지했습니다 ([넥슨 공지](https://openapi.nexon.com/ko/game/fconline/?id=3)). 2026년 12월 현재 넥슨 문서에서도 이 경로가 빠졌습니다. 2026년 12월 24일에 확인했을 때 파일은 아직 응답했지만, 제공 종료가 공지된 만큼 언제까지 응답할지는 알 수 없습니다. 클래스 이름과 아이콘은 `getClassMeta()`, 공식경기의 현재 시즌은 `getSeasonMeta()` 입니다.
+- **`getSeasonIdMeta()`는 `getClassMeta()`로 바꿔 주세요.** 이름과 달리 공식경기 시즌이 아니라 선수 클래스 목록을 예전 형식으로 주던 기능입니다. 넥슨이 2026년 11월 19일 이후 제공을 끝낸다고 문서에서 안내했고, 2026년 12월 현재는 넥슨 문서에서 이 경로 자체가 빠졌습니다. 2026년 12월 24일에 확인했을 때 파일은 아직 응답했지만, 제공 종료가 안내된 만큼 언제까지 응답할지는 알 수 없습니다. 클래스 이름과 아이콘은 `getClassMeta()`, 공식경기의 현재 시즌은 `getSeasonMeta()` 입니다.
 
 ## 카테고리별 사용법
 
@@ -187,12 +209,30 @@ for (const matchId of matchIds) {
 
 - `matchDetail.matchResult` — `"승"`, `"무"`, `"패"`
 - `matchDetail.matchEndType` — `0` 정상 종료, `1` 몰수승, `2` 몰수패
-- `matchDetail.possession` 점유율, `matchDetail.offsideCount` 오프사이드 수, `matchDetail.averageRating` 경기 평점, `matchDetail.controller` 조작 방식(`"keyboard"`, `"pad"` 등)
+- `matchDetail.possession` 점유율, `matchDetail.offsideCount` 오프사이드 수, `matchDetail.averageRating` 경기 평점, `matchDetail.controller` 조작 방식(넥슨 문서 표기로 `keyboard`, `pad`, `etc` 중 하나)
 - `shoot.goalTotalDisplay` — 경기 결과 화면에 표시되는 골 수. `shoot.shootTotal`, `shoot.effectiveShootTotal`은 슛·유효슛 수
 - `pass.passTry` / `pass.passSuccess`, `defence.tackleTry` / `defence.tackleSuccess` — 패스·태클 시도와 성공
 - `player[]` — 출전 선수. `spId` 선수 카드 번호, `spPosition` 포지션 번호, `spGrade` 강화 등급, `status.spRating` 평점, `status.goal`·`status.assist`, `status.ballPossesionSuccess` 볼 소유 성공 수
 - `shootDetail[]` — 슛 하나하나의 위치(`x`, `y`), 결과(`result`: `1` 유효슛, `2` 빗나감, `3` 골), 어시스트 선수 카드 번호(`assistSpId`, 없으면 `-1`). 슛 차트를 그릴 때 씁니다. 슛 시각 `goalTime`은 전·후반이 섞인 값이라 에디터의 필드 설명에 있는 규칙대로 풀어야 합니다.
 - `division` — 경기 당시 등급 번호 (없을 수 있음)
+- `ouid`: 그 구단주의 계정 식별자입니다. 상대 구단주의 정보나 기록을 이어서 조회할 때 `getBasic()`, `getMaxDivision()`, `getMatchList()`에 넣습니다.
+
+TypeScript에서는 `matchInfo[].ouid`의 타입이 `string`이라 `OUID`를 받는 메서드에 바로 넣을 수 없습니다. 아래처럼 `as OUID`로 바꿔 넣어 주세요. JavaScript에서는 그대로 넣으면 됩니다.
+
+```ts
+import type { OUID } from 'nexon-open-api';
+
+// 최근 공식경기 한 판의 상대 구단주가 세운 역대 최고 등급
+const [matchId] = await client.fcOnline.getMatchList({ ouid, matchtype: 50, limit: 1 });
+if (matchId) {
+  const detail = await client.fcOnline.getMatchDetail(matchId);
+  const opponent = detail.matchInfo.find((info) => info.ouid !== ouid);
+  if (opponent) {
+    const opponentDivisions = await client.fcOnline.getMaxDivision(opponent.ouid as OUID);
+    console.log(opponent.nickname, opponentDivisions);
+  }
+}
+```
 
 ### 이적시장 거래 기록
 
@@ -277,7 +317,7 @@ client.fcOnline.getPlayerImageUrl(167680); // pid 로 만든 주소
 client.fcOnline.getActionShotUrl(272167135); // 액션샷
 ```
 
-**이미지는 선수에 따라 spid 주소와 pid 주소 중 한쪽에만 있습니다.** 없는 쪽은 넥슨 이미지 서버가 403(AccessDenied)을 돌려줍니다 (2026-11-24 확인: 6명 중 얼굴 이미지 5명, 액션샷 2명만 존재). 그래서 spid 주소를 먼저 시도하고, 안 되면 pid 주소로, 그것도 없으면 기본 이미지로 바꾸세요.
+**선수에 따라 이미지가 없는 주소가 있습니다.** 이미지가 없는 주소는 넥슨 이미지 서버가 403(AccessDenied)을 돌려줍니다 (2026-11-24에 선수 6명의 주소를 하나씩 확인했을 때 얼굴 이미지는 5명, 액션샷은 2명만 열렸습니다). spid 주소를 먼저 시도하고, 열리지 않으면 pid 주소로, 둘 다 열리지 않으면 기본 이미지로 바꿔 주세요.
 
 ```js
 // 열리는 이미지 주소를 찾는다. 둘 다 없으면 null

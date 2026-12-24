@@ -15,7 +15,7 @@ import type { HeroesOCID } from './types.js';
  * 포털 스펙: `specs/openapi/heroes/` (https://openapi.nexon.com/ko/game/heroes/)
  *
  * - 캐릭터·메타·거래소·랭킹 API는 V2(`/heroes/v2/...`), 공지 API는 V1(`/heroes/v1/...`) 입니다.
- * - 게임 데이터는 평균 10분 뒤 반영되며, 2022년 1월 1일 이후 데이터를 조회할 수 있습니다.
+ * - 게임 데이터는 평균 10분 뒤 반영되며, 2022년 1월 1일 이후 데이터를 조회할 수 있습니다. (단, 2022년 1월 이전에 발생한 데이터는 응답 결과에 포함되지 않을 수 있음)
  *
  * @example
  * ```ts

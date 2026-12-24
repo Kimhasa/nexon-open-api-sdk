@@ -24,6 +24,9 @@
 | 소울                            | `soul_name`, `soul_option`          | 문자열, 없으면 `null`                            | —                                                       |
 
 - 장비 프리셋 1~3번은 `item_equipment_preset_1`~`3`에 같은 모양으로 들어 있습니다. 도우미에 그대로 넣을 수 있습니다.
+- 에반의 드래곤 장비와 메카닉 장비, 연무장 `battlePractice.getCharacterInfo()`의 `item_object.item_equipment_object.item_equipment`도 도우미에 넣을 수 있습니다.
+- `sumItemTotalOptions()`와 `getItemStarforce()`는 MapleStorySEA와 MapleStoryTaiwan 장비에도 쓸 수 있습니다. 잠재능력 문구를 읽는 `parseItemOption()`과 `summarizeItemOptions()`는 메이플스토리의 한국어 문구 기준입니다.
+- 메이플스토리M 장비는 옵션이 목록으로 와서 넣을 수 없습니다. 넣으면 `NexonBadRequestError`로 알려 줍니다.
 - 최종 옵션(`item_total_option`)에는 잠재능력이 들어 있지 않습니다. 잠재능력은 따로 합산합니다.
 
 ## 잠재능력 한 줄 읽기 — `parseItemOption()`
@@ -141,7 +144,7 @@ try {
 
 - **`total`은 단순 합입니다.** 몬스터 방어율 무시는 게임에서 단순 합으로 적용되지 않습니다. 이런 옵션은 합치기 전 수치 목록 `values` (예: `[40, 30]`)로 직접 계산하세요. `sumItemTotalOptions()`의 `ignore_monster_armor`도 같은 이유로 표시용 값입니다.
 - **같은 이름이라도 단위가 다르면 다른 줄입니다.** `STR %`, `STR`(고정 수치), `9레벨 당 STR`은 각각 따로 합산됩니다.
-- **장착 중인 장비만 셉니다.** 칭호(`title`), 펫 장비, 심볼, 세트 효과는 다른 응답에 있습니다 (아래 "재료를 더 모으려면").
+- **장착 중인 장비만 셉니다.** 칭호는 같은 응답의 `title`에 따로 들어 있고 `item_equipment[]`에는 없습니다. 펫 장비, 심볼, 세트 효과는 다른 응답에 있습니다 (아래 "재료를 더 모으려면").
 
 ## 환산 공식은 왜 SDK에 없나요
 
@@ -163,6 +166,7 @@ try {
 | --------------------------- | ---------------------------------------- |
 | 캐릭터 정보창의 스탯·전투력 | `character.getStat({ ocid })`            |
 | 심볼 (아케인·어센틱)        | `character.getSymbolEquipment({ ocid })` |
+| 펫 장비                     | `character.getPetEquipment({ ocid })`    |
 | 세트 효과                   | `character.getSetEffect({ ocid })`       |
 | 하이퍼 스탯                 | `character.getHyperStat({ ocid })`       |
 | 어빌리티                    | `character.getAbility({ ocid })`         |
@@ -175,17 +179,17 @@ try {
 
 개발 단계의 호출 허용량은 **초당 5건, 1일 1,000건**이며 서비스 단계는 **초당 500건, 1일 20,000,000건**입니다(2026년 11월 24일 넥슨 안내 기준).
 
-| 화면                            | NEXON Open API 호출량                          | 개발 단계의 1일 조회 가능 캐릭터 수 |
-| ------------------------------- | ---------------------------------------------- | ----------------------------------- |
-| 장비 옵션 합계만 (위 완성 예제) | 2 (캐릭터 식별자(ocid) 1건 + 장비 1)           | 500명                               |
-| 위 표의 재료 9종까지 모두       | 11 (캐릭터 식별자(ocid) 1건 + 장비 1 + 재료 9) | 약 90명                             |
+| 화면                            | NEXON Open API 호출량                           | 개발 단계의 1일 조회 가능 캐릭터 수 |
+| ------------------------------- | ----------------------------------------------- | ----------------------------------- |
+| 장비 옵션 합계만 (위 완성 예제) | 2 (캐릭터 식별자(ocid) 1건 + 장비 1)            | 500명                               |
+| 위 표의 재료 10종까지 모두      | 12 (캐릭터 식별자(ocid) 1건 + 장비 1 + 재료 10) | 약 83명                             |
 
 도우미 함수(`parseItemOption`, `summarizeItemOptions`, `sumItemTotalOptions`, `getItemStarforce`)는 API를 호출하지 않으므로 호출량에 포함되지 않습니다. 프리셋 1~3번도 장비 응답 한 번에 함께 오므로, 프리셋끼리 비교하는 데 호출이 더 들지 않습니다.
 
 ### 호출 허용량에 맞게 설계하기
 
 - **캐시를 먼저 만듭니다.** 메이플스토리 데이터는 게임에서 바뀐 뒤 평균 15분 뒤에 조회되므로, 같은 캐릭터를 15분 안에 다시 조회해도 대부분 같은 답이 옵니다.
-- **개발 단계에서는 동시 요청을 5건 이내로 제한합니다.** 재료 11종을 `Promise.all`로 동시에 조회하면 초당 호출 허용량을 초과합니다. 아래 예제처럼 요청을 나누어 보냅니다.
+- **개발 단계에서는 동시 요청을 5건 이내로 제한합니다.** 장비와 재료 10종을 `Promise.all`로 동시에 조회하면 초당 호출 허용량을 초과합니다. 아래 예제처럼 요청을 묶음으로 나누고 묶음 사이에 1초를 기다립니다.
 - **없는 캐릭터는 다시 조회하지 않습니다.** `NexonNotFoundError`는 다시 불러도 결과가 같습니다. 호출량 초과는 SDK가 간격을 두고 자동으로 다시 시도한 뒤에도 실패할 때만 `NexonRateLimitError`로 알려 줍니다.
 - **캐릭터 식별자(ocid)를 드러내지 않습니다.** 캐시 키, 파일 이름, 로그, 웹페이지 주소에 OCID 원문을 넣지 않습니다. 아래 예제는 캐릭터 이름을 캐시 키로 씁니다.
 - **파일이나 DB에 오래 저장한다면 받은 시각을 함께 남기고 30일 안에 다시 받습니다** (넥슨의 데이터 갱신 의무).
@@ -205,13 +209,14 @@ async function getMaterials(characterName) {
 
   const ocid = await client.maplestory.getOcid(characterName);
 
-  // 1초에 5건을 넘지 않게 두 묶음으로 나눠 부른다
+  // 식별자 1건과 아래 4건으로 1초 5건을 채운다. 나머지는 1초를 기다린 뒤 부른다
   const [equip, stat, symbol, setEffect] = await Promise.all([
     client.maplestory.character.getItemEquipment({ ocid }),
     client.maplestory.character.getStat({ ocid }),
     client.maplestory.character.getSymbolEquipment({ ocid }),
     client.maplestory.character.getSetEffect({ ocid }),
   ]);
+  await new Promise((resolve) => setTimeout(resolve, 1000));
   const [hyperStat, ability, raider] = await Promise.all([
     client.maplestory.character.getHyperStat({ ocid }),
     client.maplestory.character.getAbility({ ocid }),

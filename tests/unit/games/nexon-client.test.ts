@@ -66,6 +66,31 @@ describe('NexonClient', () => {
     expect(client).toBeInstanceOf(NexonClient);
   });
 
+  it('값이 undefined 인 선택 옵션은 생략한 것과 같다 (exactOptionalPropertyTypes)', () => {
+    // 환경변수에서 읽은 값처럼 undefined 일 수 있는 값을 그대로 넘기는 경우다.
+    // 옵션 타입에 `| undefined` 가 빠지면 이 호출이 타입 검사(tsconfig.test.json)에서 실패한다
+    const fromEnv: { timeoutMs?: number; debug?: boolean } = {};
+    const client = new NexonClient({
+      apiKey: 'test-key',
+      timeoutMs: fromEnv.timeoutMs,
+      maxRetries: undefined,
+      retryBaseDelayMs: undefined,
+      debug: fromEnv.debug,
+      logger: undefined,
+      responseValidation: undefined,
+    });
+    expect(client).toBeInstanceOf(NexonClient);
+  });
+
+  it.each([undefined, null])(
+    '옵션 객체가 %s 이면 TypeError 가 아니라 입력 오류를 던진다',
+    (options) => {
+      const create = (): NexonClient => new NexonClient(options as unknown as { apiKey: string });
+      expect(create).toThrow(NexonBadRequestError);
+      expect(create).toThrow('API Key가 비어 있습니다');
+    },
+  );
+
   describe.each(GAME_GETTERS)('$property getter', ({ property, ClientClass }) => {
     it('게임 클라이언트 인스턴스를 반환한다', () => {
       const client = new NexonClient({ apiKey: 'test-key' });

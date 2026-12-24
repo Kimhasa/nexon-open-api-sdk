@@ -120,10 +120,10 @@ export interface CashshopNoticeDetail {
   readonly contents: string;
   /** 공지 등록일(시) (KST) */
   readonly date: string;
-  /** 판매 시작일(시) (KST) */
-  readonly date_sale_start: string;
-  /** 판매 종료일(시) (KST) */
-  readonly date_sale_end: string;
+  /** 판매 시작일(시) (KST). 상시 판매면 null 일 수 있다 (목록 응답은 2026-11-24 실측, 상세 응답은 실 API 확인 전) */
+  readonly date_sale_start: string | null;
+  /** 판매 종료일(시) (KST). 상시 판매면 null 일 수 있다 (목록 응답은 2026-11-24 실측, 상세 응답은 실 API 확인 전) */
+  readonly date_sale_end: string | null;
   /** 상시 판매 여부 ("true": 상시) */
   readonly ongoing_flag: string;
 }

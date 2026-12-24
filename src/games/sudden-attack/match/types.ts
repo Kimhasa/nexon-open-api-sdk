@@ -1,5 +1,6 @@
 import type { SuddenAttackOuid } from '../types.js';
 
+/** 매치 목록 조회에 넣는 게임 모드 목록. */
 export const SUDDEN_ATTACK_MATCH_MODES = [
   '개인전',
   '데스매치',
@@ -9,6 +10,7 @@ export const SUDDEN_ATTACK_MATCH_MODES = [
 
 export type SuddenAttackMatchMode = (typeof SUDDEN_ATTACK_MATCH_MODES)[number];
 
+/** 매치 목록 조회에 넣는 매치 유형 목록. */
 export const SUDDEN_ATTACK_MATCH_TYPES = [
   '일반전',
   '클랜전',

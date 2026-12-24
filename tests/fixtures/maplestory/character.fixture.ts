@@ -21,6 +21,7 @@ import type {
   CharacterSymbolEquipment,
   CharacterSymbolInfo,
   CharacterVMatrix,
+  ClassItemEquipment,
   PetLookSlot,
   SymbolAuthenticSpectrum,
   WorldSharePetEquipmentPreset,
@@ -49,7 +50,7 @@ export const characterStatFixture: CharacterStat = {
 export const characterHyperStatFixture: CharacterHyperStat = {
   date: '2023-12-21T00:00+09:00',
   character_class: '아크메이지(불,독)',
-  use_preset_no: '10',
+  use_preset_no: '1',
   use_available_hyper_stat: 1,
   hyper_stat_preset_1: [
     {
@@ -140,6 +141,128 @@ export const characterAbilityFixture: CharacterAbility = {
       },
     ],
   },
+};
+
+/**
+ * 에반 드래곤 장비, 메카닉 장비 한 개. 포털 스펙의 원소 필드만 채웠다.
+ * 스펙에는 잠재능력과 소울 잠재능력 필드가 없고, 슬롯과 남은 업그레이드 횟수는 `equipment_slot`, `scroll_upgradable_count` 로 적혀 있다.
+ */
+const classItemEquipmentFixture: ClassItemEquipment = {
+  item_equipment_part: '샘플',
+  equipment_slot: '10',
+  item_name: '샘플 장비',
+  item_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+  item_description: null,
+  item_shape_name: '샘플 장비 외형',
+  item_shape_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
+  item_gender: null,
+  item_total_option: {
+    str: '10',
+    dex: '10',
+    int: '10',
+    luk: '10',
+    max_hp: '10',
+    max_mp: '10',
+    attack_power: '10',
+    magic_power: '10',
+    armor: '10',
+    speed: '10',
+    jump: '10',
+    boss_damage: '10',
+    ignore_monster_armor: '10',
+    all_stat: '10',
+    damage: '10',
+    equipment_level_decrease: 10,
+    max_hp_rate: '10',
+    max_mp_rate: '10',
+  },
+  item_base_option: {
+    str: '10',
+    dex: '10',
+    int: '10',
+    luk: '10',
+    max_hp: '10',
+    max_mp: '10',
+    attack_power: '10',
+    magic_power: '10',
+    armor: '10',
+    speed: '10',
+    jump: '10',
+    boss_damage: '10',
+    ignore_monster_armor: '10',
+    all_stat: '10',
+    max_hp_rate: '10',
+    max_mp_rate: '10',
+    base_equipment_level: 10,
+  },
+  equipment_level_increase: 10,
+  item_exceptional_option: {
+    str: '10',
+    dex: '10',
+    int: '10',
+    luk: '10',
+    max_hp: '10',
+    max_mp: '10',
+    attack_power: '10',
+    magic_power: '10',
+  },
+  item_add_option: {
+    str: '10',
+    dex: '10',
+    int: '10',
+    luk: '10',
+    max_hp: '10',
+    max_mp: '10',
+    attack_power: '10',
+    magic_power: '10',
+    armor: '10',
+    speed: '10',
+    jump: '10',
+    boss_damage: '10',
+    damage: '10',
+    all_stat: '10',
+    equipment_level_decrease: 10,
+  },
+  growth_exp: 123456,
+  growth_level: 10,
+  scroll_upgrade: '8',
+  cuttable_count: '255',
+  golden_hammer_flag: '1',
+  scroll_resilience_count: '0',
+  scroll_upgradable_count: '0',
+  soul_name: null,
+  soul_option: null,
+  item_etc_option: {
+    str: '10',
+    dex: '10',
+    int: '10',
+    luk: '10',
+    max_hp: '10',
+    max_mp: '10',
+    attack_power: '10',
+    magic_power: '10',
+    armor: '10',
+    speed: '10',
+    jump: '10',
+  },
+  starforce: '10',
+  starforce_scroll_flag: '0',
+  item_starforce_option: {
+    str: '10',
+    dex: '10',
+    int: '10',
+    luk: '10',
+    max_hp: '10',
+    max_mp: '10',
+    attack_power: '10',
+    magic_power: '10',
+    armor: '10',
+    speed: '10',
+    jump: '10',
+  },
+  special_ring_level: 0,
+  date_expire: null,
+  freestyle_flag: '0',
 };
 
 /** GET /maplestory/v1/character/item-equipment — 포털 스펙 스키마로 합성한 응답 */
@@ -243,7 +366,7 @@ export const characterItemEquipmentFixture: CharacterItemEquipment = {
       },
       growth_exp: 123456,
       growth_level: 10,
-      scroll_upgrade: '레전드리',
+      scroll_upgrade: '8',
       cuttable_count: '10',
       golden_hammer_flag: '1',
       scroll_resilience_count: '10',
@@ -252,7 +375,7 @@ export const characterItemEquipmentFixture: CharacterItemEquipment = {
       soul_option: '공격력 +10',
       soul_pad: '10',
       soul_mad: '10',
-      soul_active: '샘플',
+      soul_active: '1',
       item_etc_option: {
         str: '10',
         dex: '10',
@@ -381,7 +504,7 @@ export const characterItemEquipmentFixture: CharacterItemEquipment = {
       },
       growth_exp: 123456,
       growth_level: 10,
-      scroll_upgrade: '레전드리',
+      scroll_upgrade: '8',
       cuttable_count: '10',
       golden_hammer_flag: '1',
       scroll_resilience_count: '10',
@@ -390,7 +513,7 @@ export const characterItemEquipmentFixture: CharacterItemEquipment = {
       soul_option: '공격력 +10',
       soul_pad: '10',
       soul_mad: '10',
-      soul_active: '샘플',
+      soul_active: '1',
       item_etc_option: {
         str: '10',
         dex: '10',
@@ -519,7 +642,7 @@ export const characterItemEquipmentFixture: CharacterItemEquipment = {
       },
       growth_exp: 123456,
       growth_level: 10,
-      scroll_upgrade: '레전드리',
+      scroll_upgrade: '8',
       cuttable_count: '10',
       golden_hammer_flag: '1',
       scroll_resilience_count: '10',
@@ -528,7 +651,7 @@ export const characterItemEquipmentFixture: CharacterItemEquipment = {
       soul_option: null,
       soul_pad: '10',
       soul_mad: '10',
-      soul_active: '샘플',
+      soul_active: '0',
       item_etc_option: {
         str: '10',
         dex: '10',
@@ -655,7 +778,7 @@ export const characterItemEquipmentFixture: CharacterItemEquipment = {
       },
       growth_exp: 123456,
       growth_level: 10,
-      scroll_upgrade: '레전드리',
+      scroll_upgrade: '8',
       cuttable_count: '10',
       golden_hammer_flag: '1',
       scroll_resilience_count: '10',
@@ -664,7 +787,7 @@ export const characterItemEquipmentFixture: CharacterItemEquipment = {
       soul_option: '공격력 +10',
       soul_pad: '10',
       soul_mad: '10',
-      soul_active: '샘플',
+      soul_active: '1',
       item_etc_option: {
         str: '10',
         dex: '10',
@@ -783,8 +906,9 @@ export const characterItemEquipmentFixture: CharacterItemEquipment = {
     medal_shape_changed_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
     medal_shape_changed_description: '설명 텍스트',
   },
-  dragon_equipment: [],
-  mechanic_equipment: [],
+  // 실제로는 에반만 드래곤 장비를, 메카닉만 메카닉 장비를 받는다. 두 원소 구조를 모두 다루려고 함께 채웠다
+  dragon_equipment: [classItemEquipmentFixture],
+  mechanic_equipment: [classItemEquipmentFixture],
 };
 
 /** GET /maplestory/v1/character/cashitem-equipment — 포털 스펙 스키마로 합성한 응답 */
@@ -792,7 +916,7 @@ export const characterCashitemEquipmentFixture: CharacterCashItemEquipment = {
   date: '2023-12-21T00:00+09:00',
   character_gender: '여',
   character_class: '아크메이지(불,독)',
-  character_look_mode: '샘플',
+  character_look_mode: '0',
   world_share_master_label_activate_flag: '1',
   preset_no: 1,
   cash_item_equipment_base: [
@@ -830,7 +954,7 @@ export const characterCashitemEquipmentFixture: CharacterCashItemEquipment = {
       item_gender: '여',
       skills: ['샘플'],
       freestyle_flag: '1',
-      emotion_name: '샘플 표정 합성 정보<br>2025년 11월 20일 데이터부터 조회할 수 있습니다.',
+      emotion_name: '샘플 표정',
       custom_origin: [
         {
           custom_origin_no: 1,
@@ -841,48 +965,26 @@ export const characterCashitemEquipmentFixture: CharacterCashItemEquipment = {
     },
   ],
   cash_item_equipment_preset_1: [
+    // 기간이 만료됐고 옵션 기간은 무제한이며, 라벨과 프리즘, 표정 합성이 없는 캐시 장비
     {
       cash_item_equipment_part: '샘플',
       cash_item_equipment_slot: '10',
       cash_item_name: '샘플 캐시 장비',
       cash_item_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
-      cash_item_description: '설명 텍스트',
-      cash_item_option: [
-        {
-          option_type: '공격력 +10',
-          option_value: '10',
-        },
-      ],
-      date_expire: '2023-12-21T17:28+09:00',
-      date_option_expire: '2023-12-21T17:00+09:00',
-      cash_item_label: '샘플',
-      coloring_prism_flag: '1',
-      cash_item_coloring_prism: {
-        color_range: '10',
-        hue: 1,
-        saturation: 1,
-        value: 1,
-        black_inclusive_flag: '1',
-      },
-      effect_prism_flag: '1',
-      cash_item_effect_prism: {
-        color_range: '10',
-        hue: 1,
-        saturation: 1,
-        value: 1,
-        black_inclusive_flag: '1',
-      },
-      item_gender: '여',
-      skills: ['샘플'],
-      freestyle_flag: '1',
-      emotion_name: '샘플 표정 합성 정보<br>2025년 11월 20일 데이터부터 조회할 수 있습니다.',
-      custom_origin: [
-        {
-          custom_origin_no: 1,
-          x: '10',
-          y: '10',
-        },
-      ],
+      cash_item_description: null,
+      cash_item_option: [],
+      date_expire: 'expired',
+      date_option_expire: null,
+      cash_item_label: null,
+      coloring_prism_flag: '0',
+      cash_item_coloring_prism: null,
+      effect_prism_flag: '0',
+      cash_item_effect_prism: null,
+      item_gender: null,
+      skills: [],
+      freestyle_flag: '0',
+      emotion_name: null,
+      custom_origin: [],
     },
   ],
   cash_item_equipment_preset_2: [
@@ -920,7 +1022,7 @@ export const characterCashitemEquipmentFixture: CharacterCashItemEquipment = {
       item_gender: '여',
       skills: ['샘플'],
       freestyle_flag: '1',
-      emotion_name: '샘플 표정 합성 정보<br>2025년 11월 20일 데이터부터 조회할 수 있습니다.',
+      emotion_name: '샘플 표정',
       custom_origin: [
         {
           custom_origin_no: 1,
@@ -965,7 +1067,7 @@ export const characterCashitemEquipmentFixture: CharacterCashItemEquipment = {
       item_gender: '여',
       skills: ['샘플'],
       freestyle_flag: '1',
-      emotion_name: '샘플 표정 합성 정보<br>2025년 11월 20일 데이터부터 조회할 수 있습니다.',
+      emotion_name: '샘플 표정',
       custom_origin: [
         {
           custom_origin_no: 1,
@@ -1010,7 +1112,7 @@ export const characterCashitemEquipmentFixture: CharacterCashItemEquipment = {
       item_gender: '여',
       skills: ['샘플'],
       freestyle_flag: '1',
-      emotion_name: '샘플 표정 합성 정보<br>2025년 11월 20일 데이터부터 조회할 수 있습니다.',
+      emotion_name: '샘플 표정',
       custom_origin: [
         {
           custom_origin_no: 1,
@@ -1055,7 +1157,7 @@ export const characterCashitemEquipmentFixture: CharacterCashItemEquipment = {
       item_gender: '여',
       skills: ['샘플'],
       freestyle_flag: '1',
-      emotion_name: '샘플 표정 합성 정보<br>2025년 11월 20일 데이터부터 조회할 수 있습니다.',
+      emotion_name: '샘플 표정',
       custom_origin: [
         {
           custom_origin_no: 1,
@@ -1100,7 +1202,7 @@ export const characterCashitemEquipmentFixture: CharacterCashItemEquipment = {
       item_gender: '여',
       skills: ['샘플'],
       freestyle_flag: '1',
-      emotion_name: '샘플 표정 합성 정보<br>2025년 11월 20일 데이터부터 조회할 수 있습니다.',
+      emotion_name: '샘플 표정',
       custom_origin: [
         {
           custom_origin_no: 1,
@@ -1145,7 +1247,7 @@ export const characterCashitemEquipmentFixture: CharacterCashItemEquipment = {
       item_gender: '여',
       skills: ['샘플'],
       freestyle_flag: '1',
-      emotion_name: '샘플 표정 합성 정보<br>2025년 11월 20일 데이터부터 조회할 수 있습니다.',
+      emotion_name: '샘플 표정',
       custom_origin: [
         {
           custom_origin_no: 1,
@@ -1558,7 +1660,8 @@ export const characterPetEquipmentFixture: CharacterPetEquipment = {
   },
   pet_1_pet_type: '샘플',
   pet_1_skill: ['샘플'],
-  pet_1_date_expire: '2023-12-21T17:00+09:00',
+  // 마법의 시간이 무제한인 펫
+  pet_1_date_expire: null,
   pet_1_appearance: '샘플',
   pet_1_appearance_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
   pet_2_name: '샘플 펫2',
@@ -1589,7 +1692,8 @@ export const characterPetEquipmentFixture: CharacterPetEquipment = {
   },
   pet_2_pet_type: '샘플',
   pet_2_skill: ['샘플'],
-  pet_2_date_expire: '2023-12-21T17:00+09:00',
+  // 마법의 시간이 만료된 펫
+  pet_2_date_expire: 'expired',
   pet_2_appearance: '샘플',
   pet_2_appearance_icon: 'https://open.api.nexon.com/static/maplestory/item/icon/SAMPLE',
   pet_3_name: '샘플 펫3',
@@ -1876,7 +1980,8 @@ export const characterPetEquipmentNoWorldLinkFixture: CharacterPetEquipment = {
 export const characterSkillFixture: CharacterSkill = {
   date: '2023-12-21T00:00+09:00',
   character_class: '아크메이지(불,독)',
-  character_skill_grade: '레전드리',
+  // 스킬 전직 차수. 요청의 character_skill_grade 와 같은 값이 온다
+  character_skill_grade: '6',
   character_skill: [
     {
       skill_name: '샘플 스킬',
@@ -1977,6 +2082,17 @@ export const characterVmatrixFixture: CharacterVMatrix = {
       v_core_skill_1: '10',
       v_core_skill_2: '10',
       v_core_skill_3: '10',
+    },
+    // 2025년 12월 18일 점검 이후 데이터: 슬롯 레벨은 0, 코어의 스킬 명은 null로 온다 (스펙 설명)
+    {
+      slot_id: '11',
+      slot_level: 0,
+      v_core_name: '샘플 강화 코어',
+      v_core_type: '샘플',
+      v_core_level: 10,
+      v_core_skill_1: null,
+      v_core_skill_2: null,
+      v_core_skill_3: null,
     },
   ],
   character_v_matrix_remain_slot_upgrade_point: 1,
@@ -2159,9 +2275,12 @@ export const characterOtherStatEmptyFixture: CharacterOtherStat = {
   other_stat: null,
 };
 
-/** GET /maplestory/v1/character/ring-exchange-skill-equipment — 포털 스펙 스키마로 합성한 응답 */
+/**
+ * GET /maplestory/v1/character/ring-exchange-skill-equipment 응답. 포털 스펙 스키마로 합성했다.
+ * 이 조회는 2025-08-21부터 2026-03-18까지만 제공되므로 기준일을 마지막 날로 둔다.
+ */
 export const characterRingExchangeSkillEquipmentFixture: CharacterRingExchangeSkillEquipment = {
-  date: '2026-11-23T00:00+09:00',
+  date: '2026-03-18T00:00+09:00',
   character_class: '아크메이지(불,독)',
   special_ring_exchange_name: '샘플 링 익스체인지에 등록된 특수 반지',
   special_ring_exchange_level: 10,
@@ -2179,12 +2298,12 @@ export const characterRingReserveSkillEquipmentFixture: CharacterRingReserveSkil
   special_ring_reserve_description: '설명 텍스트',
 };
 
-/** 예비 특수 반지 슬롯이 비어 있는 캐릭터의 응답 (문자열 필드가 null) */
+/** 예비 특수 반지 슬롯이 비어 있는 캐릭터의 응답 (반지 이름, 레벨, 아이콘, 설명이 모두 null) */
 export const characterRingReserveSkillEquipmentEmptyFixture: CharacterRingReserveSkillEquipment = {
   date: null,
   character_class: '아크메이지(불,독)',
   special_ring_reserve_name: null,
-  special_ring_reserve_level: 0,
+  special_ring_reserve_level: null,
   special_ring_reserve_icon: null,
   special_ring_reserve_description: null,
 };

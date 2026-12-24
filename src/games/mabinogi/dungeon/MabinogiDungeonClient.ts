@@ -23,7 +23,9 @@ function isMissing(value: unknown): boolean {
   );
 }
 
-function validate({ ocid, count, date, cursor }: MabinogiDungeonRewardRequest): void {
+function validate(params: MabinogiDungeonRewardRequest): void {
+  // JavaScript 호출이 요청 객체를 통째로 빠뜨려도 아래 검증이 입력을 안내하도록 본문에서 나눈다.
+  const { ocid, count, date, cursor } = params ?? {};
   assertNonEmptyString(
     ocid,
     'ocid',

@@ -20,7 +20,16 @@ import {
   sumItemTotalOptions,
   summarizeItemOptions,
 } from '../../../src/games/maplestory/helpers/item-options.js';
+import type {
+  MapleOptionItem,
+  MaplePotentialItem,
+} from '../../../src/games/maplestory/helpers/item-options.js';
+import { battlePracticeCharacterInfoFixture } from '../../fixtures/maplestory/battle-practice.fixture.js';
 import { characterItemEquipmentFixture } from '../../fixtures/maplestory/character.fixture.js';
+import { characterItemEquipmentNoTitleFixture } from '../../fixtures/maplestory/character-nullable.fixture.js';
+import { mCharacterItemEquipmentFixture } from '../../fixtures/maplestory-m/character.fixture.js';
+import { seaCharacterItemEquipmentFixture } from '../../fixtures/maplestory-sea/character.fixture.js';
+import { twCharacterItemEquipmentFixture } from '../../fixtures/maplestory-tw/character-item-equipment.fixture.js';
 
 const LOOK = 'https://open.api.nexon.com/static/maplestory/character/look/ABCDEFG';
 
@@ -764,6 +773,105 @@ describe('getItemStarforce — 스타포스 별 개수', () => {
   it('getItemEquipment() 응답의 장비를 그대로 받는다', () => {
     const [item] = characterItemEquipmentFixture.item_equipment;
     expect(item && getItemStarforce(item)).toBe(Number(item?.starforce));
+  });
+});
+
+describe('장비 도우미가 받는 장비', () => {
+  type SupportedItem = MaplePotentialItem & MapleOptionItem & { readonly starforce?: string };
+  const { item_equipment_object: practice } = battlePracticeCharacterInfoFixture.item_object;
+  const supported: readonly (readonly [string, readonly SupportedItem[]])[] = [
+    ['메이플스토리 장착 장비', characterItemEquipmentFixture.item_equipment],
+    ['메이플스토리 프리셋 장비', characterItemEquipmentFixture.item_equipment_preset_1],
+    ['에반 드래곤 장비', characterItemEquipmentFixture.dragon_equipment],
+    ['잠재능력이 null 인 드래곤 장비', characterItemEquipmentNoTitleFixture.dragon_equipment],
+    ['메카닉 장비', characterItemEquipmentFixture.mechanic_equipment],
+    ['연무장 장착 장비', practice.item_equipment],
+    ['연무장 드래곤 장비', practice.dragon_equipment],
+    ['연무장 메카닉 장비', practice.mechanic_equipment],
+    ['MapleStorySEA 장착 장비', seaCharacterItemEquipmentFixture.item_equipment],
+    ['MapleStorySEA 프리셋 장비', seaCharacterItemEquipmentFixture.item_equipment_preset_1],
+    ['MapleStorySEA 드래곤 장비', seaCharacterItemEquipmentFixture.dragon_equipment],
+    ['MapleStoryTaiwan 장착 장비', twCharacterItemEquipmentFixture.item_equipment],
+    ['MapleStoryTaiwan 프리셋 장비', twCharacterItemEquipmentFixture.item_equipment_preset_1],
+    ['MapleStoryTaiwan 드래곤 장비', twCharacterItemEquipmentFixture.dragon_equipment],
+  ];
+
+  it.each(supported)('%s는 에러 없이 읽는다', (_name, items) => {
+    expect(items.length).toBeGreaterThan(0);
+
+    const { potential, additional, leftovers } = summarizeItemOptions(items);
+    const lines = items.flatMap((item) => [
+      item.potential_option_1,
+      item.potential_option_2,
+      item.potential_option_3,
+      item.additional_potential_option_1,
+      item.additional_potential_option_2,
+      item.additional_potential_option_3,
+    ]);
+    const counted = [...potential, ...additional].reduce((n, o) => n + o.values.length, 0);
+    expect(counted + leftovers.length).toBe(lines.filter(Boolean).length);
+
+    const numberOf = (value: unknown): number => Number(value) || 0;
+    expect(sumItemTotalOptions(items).str).toBe(
+      items.reduce(
+        (n, { item_total_option: option }) =>
+          n + numberOf(option && 'str' in option ? option.str : 0),
+        0,
+      ),
+    );
+    for (const item of items) expect(getItemStarforce(item)).toBe(numberOf(item.starforce));
+  });
+
+  // 메이플스토리M 장비는 item_name 이 겹쳐 타입 검사를 통과한다. 빈 합계 대신 읽을 필드를 알려 줘야 한다
+  it('메이플스토리M 장비는 빈 합계나 0 대신 읽을 필드를 안내한다', () => {
+    const { item_equipment: items } = mCharacterItemEquipmentFixture;
+    expectBadRequest(
+      () => summarizeItemOptions(items),
+      'summarizeItemOptions()',
+      '메이플스토리M',
+      'item_potential_option',
+    );
+    expectBadRequest(
+      () => sumItemTotalOptions(items as unknown as MapleOptionItem[]),
+      'sumItemTotalOptions()',
+      '메이플스토리M',
+      'item_basic_option',
+    );
+    expectBadRequest(
+      () => getItemStarforce(items[0] as unknown as { starforce?: string }),
+      'getItemStarforce()',
+      '메이플스토리M',
+      'starforce_upgrade',
+    );
+  });
+
+  it('장비 목록이 아닌 값은 item_equipment 를 넣으라고 안내한다', () => {
+    const wrongLists = [characterItemEquipmentFixture, undefined, null, 'STR +12%'] as unknown[];
+    for (const items of wrongLists) {
+      expectBadRequest(
+        () => summarizeItemOptions(items as MaplePotentialItem[]),
+        '장비 목록',
+        'item_equipment',
+      );
+      expectBadRequest(
+        () => sumItemTotalOptions(items as MapleOptionItem[]),
+        '장비 목록',
+        'item_equipment',
+      );
+    }
+    expectBadRequest(
+      () => summarizeItemOptions([{}, null] as unknown as MaplePotentialItem[]),
+      '2번째',
+      'item_equipment',
+    );
+    const wrongItems = [undefined, null, '22', characterItemEquipmentFixture.item_equipment];
+    for (const item of wrongItems) {
+      expectBadRequest(
+        () => getItemStarforce(item as unknown as { starforce?: string }),
+        'getItemStarforce()',
+        'item_equipment',
+      );
+    }
   });
 });
 

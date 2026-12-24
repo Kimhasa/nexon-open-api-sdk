@@ -12,6 +12,10 @@ export interface SdkMethod {
   readonly response: SdkShape | undefined;
   readonly responseField: string | undefined;
   readonly query: ReadonlyMap<string, SdkQueryParameter> | undefined;
+  /** URL의 경로 변수마다 SDK 타입이 허용하는 값 (경로에 나오는 순서). */
+  readonly pathValues: readonly SdkLiteralValues[];
+  /** `http.get` 에 넘긴 런타임 shape 상수의 위치. 타입과 맞는지는 단위 테스트(response-shapes)가 본다. */
+  readonly descriptor: { readonly file: string; readonly name: string } | undefined;
   readonly deprecatedInputs: readonly string[];
   readonly deprecated: boolean;
 }
@@ -27,6 +31,15 @@ export interface SdkShape extends Omit<Shape, 'properties' | 'items'> {
 export interface SdkQueryParameter {
   readonly required: boolean;
   readonly deprecated: boolean;
+  /** 타입에 리터럴 값이 적혀 있을 때의 값 목록. `string` 만 있는 타입이면 없다. */
+  readonly literals?: SdkLiteralValues;
+}
+
+export interface SdkLiteralValues {
+  /** 쿼리와 경로에서는 숫자도 문자열로 나가므로 문자열로 맞춘다. */
+  readonly values: readonly string[];
+  /** `'연' | '무휼' | (string & {})` 처럼 목록 밖의 값도 받는 타입이면 true. 이때 값 목록은 자동 완성 후보다. */
+  readonly open: boolean;
 }
 
 function hasFlag(type: ts.Type, flags: ts.TypeFlags): boolean {
@@ -38,6 +51,22 @@ function primitive(type: ts.Type): string | undefined {
   if (hasFlag(type, ts.TypeFlags.NumberLike)) return 'number';
   if (hasFlag(type, ts.TypeFlags.BooleanLike)) return 'boolean';
   return type.isIntersection() ? type.types.map(primitive).find(Boolean) : undefined;
+}
+
+/** 타입에 적힌 리터럴 값을 읽는다. 리터럴과 `string & {}` 말고 다른 것이 섞여 있으면 비교할 수 없다. */
+function literalValues(type: ts.Type): SdkLiteralValues | undefined {
+  const parts = (type.isUnion() ? type.types : [type]).filter(
+    (part) => !hasFlag(part, ts.TypeFlags.Null | ts.TypeFlags.Undefined),
+  );
+  const values: string[] = [];
+  let open = false;
+  for (const part of parts) {
+    if (part.isStringLiteral() || part.isNumberLiteral()) values.push(String(part.value));
+    else if (part.isIntersection() && primitive(part) !== undefined) open = true;
+    else return undefined;
+  }
+  if (values.length === 0) return undefined;
+  return { values: [...new Set(values)].sort(compareText), open };
 }
 
 function unwrap(expression: ts.Expression): ts.Expression {
@@ -90,6 +119,8 @@ function isConst(declaration: ts.VariableDeclaration): boolean {
 
 class Analyzer {
   private readonly shapes = new Map<ts.Type, SdkShape>();
+  /** 지금 해석하는 URL의 경로 변수 값. `method()` 가 URL마다 비운다. */
+  private pathValues: SdkLiteralValues[] = [];
 
   constructor(private readonly checker: ts.TypeChecker) {}
 
@@ -181,6 +212,7 @@ class Analyzer {
         return undefined;
       }
       url += `{${value.text}}${span.literal.text}`;
+      this.pathValues.push(literalValues(type) ?? { values: [], open: true });
     }
     return url;
   }
@@ -316,11 +348,13 @@ class Analyzer {
         const required =
           (property.flags & ts.SymbolFlags.Optional) === 0 &&
           parts.every((part) => !hasFlag(part, ts.TypeFlags.Undefined | ts.TypeFlags.Null));
+        const literals = literalValues(value);
         return [
           property.getName(),
           {
             required,
             deprecated: this.isDeprecated(property) || this.deprecatedQuerySource(property),
+            ...(literals ? { literals } : {}),
           },
         ];
       }),
@@ -368,6 +402,16 @@ class Analyzer {
       : undefined;
   }
 
+  private descriptor(node: ts.Expression | undefined): SdkMethod['descriptor'] {
+    if (!node || !ts.isIdentifier(node)) return undefined;
+    let symbol = this.checker.getSymbolAtLocation(node);
+    if (symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0) {
+      symbol = this.checker.getAliasedSymbol(symbol);
+    }
+    const file = symbol?.valueDeclaration?.getSourceFile().fileName;
+    return symbol && file ? { file, name: symbol.getName() } : undefined;
+  }
+
   private calls(body: ts.Block): { method: string; call: ts.CallExpression }[] {
     const calls: { method: string; call: ts.CallExpression }[] = [];
     const visit = (node: ts.Node): void => {
@@ -405,6 +449,8 @@ class Analyzer {
       operation: undefined,
       response: undefined,
       query: undefined,
+      pathValues: [],
+      descriptor: undefined,
       responseField: undefined,
       deprecated: this.isDeprecated(this.checker.getSymbolAtLocation(node.name)),
       deprecatedInputs: node.parameters.flatMap((parameter) => {
@@ -425,7 +471,9 @@ class Analyzer {
     const first = calls[0];
     if (!first || calls.length !== 1) return { ...record, limitation: 'HTTP 호출이 여러 개입니다' };
     const { method, call } = first;
+    this.pathValues = [];
     const url = call.arguments[0] && this.url(call.arguments[0], game);
+    const pathValues = this.pathValues;
     const path = url && urlPath(url);
     if (!path || !HTTP_METHODS.includes(method)) {
       return { ...record, limitation: 'HTTP 메서드 또는 동적 URL을 해석할 수 없습니다' };
@@ -446,6 +494,8 @@ class Analyzer {
       ...record,
       operation,
       query,
+      pathValues,
+      descriptor: this.descriptor(call.arguments[2]),
       limitation,
       responseField:
         response && primitive(response) === 'string'

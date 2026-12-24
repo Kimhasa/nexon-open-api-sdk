@@ -4,7 +4,10 @@ import {
   TFD_LEADERBOARD_VOID_EROSION_PURGE_CHALLENGE_SHAPE,
   TFD_LEADERBOARD_VOID_INTERCEPT_BATTLE_SHAPE,
 } from '../shapes.js';
+import type { TfdPlatformType } from '../types.js';
 import type {
+  TfdLeaderboardSquadUserCount,
+  TfdLeaderboardType,
   TfdLeaderboardVoidErosionPurgeChallenge,
   TfdLeaderboardVoidErosionPurgeChallengeRequest,
   TfdLeaderboardVoidInterceptBattle,
@@ -15,10 +18,10 @@ const PLATFORM_TYPES: readonly string[] = ['All', 'Pc', 'PlayStation', 'Xbox'];
 const SQUAD_USER_COUNTS: readonly number[] = [2, 3, 4];
 
 interface LeaderboardFilterQuery {
-  readonly leaderboard_type: string;
+  readonly leaderboard_type: TfdLeaderboardType;
   readonly descendant_id: string | undefined;
-  readonly squad_user_count: number | undefined;
-  readonly platform_type: string;
+  readonly squad_user_count: TfdLeaderboardSquadUserCount | undefined;
+  readonly platform_type: TfdPlatformType;
 }
 
 /**
@@ -28,13 +31,14 @@ interface LeaderboardFilterQuery {
  * 서버 400의 뭉뚱그린 메시지 대신 여기서 원인을 짚어 준다.
  */
 function toFilterQuery(params: {
-  readonly leaderboard_type: string;
+  readonly leaderboard_type: TfdLeaderboardType;
   readonly descendant_id?: string | undefined;
-  readonly squad_user_count?: number | undefined;
-  readonly platform_type?: string | undefined;
+  readonly squad_user_count?: TfdLeaderboardSquadUserCount | undefined;
+  readonly platform_type?: TfdPlatformType | undefined;
 }): LeaderboardFilterQuery {
-  const { leaderboard_type, descendant_id, squad_user_count } = params;
-  const platform_type = params.platform_type ?? 'All';
+  // JavaScript 호출이 조건을 통째로 빠뜨리면 아래 leaderboard_type 검사가 알려 준다.
+  const { leaderboard_type, descendant_id, squad_user_count } = params ?? {};
+  const platform_type = params?.platform_type ?? 'All';
 
   assertOneOf(leaderboard_type, ['Solo', 'Squad'], 'leaderboard_type');
   assertOneOf(platform_type, PLATFORM_TYPES, 'platform_type', "생략하면 'All'입니다.");
@@ -108,6 +112,9 @@ export class FirstDescendantLeaderboardClient {
 
   /**
    * 보이드 요격전 리더보드의 클리어 타임과 참가 멤버를 조회한다.
+   *
+   * 포털 스펙이 안내하는 현재 콘텐츠는 임계점 돌파 라바 시타델이다 (2026-12-24 확인).
+   * 어떤 요격전의 기록인지 고르는 조건은 없고, 대상 콘텐츠는 넥슨이 바꿀 수 있다.
    *
    * @param params - `leaderboard_type` (`'Solo'` | `'Squad'`), 솔로는 도감의 계승자 번호(`descendant_id`)가, 스쿼드는 인원수(`squad_user_count`, 2·3·4명)가 필수,
    *   `platform_type` (기본값 `'All'`), `contents_type` (기본값 `'RiskMode'`)

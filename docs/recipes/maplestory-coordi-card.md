@@ -89,7 +89,9 @@ console.log(MAPLE_WEAPON_MOTIONS.map(({ code, label }) => `${code} ${label}`).jo
 ```js
 const cash = await client.maplestory.character.getCashItemEquipment({ ocid });
 
-console.log(`적용 중인 코디 프리셋: ${cash.preset_no}번`);
+// 적용 중인 프리셋 번호는 null 일 수 있다
+const preset = cash.preset_no === null ? '정보 없음' : `${cash.preset_no}번`;
+console.log(`적용 중인 코디 프리셋: ${preset}`);
 for (const item of cash.cash_item_equipment_base) {
   console.log(`${item.cash_item_equipment_slot}: ${item.cash_item_name}`);
 
@@ -119,11 +121,15 @@ const beauty = await client.maplestory.character.getBeautyEquipment({ ocid });
 const { character_hair: hair, character_face: face, character_skin: skin } = beauty;
 
 // 믹스 염색을 했으면 "베이스 + 믹스 비율", 아니면 베이스 컬러만
-const color = (info) =>
-  info.mix_color ? `${info.base_color} + ${info.mix_color} ${info.mix_rate}%` : info.base_color;
+const color = (info) => {
+  if (!info.base_color) return '기본 색';
+  return info.mix_color
+    ? `${info.base_color} + ${info.mix_color} ${info.mix_rate}%`
+    : info.base_color;
+};
 
-console.log(`헤어 ${hair.hair_name} (${color(hair)})`);
-console.log(`성형 ${face.face_name} (${color(face)})`);
+console.log(`헤어 ${hair.hair_name ?? '정보 없음'} (${color(hair)})`);
+console.log(`성형 ${face.face_name ?? '정보 없음'} (${color(face)})`);
 console.log(`피부 ${skin.skin_name}`);
 // 출력 예시
 // 헤어 헤어 이름 (검은색 + 빨간색 30%)
@@ -131,6 +137,7 @@ console.log(`피부 ${skin.skin_name}`);
 // 피부 피부 이름
 ```
 
+- `hair_name`, `face_name`, `base_color`도 `null`일 수 있으므로 화면에 쓸 대체 문구를 준비합니다.
 - `mix_color`는 믹스 염색을 하지 않았으면 `null` 입니다. `mix_rate`는 믹스 컬러의 염색 비율이고 `"30"` 같은 문자열입니다.
 - 피부 색을 따로 조정하지 않았으면 `character_skin`의 `color_style`, `hue`, `saturation`, `brightness`가 `null` 입니다.
 - 제로의 베타, 엔젤릭버스터의 드레스 업 모드는 `additional_character_hair`, `additional_character_face`, `additional_character_skin`에 있습니다. 다른 직업은 `null` 입니다.
@@ -141,8 +148,9 @@ console.log(`피부 ${skin.skin_name}`);
 const android = await client.maplestory.character.getAndroidEquipment({ ocid });
 
 if (android.android_name) {
-  console.log(`${android.android_name} · ${android.android_nickname}`);
-  console.log(`헤어 ${android.android_hair.hair_name} · 성형 ${android.android_face.face_name}`);
+  console.log(`이름: ${android.android_name}, 닉네임: ${android.android_nickname ?? '없음'}`);
+  console.log(`헤어: ${android.android_hair?.hair_name ?? '정보 없음'}`);
+  console.log(`성형: ${android.android_face?.face_name ?? '정보 없음'}`);
   for (const item of android.android_cash_item_equipment) {
     console.log(`${item.cash_item_equipment_slot}: ${item.cash_item_name}`);
   }
@@ -210,9 +218,9 @@ try {
   console.log(`${card.name} · ${card.world} · ${card.job}`);
   console.log(`점프 이미지: ${card.images.jump}`);
   for (const item of card.coordi) console.log(`${item.slot}: ${item.name}`);
-  console.log(
-    `헤어: ${card.hair.hair_name} · 성형: ${card.face.face_name} · 피부: ${card.skin.skin_name}`,
-  );
+  console.log(`헤어: ${card.hair.hair_name ?? '정보 없음'}`);
+  console.log(`성형: ${card.face.face_name ?? '정보 없음'}`);
+  console.log(`피부: ${card.skin.skin_name}`);
   console.log(`안드로이드: ${card.android ?? '없음'}`);
   console.log(card.source);
 } catch (err) {
@@ -227,7 +235,9 @@ try {
 // 점프 이미지: https://open.api.nexon.com/static/maplestory/character/look/ABCDEFG?action=A06&emotion=E02
 // 모자: 캐시 모자 이름
 // 한벌옷: 캐시 한벌옷 이름
-// 헤어: 헤어 이름 · 성형: 성형 이름 · 피부: 피부 이름
+// 헤어: 헤어 이름
+// 성형: 성형 이름
+// 피부: 피부 이름
 // 안드로이드: 안드로이드 이름
 // Data based on NEXON Open API
 ```

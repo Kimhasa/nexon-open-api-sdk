@@ -17,6 +17,8 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
   - 내 캐릭터 목록 `character.getList()`
   - 던전 개인 보상 획득 내역 `dungeon.listRewards()`
   - 던전 공용 상자 분배 보상 획득 내역 `dungeon.listSharedRewards()`
+  - 새 메서드를 담은 sub-client `client.mabinogi.character`(`MabinogiCharacterClient`)와 `client.mabinogi.dungeon`(`MabinogiDungeonClient`)
+  - 새 타입 `MabinogiCharacterSummary`, `MabinogiCharacterAccount`, `MabinogiCharacterList`, `MabinogiDungeonRewardRequest`, `MabinogiDungeonRewardItem`, `MabinogiDungeonRewardEntry`, `MabinogiDungeonReward`, `MabinogiDungeonSharedRewardEntry`, `MabinogiDungeonSharedReward`
   - 마비노기 전용 식별자 타입 `MabinogiOCID`. 캐릭터 목록이 돌려주는 `ocid` 와 던전 보상 조회에 넣는 `ocid` 가 이 타입이다. 메이플스토리의 `OCID` 와는 다른 타입이라 서로 바꿔 넣을 수 없다
   - 던전 보상 조회는 `date` 와 `cursor` 를 요청 전에 검사한다. `date` 는 달력에 있는 `YYYY-MM-DD` 날짜여야 하고, 스펙이 조회 시작일로 적은 2026-12-10보다 이르면 안 된다. 빈 문자열인 `date` 나 `cursor` 도 `NexonBadRequestError`(`OPENAPI00004`)로 알린다
   - 실 API 스크립트 `yarn test:mabinogi` 가 새 메서드 3개를 함께 호출한다
@@ -30,17 +32,107 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
   - `world_link_pet_equipment_preset` 은 객체와 배열을 모두 받는다. 포털 스펙은 객체로 적지만, 스펙 정의가 같은 `world_share_pet_equipment_preset` 이 2026-11-24 실측에서 배열로 왔기 때문이다. `null` 이 아니면 `Array.isArray()` 로 구분한다
   - `pet_activate_flag` 설명에 코드값 `"2"`(월드 링크 펫)를 추가했다
   - 새 필드를 런타임 응답 shape 검증(`responseValidation`)과 테스트 fixture에 반영했다
-- **메이플스토리M** 포털 스펙 변경(2026-12-03) 반영. 모두 optional 필드라 기존 코드는 그대로 동작한다.
+- **메이플스토리M** 포털 스펙 변경(2026-12-03) 반영. 모두 optional 필드라 기존 코드는 그대로 동작한다. 포털 스펙 기준이며 실 API는 아직 확인하지 않았다.
   - 장착 장비 `character.getItemEquipment()` — 스타포스 추가효과 `starforce_bonus_option` (장비 프리셋 포함)
   - 장착 펫 `character.getPetEquipment()` — 월드 공유 펫 여부 `pet_1_world_share` ~ `pet_3_world_share`
+- **루트 진입점** `nexon-open-api` 가 게임별 진입점의 공개 이름을 모두 다시 내보낸다. 이전에는 이름을 따로 나열해 일부가 루트에서 빠져 있었다. 기존 이름은 그대로다
+  - 메이플스토리: sub-client 클래스 8개(`MapleStoryCharacterClient`, `MapleStoryUnionClient` 등), 요청 타입 `OcidRequest`, `OcidDateRequest`, `GuildIdRequest`, `GuildIdDateRequest`, 응답 타입 `ClassItemExceptionalOption`, `BattlePracticeSkillInfo`, 새로 공개한 타입 `ClassItemEquipment`(에반 드래곤 장비, 메카닉 장비), `AndroidCashItemColoringPrism`, `EquippedLinkSkillInfo`. 새로 공개한 타입은 `nexon-open-api/maplestory` 에서도 가져올 수 있다
+  - 메이플스토리M: sub-client 클래스 5개와 응답에 중첩된 타입 23개(`MGuildMember`, `MSkillInfo`, `MHexaStatCore`, `MUnionBattleMap` 등)
+  - MapleStorySEA: sub-client 클래스 3개, 새 타입 `SEASkillGrade`, `SEAWorldName`, `SEAClassItemExceptionalOption`
+  - HTTP 로그 정보 타입 `HttpRequestInfo`, `HttpResponseInfo`, `HttpRetryInfo`. 직접 만든 `logger` 함수의 인자 타입으로 쓴다
+- **게임별 진입점**에 빠져 있던 이름을 추가했다
+  - `nexon-open-api/maplestory-m`: 위의 sub-client 와 중첩 타입, `OCID`, `GuildId`, `NexonDate`
+  - `nexon-open-api/maplestory-sea`: 위의 sub-client 와 새 타입, `OCID`, `GuildId`, `NexonDate`, `OcidDateRequest`, `GuildIdDateRequest`
+  - `nexon-open-api/maplestory-tw`: `OCID`, `GuildId`, 날짜 변환 함수 타입 `TWFormatQueryDate`
+  - `nexon-open-api/fconline`: 계정 식별자 타입 `OUID`
+- 봇의 선택지처럼 실행 중에도 쓸 수 있는 값 목록을 내보낸다. 마비노기 `MABINOGI_SERVERS`, `MABINOGI_NPC_NAMES`, `MABINOGI_AUCTION_ITEM_CATEGORIES`, 서든어택 `SUDDEN_ATTACK_MATCH_MODES`, `SUDDEN_ATTACK_MATCH_TYPES`, MapleStoryTaiwan `TW_SKILL_GRADES`, `TW_WORLD_NAMES`
+- **MapleStorySEA** `character.getSkill()` 의 전직 차수와 `guild.getId()` 의 월드 이름을 편집기가 자동완성한다. 목록에 없는 문자열도 그대로 받는다
+- **MapleStoryTaiwan** `MapleStoryTWCharacterClient`, `MapleStoryTWUnionClient`, `MapleStoryTWGuildClient` 의 두 번째 생성자 인자 `formatDate` 를 생략할 수 있다. 생략하면 대만 시간 기준의 기본 변환을 쓴다
+- 선택 입력 타입이 `undefined` 를 받는다. `exactOptionalPropertyTypes` 를 켠 프로젝트에서 `getBasic({ ocid, date: maybeDate })` 나 `new NexonClient({ apiKey, timeoutMs: maybeTimeout })` 이 컴파일된다. 대상은 `OcidDateRequest.date`, `GuildIdDateRequest.date`, `SkillRequest.date`, `NexonClient` 의 선택 옵션 6개, `CursorPageRequest` 와 `AutoPaginationOptions` 의 선택 필드다
+- `HttpClient.get()` 의 쿼리 값이 `null` 을 받는다. `undefined` 와 똑같이 요청에서 뺀다
+- 포털 변경 분석 도구
+  - `yarn specs:diff` 가 필드 설명, 값 범위, 기본값의 변경을 SEMVER 등급 없는 "참고" 항목으로 보고한다
+  - `yarn specs:drift` 가 파라미터의 enum 값과 `deprecated` 표시를 비교한다. 스펙 설명 문장으로만 알린 미사용과 null 응답은 "확인 필요"로, 지금의 차이와 맞지 않는 baseline 항목은 "낡은 baseline"으로 보고한다
+  - `yarn test:deep` 이 응답을 확인하지 못한 공개 메서드를 게임별로 출력한다
 
 ### Changed
 
+- **동작 변경 (모든 게임)** JavaScript에서 인자를 통째로 빠뜨리고 부르면 `TypeError` 대신 요청 전에 `NexonBadRequestError`(`OPENAPI00004`)를 던지고 무엇을 넣어야 하는지 알려 준다. 넥슨이 제공을 끝낸 EA SPORTS FC 온라인 `getAllMatchList()` 는 제외다
+- **동작 변경 (메이플스토리)** 아래 입력을 요청 전에 확인하고, 맞지 않으면 `NexonBadRequestError`(`OPENAPI00004`)를 던진다. 숫자를 넣는 자리에 `'0'` 이나 `'123'` 같은 숫자 문자열을 넣던 코드는 이제 에러가 나므로 `Number()` 로 바꿔야 한다
+  - 캐릭터와 유니온 조회의 `ocid`, `guild.getBasic()` 의 `oguild_id`: 비어 있지 않은 문자열
+  - `character.getSkill()` 의 전직 차수 `character_skill_grade`: 포털 스펙의 11개 값
+  - 강화 기록 4개(`history.getStarforce()`, `getPotential()`, `getCube()`, `getSoulPotential()`)의 `count`: 10부터 1000까지의 정수. 이전에는 `getSoulPotential()` 만 확인했다
+  - `ranking.getGuild()` 의 `ranking_type`: 숫자 0, 1, 2
+  - `ranking.getDojang()` 의 `difficulty`: 숫자 0, 1
+  - 공지 본문 4개(`notice.getDetail()`, `getUpdateDetail()`, `getEventDetail()`, `getCashshopDetail()`)의 공지 식별자: 정수
+- **동작 변경 (메이플스토리)** 장비 도우미 `summarizeItemOptions()`, `sumItemTotalOptions()`, `getItemStarforce()` 에 메이플스토리M 장비, 장비 목록이 아닌 값, 장비가 아닌 값을 넣으면 0이나 빈 합계, `TypeError` 대신 `NexonBadRequestError` 를 던지고 읽을 필드를 안내한다. 함수의 타입은 그대로다
+- **메이플스토리** 아래 응답 필드가 `null` 을 허용한다. strict 모드에서 이 값을 바로 쓰던 코드는 `null` 검사가 필요하다. 실 API로 직접 확인하지 못했고, 공개된 다른 라이브러리의 응답 기록과 타입을 근거로 넓혔다
+  - 기본 정보 `character_guild_name`, 스탯 `final_stat[].stat_value`, 무릉도장 `date_dojang_record`
+  - 어빌리티 `preset_no`, `ability_preset_1` ~ `ability_preset_3`
+  - 장착 장비 `title`, `preset_no`, 캐시 장비 `preset_no`, 장비와 헤어와 성형의 `freestyle_flag`
+  - 에반 드래곤 장비와 메카닉 장비의 `@deprecated` 잠재능력 필드 8개 (같은 타입의 다른 필드와 맞춘 변경)
+  - 안드로이드 `android_name`, `android_nickname`, `android_icon`, `android_description`(프리셋 포함), `android_gender`, `android_grade`, `android_non_humanoid_flag`, `android_shop_usable_flag`, `android_hair`, `android_face`, `preset_no`
+  - 펫 1~3번의 `name`, `nickname`, `icon`, `description`, `pet_type`, `appearance`, `appearance_icon`, `equipment` (예: `pet_1_name`, `pet_1_equipment`)
+  - 스킬 `character_skill[].skill_effect`, `character_skill_grade`, 링크 스킬 `character_owned_link_skill`(프리셋 1~3 포함). 장착 중인 링크 스킬의 `skill_effect` 는 `string` 그대로다
+  - V매트릭스 `v_core_name`, `v_core_type`, `character_v_matrix_remain_slot_upgrade_point`
+  - HEXA 코어 `character_hexa_core_equipment`, HEXA 스탯 II와 III 코어(프리셋 포함)
+  - 링크 스킬, V매트릭스, HEXA 스탯 응답의 `character_class`
+  - 유니온 아티팩트 `union_artifact_remain_ap`, 연무장 `special_ring_reserve_level`
+  - 캐시샵 공지 본문 `date_sale_start`, `date_sale_end`. 상시 판매 공지의 목록 응답에서 `null` 을 확인해 본문 타입에도 반영했다
+- **MapleStorySEA** 응답 타입 보정. 이 값을 `string` 으로 바로 쓰던 코드는 컴파일 오류가 날 수 있다. 실 API로 직접 확인하지 못했고, 공개된 다른 라이브러리의 응답 기록을 근거로 했다
+  - 에반 드래곤 장비와 메카닉 장비 `SEAClassItemEquipment`: 장비 설명, 성별, 소울, 프리스타일 여부와 `@deprecated` 잠재능력 필드 8개가 프리셋 장비처럼 `null` 을 허용한다. `equipment_slot` 과 `scroll_upgradable_count` 는 필수에서 선택으로 바뀌고, 선택 필드 `item_equipment_slot` 과 `scroll_upgradeable_count` 가 추가된다
+  - 훈장 외형 설명 `SEAMedalShape.medal_shape_changed_description`
+  - 펫 장비 `SEAPetEquipmentInfo` 의 `item_name`, `item_icon`, `item_description`, `item_shape`, `item_shape_icon` (펫은 있고 펫 장비가 없는 경우)
+- **MapleStorySEA** `SEAGuildIdResponse.oguild_id` 가 `GuildId | null` 이다. 없는 길드에 넥슨이 `null` 을 주기 때문이다. `guild.getId()` 는 지금처럼 `GuildId` 를 돌려주고, 없는 길드는 `NexonNotFoundError` 로 알린다
+- **MapleStoryTaiwan** 응답 타입 보정. strict 모드에서는 `null` 이나 `undefined` 검사가 필요할 수 있다. 실 API로 직접 확인하지 못했고, 공개된 다른 라이브러리의 응답 기록을 근거로 했다
+  - `null` 허용: 장비와 헤어와 성형의 `freestyle_flag`, 안드로이드 프리셋 `android_description`, 펫 자동 스킬 `skill_1`, `skill_1_icon`, `skill_2`, `skill_2_icon`, 스킬 `character_skill_grade`, 링크 스킬과 V매트릭스의 `character_class`, `character_v_matrix_remain_slot_upgrade_point`, 유니온 아티팩트 `union_artifact_remain_ap`
+  - 드래곤 장비와 메카닉 장비 `TWClassItemEquipment`: `item_description`, `item_gender`, `soul_name`, `soul_option` 이 `null` 을 허용한다. `equipment_slot` 과 `scroll_upgradable_count` 는 필수에서 선택으로 바뀌고, 선택 필드 `item_equipment_slot` 과 `scroll_upgradeable_count` 가 추가된다
+- **동작 변경 (EA SPORTS FC 온라인)** `getRankerStats()` 가 `players` 를 요청 전에 확인한다. `{ id, po }` 배열이 아니거나 `id` 와 `po` 가 정수가 아니면 `NexonBadRequestError` 를 던진다. JSON 문자열로 바꾸지 말고 배열을 그대로 넣고, `id: '100167680'` 같은 숫자 문자열은 숫자로 바꿔야 한다. 50명 초과는 막지 않는다
+- **동작 변경** `toNexonDate()` 가 날짜만 있는 문자열을 실행 기기의 시간대와 관계없이 달력 날짜로 읽는다. `2024/01/15`, `2024.01.15`, `2024. 1. 15.`, `2024-1-15` 와 앞뒤에 공백이 붙은 날짜가 모두 `2024-01-15` 가 된다. 이전에는 기기의 시간대가 게임의 시간대보다 앞서면 하루 전 날짜가 나왔다. 이런 문자열이 달력에 없는 날짜(`2024/02/30`)면 다음 달로 넘기지 않고 `NexonBadRequestError` 를 던진다
+- **동작 변경** `debug: true` 와 `logger` 를 함께 주면 `logger` 에 넣은 함수가 해당 로그의 기본 디버그 출력을 대신하고, 넣지 않은 로그는 기본 디버그 출력을 쓴다. 이전에는 `debug: true` 이면 `logger` 가 통째로 무시되었다
+- 에러의 `nexonMessage` 는 넥슨이 원문 메시지를 주지 않았으면 항상 `undefined` 다. 이전에는 `OPENAPI00004` 와 응답코드 표에 없는 응답에서 대체 문구 `'Unknown error'` 가 들어갔다. `message` 의 표기는 그대로다
+- 에러 안내 문구 보강 (에러 종류와 코드는 그대로)
+  - 메이플스토리 `character.getRingExchangeSkillEquipment()` 에 2026-03-19 이후 날짜를 넣으면 제공 기간과 `character.getRingReserveSkillEquipment()` 를 안내한다
+  - MapleStorySEA 의 `ocid` 와 `oguild_id` 가 비었을 때 값을 얻는 방법을 안내한다
+  - MapleStoryTaiwan 의 식별자와 캐릭터 이름, 길드 이름 안내를 영어에서 한국어로 바꿨다
+  - 메이플스토리 랭킹, 강화 기록, 스케줄러 조회에서 범위를 벗어난 날짜를 안내하는 문장을 다듬었다. 안내하는 날짜와 기간은 그대로다
+- 응답 구조 검사(`responseValidation`)
+  - 메이플스토리의 어빌리티 프리셋, 추가 헤어와 성형과 피부, 안드로이드 정보, 외형 모드, 유니온 공격대 프리셋 1~5번 키가 응답에서 빠지면 알린다
+  - 퍼스트 디센던트 `leaderboard.getVoidErosionPurgeChallenge()` 의 `leaderboard` 가 배열이 아니면 알린다
+  - 불일치 정보의 `actual` 이 `null` 을 `'object'` 가 아니라 `'null'` 로 알린다. 객체를 기대한 응답에 배열이 오면 `(root)` 한 건으로 알린다
 - **메이플스토리** 유니온의 두 필드가 `null` 을 허용한다. `Union.union_artifact_point` 는 `number` 에서 `number | null` 로, `UnionArtifactCrystal.validity_flag` 는 `string` 에서 `string | null` 로 바뀐다. 포털 스펙(2026-12-17)에 따르면 2026년 12월 17일 점검 이후 데이터에서는 이 값이 `null` 로 온다. TypeScript에서 이 값을 숫자나 문자열로 바로 쓰던 코드는 `null` 검사가 필요하다. 포털 스펙 기준이며 실 API는 아직 확인하지 않았다.
 
 ### Deprecated
 
 - **메이플스토리** 유니온 `union.getUnion()` 의 `union_artifact_point`, 유니온 아티팩트 `union.getArtifact()` 의 크리스탈 필드 `validity_flag` 와 `date_expire`. 포털 스펙에 따르면 2026년 12월 17일 점검 이후 사용하지 않는 항목이다. 12월 17일 이전 데이터에는 그때 쌓인 값이 오고, 이후 데이터에는 `null` 이 온다. `date_expire` 는 이후 데이터에서 항상 `null` 이므로 `null` 을 무제한으로 읽으면 안 된다 (JSDoc `@deprecated` 표시, 런타임 경고 없음).
+- **EA SPORTS FC 온라인** `getSeasonIdMeta()` 가 조회하는 `/static/fconline/meta/seasonid.json` 이 2026-12-10 포털 스펙에서 빠졌다. 2026-12-24에는 파일이 아직 응답했다. 메서드와 `FcSeasonIdMeta` 타입은 `@deprecated` 로 유지하며, 런타임 경고 문구가 메서드 이름을 함께 알려 준다. 선수 클래스는 `getClassMeta()`, 공식경기 시즌은 `getSeasonMeta()` 로 조회한다
+- **MapleStoryTaiwan** 캐시 장비의 `skills`. 스킬 이름과 레벨은 `skill_info` 에서 읽는다. 필드는 필수로 남고 런타임 경고는 없다
+
+### Fixed
+
+- HTTP 200 응답의 본문을 읽지 못한 경우에도 `NexonError` 를 던진다. 이전에는 `SyntaxError` 나 `DOMException` 이 그대로 나와 `err instanceof NexonError` 분기를 지나쳤다
+  - 본문이 비었거나 JSON이 아니면 `status`(예: 200)와 `cause` 를 담는다
+  - 본문 전송이 `timeoutMs` 를 넘기면 타임아웃 안내를, 전송 중에 연결이 끊기면 네트워크 오류 안내를 담는다
+- `Retry-After` 헤더를 초 단위 숫자와 HTTP 날짜 형식 모두 읽는다. 읽을 수 없는 값이면 기본 대기 시간으로 재시도하고 `NexonRateLimitError.retryAfterMs` 는 `undefined` 다. 이전에는 대기 시간이 `NaN` 이 되어 기다리지 않고 재시도 횟수를 다 썼다
+- **동작 변경** 서버가 `Retry-After` 로 60초보다 길게 기다리라고 하면 재시도하지 않고 바로 에러를 던진다. 호출량 초과(429)면 `NexonRateLimitError.retryAfterMs` 로 기다릴 시간을 알 수 있다. 이전에는 1시간을 기다리라는 응답이 오면 조회가 1시간 동안 끝나지 않았다
+- 쿼리 값이 `null` 이면 문자열 `"null"` 을 보내던 문제
+- 응답의 deprecated 필드 경고를 API 경로별로 한 번씩 낸다. 이전에는 필드 이름만으로 중복을 걸러 다른 API의 같은 이름 필드 경고가 묻힐 수 있었다
+- EA SPORTS FC 온라인 `getSeasonMeta()` 가 시즌 번호의 이름(`seasonid`, `seasonId`)과 형식(문자열, 숫자)에 관계없이 숫자 `seasonId` 로 맞춘다. 시즌 번호가 없는 행은 받은 그대로 돌려준다
+- 응답 구조 검사(`responseValidation`)의 잘못된 경고
+  - 메이플스토리의 마법의 시간이 무제한인 펫 `pet_1_date_expire` 와 위에서 `null` 을 허용한 필드
+  - 메이플스토리M 장착 펫의 `pet_1_world_share` ~ `pet_3_world_share`
+- MapleStorySEA 캐시 장비 응답에 `skills` 가 있으면 한 번 나오던 런타임 경고를 없앴다. 포털 스펙에 남아 있는 필드라서 `@deprecated` 표시만 유지한다
+- JSDoc과 문서 정정 (동작과 타입은 그대로)
+  - 이름으로 식별자를 찾는 메서드는 없는 이름에 `NexonNotFoundError` 를 던진다고 고쳤다 (바람의나라, 바람의나라: 연, 히트2, V4, 카트라이더 러쉬플러스, 퍼스트 디센던트)
+  - 메이플스토리 `liberation_quest_clear` 의 `"3"`(데스티니 무기 2차 초월), 만료일의 `"expired"` 값, 외형 모드 `character_look_mode` 의 코드값을 설명한다. 메이플스토리M의 `character_look_mode` 는 `"0"` 과 `"3"` 이 일반 모드, `"1"` 과 `"4"` 가 드레스 업 모드다
+  - MapleStorySEA `golden_hammer_flag`, `starforce_scroll_flag` 의 값은 `"1"` 과 `"0"` 이 아니라 포털 스펙대로 `"true"` 와 `"false"` 다
+  - 퍼스트 디센던트 도감의 용어를 포털 표기로 맞췄다 (코어 타입, 비정형 물질 오픈 보상, 변이 세포 소켓 타입, 커스터마이징 아이템)
+  - EA SPORTS FC 온라인 문서의 시작하기 예제가 볼타 최고 등급을 볼타 등급표에서 찾는다. 이전 예제는 공식경기 등급 이름으로 잘못 출력했다
+  - FAQ의 데이터 갱신 시점 표에 빠져 있던 게임과 조회를 추가했다
+- 0.2.0 변경 기록의 정정
+  - 최상위 배열 응답의 구조 검사 대상은 서든어택과 퍼스트 디센던트의 메타데이터 35개와 EA SPORTS FC 온라인이다. 마비노기 영웅전은 대상이 아니며, 랭킹 2개는 실제 응답인 `{ ranking: [...] }` 객체로 검사한다
+  - MapleStorySEA `skills` 를 포털 스펙에서 사라진 필드로 적었지만 스펙에 남아 있고, 넥슨이 제거를 예고한 필드다
+  - 없는 이름을 `NexonNotFoundError` 로 알리는 이름 조회는 14개 게임이 아니라 13개 게임에 있다. 마비노기에는 이름으로 식별자를 찾는 API가 없다
 
 ## [0.2.0] - 2026-11-25
 

@@ -41,13 +41,13 @@ export const unionRaiderFixture: UnionRaider = {
   union_occupied_stat: ['공격력 +10'],
   union_inner_stat: [
     {
-      stat_field_id: '10',
+      stat_field_id: '0',
       stat_field_effect: '공격력 +10',
     },
   ],
   union_block: [
     {
-      block_type: '샘플',
+      block_type: '마법사',
       block_class: '아크메이지(불,독)',
       block_level: '10',
       block_control_point: {
@@ -61,6 +61,17 @@ export const unionRaiderFixture: UnionRaider = {
         },
       ],
     },
+    // 공격대에 배치하지 않은 블록
+    {
+      block_type: '전사',
+      block_class: '히어로',
+      block_level: '200',
+      block_control_point: {
+        x: 0,
+        y: 0,
+      },
+      block_position: null,
+    },
   ],
   use_preset_no: 1,
   union_raider_preset_1: {
@@ -68,13 +79,13 @@ export const unionRaiderFixture: UnionRaider = {
     union_occupied_stat: ['공격력 +10'],
     union_inner_stat: [
       {
-        stat_field_id: '10',
+        stat_field_id: '0',
         stat_field_effect: '공격력 +10',
       },
     ],
     union_block: [
       {
-        block_type: '샘플',
+        block_type: '마법사',
         block_class: '아크메이지(불,독)',
         block_level: '10',
         block_control_point: {
@@ -95,13 +106,13 @@ export const unionRaiderFixture: UnionRaider = {
     union_occupied_stat: ['공격력 +10'],
     union_inner_stat: [
       {
-        stat_field_id: '10',
+        stat_field_id: '0',
         stat_field_effect: '공격력 +10',
       },
     ],
     union_block: [
       {
-        block_type: '샘플',
+        block_type: '마법사',
         block_class: '아크메이지(불,독)',
         block_level: '10',
         block_control_point: {
@@ -122,13 +133,13 @@ export const unionRaiderFixture: UnionRaider = {
     union_occupied_stat: ['공격력 +10'],
     union_inner_stat: [
       {
-        stat_field_id: '10',
+        stat_field_id: '0',
         stat_field_effect: '공격력 +10',
       },
     ],
     union_block: [
       {
-        block_type: '샘플',
+        block_type: '마법사',
         block_class: '아크메이지(불,독)',
         block_level: '10',
         block_control_point: {
@@ -149,13 +160,13 @@ export const unionRaiderFixture: UnionRaider = {
     union_occupied_stat: ['공격력 +10'],
     union_inner_stat: [
       {
-        stat_field_id: '10',
+        stat_field_id: '0',
         stat_field_effect: '공격력 +10',
       },
     ],
     union_block: [
       {
-        block_type: '샘플',
+        block_type: '마법사',
         block_class: '아크메이지(불,독)',
         block_level: '10',
         block_control_point: {
@@ -171,33 +182,8 @@ export const unionRaiderFixture: UnionRaider = {
       },
     ],
   },
-  union_raider_preset_5: {
-    union_raider_stat: ['공격력 +10'],
-    union_occupied_stat: ['공격력 +10'],
-    union_inner_stat: [
-      {
-        stat_field_id: '10',
-        stat_field_effect: '공격력 +10',
-      },
-    ],
-    union_block: [
-      {
-        block_type: '샘플',
-        block_class: '아크메이지(불,독)',
-        block_level: '10',
-        block_control_point: {
-          x: 1,
-          y: 1,
-        },
-        block_position: [
-          {
-            x: 1,
-            y: 1,
-          },
-        ],
-      },
-    ],
-  },
+  // 비어 있는 프리셋. 포털 스펙에는 null 표기가 없고 SDK 타입이 받는 경우다
+  union_raider_preset_5: null,
 };
 
 /** 아티팩트 프리셋의 크리스탈. 포털 스펙에 예시 값이 없어 타입에 맞춰 합성했다 */
@@ -271,6 +257,15 @@ export const unionArtifactAfterCrystalFieldsRetiredFixture: UnionArtifact = {
   union_artifact_preset_1: null,
   union_artifact_preset_2: null,
   union_artifact_preset_3: null,
+};
+
+/**
+ * 잔여 아티팩트 AP 정보가 없는 캐릭터의 응답.
+ * 이 null 은 포털 스펙에 없고 실 API 로도 직접 확인하지 못했다. 공개된 다른 라이브러리의 실제 응답 기록을 따랐다.
+ */
+export const unionArtifactNoRemainApFixture: UnionArtifact = {
+  ...unionArtifactFixture,
+  union_artifact_remain_ap: null,
 };
 
 /** GET /maplestory/v1/user/union-champion — 포털 스펙 스키마로 합성한 응답 */

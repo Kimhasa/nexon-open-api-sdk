@@ -4,6 +4,8 @@ import { KARTRIDER_USER_BASIC_SHAPE, KARTRIDER_USER_TITLE_EQUIPMENT_SHAPE } from
 import type { KartriderOuidRequest } from '../types.js';
 import type { KartriderUserBasic, KartriderUserTitleEquipment } from './types.js';
 
+// 타입 검사 없이 쓰는 JavaScript 호출이 요청 객체를 통째로 빠뜨려도 TypeError 가 아니라
+// 입력 안내(NexonBadRequestError)를 받도록 검증에서는 `params?.` 로 읽는다.
 const OUID_HINT =
   'client.kartrider.getOuidInfo(racerName) 응답의 ouid_info[].ouid 를 { ouid } 로 전달해주세요.';
 
@@ -34,7 +36,8 @@ export class KartriderUserClient {
    * 라이더 프로필의 레벨과 접속 일시를 조회한다.
    *
    * @param params - `ouid`는 `getOuidInfo()`의 후보에서 고른 라이더 계정 식별자
-   * @throws {NexonBadRequestError} ouid가 비어 있거나(요청 전 차단) 유효하지 않을 때
+   * @throws {NexonBadRequestError} ouid가 비어 있을 때 (요청 전 차단) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ouid가 바뀌었을 수 있으니 `getOuidInfo()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -56,7 +59,7 @@ export class KartriderUserClient {
    * ```
    */
   async getBasic(params: KartriderOuidRequest): Promise<KartriderUserBasic> {
-    assertNonEmptyString(params.ouid, 'ouid', OUID_HINT);
+    assertNonEmptyString(params?.ouid, 'ouid', OUID_HINT);
     return this.http.get<KartriderUserBasic>(
       `${KartriderUserClient.BASE}/user/basic`,
       { ouid: params.ouid },
@@ -68,7 +71,8 @@ export class KartriderUserClient {
    * 라이더가 장착한 칭호를 조회한다.
    *
    * @param params - `ouid`는 `getOuidInfo()`의 후보에서 고른 라이더 계정 식별자
-   * @throws {NexonBadRequestError} ouid가 비어 있거나(요청 전 차단) 유효하지 않을 때
+   * @throws {NexonBadRequestError} ouid가 비어 있을 때 (요청 전 차단) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ouid가 바뀌었을 수 있으니 `getOuidInfo()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -90,7 +94,7 @@ export class KartriderUserClient {
    * ```
    */
   async getTitleEquipment(params: KartriderOuidRequest): Promise<KartriderUserTitleEquipment> {
-    assertNonEmptyString(params.ouid, 'ouid', OUID_HINT);
+    assertNonEmptyString(params?.ouid, 'ouid', OUID_HINT);
     return this.http.get<KartriderUserTitleEquipment>(
       `${KartriderUserClient.BASE}/user/title-equipment`,
       { ouid: params.ouid },

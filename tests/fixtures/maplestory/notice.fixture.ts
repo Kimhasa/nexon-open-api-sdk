@@ -105,5 +105,5 @@ export const noticeCashshopDetailFixture: CashshopNoticeDetail = {
   date: '2023-12-21T00:00+09:00',
   date_sale_start: '2023-12-21T00:00+09:00',
   date_sale_end: '2023-12-21T00:00+09:00',
-  ongoing_flag: 'true',
+  ongoing_flag: 'false',
 };

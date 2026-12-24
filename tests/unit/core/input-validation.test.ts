@@ -73,6 +73,27 @@ describe('SDK input validation', () => {
     }
   });
 
+  it('explains an out-of-range date in Korean by default, with the input and the fix', () => {
+    expectBadRequest(
+      () => assertDateInRange('2026-01-02', '2025-10-14', '2026-01-01'),
+      /^date 값 "2026-01-02"은 조회할 수 없는 날짜입니다\. 2025-10-14부터 2026-01-01까지의 날짜를 입력하세요\.$/,
+    );
+    expectBadRequest(
+      () => assertDateInRange('2025-10-13', '2025-10-14', '2026-01-01', '더 이전 기록은 없습니다.'),
+      /2026-01-01까지의 날짜를 입력하세요\. 더 이전 기록은 없습니다\.$/,
+    );
+  });
+
+  it('explains an out-of-range date in English when requested', () => {
+    expectBadRequest(
+      () => assertDateInRange('2026-01-02', '2025-10-14', '2026-01-01', undefined, 'en'),
+      /^date "2026-01-02" is out of range\. Enter a date from 2025-10-14 through 2026-01-01\.$/,
+    );
+    expect(() =>
+      assertDateInRange('2025-12-01', '2025-10-14', '2026-01-01', undefined, 'en'),
+    ).not.toThrow();
+  });
+
   it('combines the problem with guidance for game-specific rules', () => {
     expectBadRequest(
       () => invalidInput('Both filters were provided.', 'Choose one filter.'),

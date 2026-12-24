@@ -1,6 +1,9 @@
-import type { TWCharacterAndroidEquipment } from '../../../src/games/maplestory-tw/character/types.js';
+import type {
+  TWAndroidPreset,
+  TWCharacterAndroidEquipment,
+} from '../../../src/games/maplestory-tw/character/types.js';
 
-const androidPreset = {
+const androidPreset: TWAndroidPreset = {
   android_name: 'Fixture android',
   android_nickname: 'android nickname',
   android_icon: 'https://example.com/fixture.png',
@@ -13,18 +16,23 @@ const androidPreset = {
     base_color: null,
     mix_color: null,
     mix_rate: '1',
-    freestyle_flag: '0',
+    freestyle_flag: null,
   },
   android_face: {
     face_name: null,
     base_color: null,
     mix_color: null,
     mix_rate: '1',
-    freestyle_flag: '0',
+    freestyle_flag: null,
   },
   android_ear_sensor_clip_flag: 'OFF',
   android_non_humanoid_flag: 'N',
   android_shop_usable_flag: 'Y',
+};
+
+const androidPresetWithoutDescription: TWAndroidPreset = {
+  ...androidPreset,
+  android_description: null,
 };
 
 export const twCharacterAndroidEquipmentFixture: TWCharacterAndroidEquipment = {
@@ -81,6 +89,6 @@ export const twCharacterAndroidEquipmentFixture: TWCharacterAndroidEquipment = {
   android_shop_usable_flag: null,
   preset_no: 1,
   android_preset_1: androidPreset,
-  android_preset_2: androidPreset,
+  android_preset_2: androidPresetWithoutDescription,
   android_preset_3: androidPreset,
 };

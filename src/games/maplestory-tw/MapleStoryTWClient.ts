@@ -1,12 +1,12 @@
 import { assertNonEmptyString } from '../../core/validation/input.js';
 import { lookupByName } from '../../core/errors/name-lookup.js';
 import { AbstractMapleBaseClient } from '../_base/AbstractMapleStoryBaseClient.js';
-import { UTC_PLUS_8_OFFSET_MINUTES, snapshotDate } from '../_base/maple-date.js';
+import { UTC_PLUS_8_OFFSET_MINUTES } from '../_base/maple-date.js';
 import type { OCID } from '../_base/maple-base-types.js';
 import { MapleStoryTWCharacterClient } from './character/MapleStoryTWCharacterClient.js';
 import { MapleStoryTWGuildClient } from './guild/MapleStoryTWGuildClient.js';
 import { OCID_SHAPE } from './shapes.js';
-import type { TWDate, TWOcidResponse } from './types.js';
+import type { TWOcidResponse } from './types.js';
 import { MapleStoryTWUnionClient } from './union/MapleStoryTWUnionClient.js';
 
 /**
@@ -18,7 +18,7 @@ import { MapleStoryTWUnionClient } from './union/MapleStoryTWUnionClient.js';
  * - Dates use Taiwan Standard Time (UTC+8).
  * - Character and guild data starts on October 15, 2025. Union data starts on
  *   October 14, 2025, and Union Champion data starts on December 18, 2025.
- * - Game updates take about 15 minutes to appear in the API.
+ * - Game data becomes available after 15 minutes on average.
  * - Historical data covers a local calendar day and is available after 2 AM
  *   the following day (TST).
  * - Character identifiers (OCIDs) can change when game content changes.
@@ -42,26 +42,17 @@ export class MapleStoryTWClient extends AbstractMapleBaseClient {
 
   /** 캐릭터 정보: 스탯·장비·스킬·심볼·무릉도장(武陵道場)·패밀리어(萌獸) 등 (20개) */
   get character(): MapleStoryTWCharacterClient {
-    return (this._character ??= new MapleStoryTWCharacterClient(
-      this.http,
-      this.formatQueryDate.bind(this),
-    ));
+    return (this._character ??= new MapleStoryTWCharacterClient(this.http));
   }
 
   /** 유니온(戰地): 레벨·등급, 공격대 배치, 아티팩트, 챔피언 (4개) */
   get union(): MapleStoryTWUnionClient {
-    return (this._union ??= new MapleStoryTWUnionClient(
-      this.http,
-      this.formatQueryDate.bind(this),
-    ));
+    return (this._union ??= new MapleStoryTWUnionClient(this.http));
   }
 
   /** 길드(公會): 길드 식별자와 길드 기본 정보 (2개) */
   get guild(): MapleStoryTWGuildClient {
-    return (this._guild ??= new MapleStoryTWGuildClient(
-      this.http,
-      this.formatQueryDate.bind(this),
-    ));
+    return (this._guild ??= new MapleStoryTWGuildClient(this.http));
   }
 
   /**
@@ -83,7 +74,7 @@ export class MapleStoryTWClient extends AbstractMapleBaseClient {
     assertNonEmptyString(
       characterName,
       'characterName',
-      'Enter a MapleStoryTaiwan character name.',
+      'MapleStoryTaiwan 캐릭터 이름을 입력하세요.',
     );
     const notFound = {
       message: `'${characterName}' 캐릭터를 찾을 수 없습니다.`,
@@ -99,14 +90,5 @@ export class MapleStoryTWClient extends AbstractMapleBaseClient {
       notFound,
     );
     return response.ocid;
-  }
-
-  private formatQueryDate(date: TWDate | undefined, availableFrom: string): string | undefined {
-    return snapshotDate(date, {
-      firstDate: availableFrom,
-      timezoneOffset: this.timezoneOffset,
-      apiLabel: 'MapleStoryTaiwan',
-      language: 'en',
-    });
   }
 }

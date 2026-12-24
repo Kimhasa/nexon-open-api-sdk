@@ -10,8 +10,22 @@ export const twCharacterSkillFixture: TWCharacterSkill = {
       skill_description: 'skill description',
       skill_level: 1,
       skill_effect: 'skill effect',
+      skill_effect_next: 'skill effect next',
+      skill_icon: 'https://example.com/fixture.png',
+    },
+    {
+      skill_name: 'Fixture max level skill',
+      skill_description: 'skill description',
+      skill_level: 30,
+      skill_effect: 'skill effect',
       skill_effect_next: null,
       skill_icon: 'https://example.com/fixture.png',
     },
   ],
+};
+
+/** 스킬 전직 차수 값이 없는 응답 */
+export const twCharacterSkillWithoutGradeFixture: TWCharacterSkill = {
+  ...twCharacterSkillFixture,
+  character_skill_grade: null,
 };
