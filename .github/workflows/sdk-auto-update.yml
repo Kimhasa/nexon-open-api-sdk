@@ -135,16 +135,15 @@ jobs:
           # 합쳐져, .git/** 를 막으면 git이 쓰는 .git/config.lock 등에서 모든 Bash 호출이 실패한다.
           # .git의 config·hooks는 sandbox가 기본으로 보호하고(https://code.claude.com/docs/en/sandboxing),
           # Edit 허용 목록과 publish 단계의 패치 경로 검사가 나머지 경로를 막는다.
-          # claude-code-action은 세션 직전에 `git config --global safe.bareRepository explicit` 로 ~/.gitconfig를 만든다.
-          # Read(~/.gitconfig) deny는 sandbox에서 그 파일을 열 수 없는 노드로 가리고, git은 전역 설정을 열다 실패하면
-          # 모든 명령을 `fatal: unknown error occurred while reading the configuration files` 로 중단한다. 그래서
-          # Claude가 git과 specs:drift(git으로 스펙 스냅샷을 읽는다)를 쓰지 못했다 (2026-12-24 실측).
-          # deny는 그대로 두고 env로 Claude 쪽 git만 전역 설정을 건너뛰게 하며, action이 전역 설정에 넣던 값은 env로 준다.
+          # ~/.gitconfig도 같은 이유로 deny에 넣지 않는다. claude-code-action이 세션 직전에
+          # `git config --global safe.bareRepository explicit` 로 이 파일을 만드는데, Read deny 규칙은 sandbox에서
+          # 파일을 열 수 없는 노드로 가리고 git은 전역 설정을 열다 실패하면 모든 명령을
+          # `fatal: unknown error occurred while reading the configuration files` 로 중단한다. 그래서 Claude가 git과
+          # specs:drift(git으로 스펙 스냅샷을 읽는다)를 쓰지 못했다 (2026-12-24 실측). 설정의 env로 넘긴
+          # GIT_CONFIG_GLOBAL은 sandbox의 git에 전달되지 않아 대안이 되지 못했다 (같은 날 실측).
+          # 이 job의 ~/.gitconfig에는 action이 쓴 safe.bareRepository만 있다. 토큰은 checkout(persist-credentials: false)도
+          # action(allowed_bots를 쓰면 credential helper가 환경변수에서 읽음)도 git 설정에 남기지 않는다.
           jq -n --arg summary "Edit(//${RUNNER_TEMP#/}/claude-summary.md)" '{
-            env: {
-              GIT_CONFIG_GLOBAL: "/dev/null",
-              GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "safe.bareRepository", GIT_CONFIG_VALUE_0: "explicit"
-            },
             permissions: {
               allow: [
                 "Read", "Glob", "Grep", "Edit(./src/games/**)",
@@ -162,7 +161,7 @@ jobs:
                 "Edit(./.github/**)", "Edit(./.claude/**)", "Edit(./specs/**)",
                 "Edit(./package.json)", "Edit(./yarn.lock)", "Edit(./src/NexonClient.ts)",
                 "Edit(./src/index.ts)", "Edit(./tsup.config.ts)",
-                "Read(~/.gitconfig)", "Read(//**/.env*)"
+                "Read(//**/.env*)"
               ]
             },
             sandbox: {
