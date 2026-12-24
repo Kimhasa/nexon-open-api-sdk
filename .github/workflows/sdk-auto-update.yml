@@ -135,7 +135,16 @@ jobs:
           # 합쳐져, .git/** 를 막으면 git이 쓰는 .git/config.lock 등에서 모든 Bash 호출이 실패한다.
           # .git의 config·hooks는 sandbox가 기본으로 보호하고(https://code.claude.com/docs/en/sandboxing),
           # Edit 허용 목록과 publish 단계의 패치 경로 검사가 나머지 경로를 막는다.
+          # claude-code-action은 세션 직전에 `git config --global safe.bareRepository explicit` 로 ~/.gitconfig를 만든다.
+          # Read(~/.gitconfig) deny는 sandbox에서 그 파일을 열 수 없는 노드로 가리고, git은 전역 설정을 열다 실패하면
+          # 모든 명령을 `fatal: unknown error occurred while reading the configuration files` 로 중단한다. 그래서
+          # Claude가 git과 specs:drift(git으로 스펙 스냅샷을 읽는다)를 쓰지 못했다 (2026-12-24 실측).
+          # deny는 그대로 두고 env로 Claude 쪽 git만 전역 설정을 건너뛰게 하며, action이 전역 설정에 넣던 값은 env로 준다.
           jq -n --arg summary "Edit(//${RUNNER_TEMP#/}/claude-summary.md)" '{
+            env: {
+              GIT_CONFIG_GLOBAL: "/dev/null",
+              GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "safe.bareRepository", GIT_CONFIG_VALUE_0: "explicit"
+            },
             permissions: {
               allow: [
                 "Read", "Glob", "Grep", "Edit(./src/games/**)",
@@ -215,6 +224,23 @@ jobs:
           HEAD_SHA: ${{ steps.validate.outputs.sha }}
         run: |
           failed=0
+          # 새로 생긴 파일은 SDK가 쓰는 종류만 패치에 넣는다. Claude는 sandbox에서 파일을 지울 수 없어서, 만들다 만
+          # 임시 스크립트가 그대로 게시된 적이 있다 (2026-12-24, tests/.tmp-apply.py). 게이트가 게시될 내용 그대로를
+          # 검증하도록 게이트 전에 지우고 PR 코멘트에 적는다. 이미 추적 중인 파일의 수정은 여기서 건드리지 않는다.
+          git ls-files --others --exclude-standard -z > "$RUNNER_TEMP/sdk-new-files"
+          : > "$RUNNER_TEMP/sdk-excluded.md"
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              .* | */.*) ;;
+              src/games/*.ts | tests/*.ts | docs/*.md | examples/*.ts | examples/*.mjs | examples/*.cjs | examples/*.md)
+                continue
+                ;;
+            esac
+            rm -f -- "$file"
+            # 파일 이름은 모델이 정한 문자열이므로 코멘트에 넣기 전에 안전한 문자만 남긴다.
+            printf -- '- `%s`\n' "$(printf '%s' "$file" | tr -c 'A-Za-z0-9._/-' '?' | cut -c 1-200)" \
+              >> "$RUNNER_TEMP/sdk-excluded.md"
+          done < "$RUNNER_TEMP/sdk-new-files"
           # 서식과 llms-full.txt는 도구가 만드는 결과물이고 Claude의 sandbox에서는 Prettier가 돌지 않는다.
           # 손으로 맞춘 결과가 생성기 출력과 달라 게이트가 실패하지 않도록 게이트 전에 다시 만든다.
           # 문법 오류 등으로 여기서 실패하면 아래 docs:llms:check, format:check 게이트가 잡는다.
@@ -233,6 +259,12 @@ jobs:
               failed=1
             fi
           done
+          # CI는 `specs:drift --strict` 로 검사한다. baseline 밖 drift가 남아도 반영한 부분은 게시하되(보류한 MAJOR와
+          # 놓친 항목은 사람이 마무리한다), 남은 항목을 코멘트에 적어 "검증 통과" 뒤에 CI가 설명 없이 실패하지 않게 한다.
+          corepack yarn specs:drift --json 2> /dev/null \
+            | jq -r '.games[] | .game as $game | .findings[] | select(has("reason") | not)
+                | "- \($game) `\(.operation)` `\(.path)` · \(.kind) (\(.method))"' \
+              > "$RUNNER_TEMP/sdk-drift-remaining.md" || true
           [[ "$(git rev-parse HEAD)" = "$HEAD_SHA" ]] || failed=1
           if [ ! -s "$RUNNER_TEMP/claude-summary.md" ]; then
             printf '| 요약 파일 | 없음 (Claude가 작업을 끝내지 못함) |\n' >> "$RUNNER_TEMP/sdk-gates.md"
@@ -254,13 +286,21 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           mkdir "$RUNNER_TEMP/sdk-automation"
+          remaining=0
+          if [ -s "$RUNNER_TEMP/sdk-drift-remaining.md" ]; then
+            remaining=$(wc -l < "$RUNNER_TEMP/sdk-drift-remaining.md")
+          fi
           {
             printf '## SDK 자동 반영\n\n[워크플로 실행](%s)\n\n' "$RUN_URL"
             if [ "$CONFIGURED" = false ]; then
               echo '자동 구현 비활성: 시크릿 없음'
               result=skipped
             elif [ "$PASSED" = true ]; then
-              echo 'SDK 자동 반영 검증을 통과했습니다.'
+              if [ "$remaining" -gt 0 ]; then
+                printf 'SDK 변경은 검증 게이트를 통과했지만 baseline 밖 drift가 %s건 남았습니다. CI의 Spec Drift 검사는 이 항목 때문에 실패하므로 아래 "남은 drift"를 사람이 마무리해 주세요.\n' "$remaining"
+              else
+                echo 'SDK 자동 반영 검증을 통과했습니다.'
+              fi
               cp "$RUNNER_TEMP/sdk.patch" "$RUNNER_TEMP/sdk-automation/"
               result=passed
             else
@@ -273,6 +313,18 @@ jobs:
             if [ -f "$RUNNER_TEMP/sdk-gates.md" ]; then
               printf '\n### 검증 결과\n\n'
               cat "$RUNNER_TEMP/sdk-gates.md"
+            fi
+            if [ "$remaining" -gt 0 ]; then
+              printf '\n### 남은 drift\n\n'
+              # 오퍼레이션과 필드 이름은 포털에서 온 문자열이다. 길이를 자르고 멘션을 이스케이프한다.
+              head -n 50 "$RUNNER_TEMP/sdk-drift-remaining.md" | cut -c 1-240 | sed -e 's/</\&lt;/g' -e 's/@/\&#64;/g'
+              if [ "$remaining" -gt 50 ]; then
+                printf '\n전체 항목은 `yarn specs:drift` 로 확인할 수 있습니다.\n'
+              fi
+            fi
+            if [ -s "$RUNNER_TEMP/sdk-excluded.md" ]; then
+              printf '\n### 패치에서 제외한 파일\n\nSDK 파일 종류가 아닌 새 파일이라 게이트 전에 지웠습니다.\n\n'
+              head -n 20 "$RUNNER_TEMP/sdk-excluded.md"
             fi
             if [ -f "$RUNNER_TEMP/claude-summary.md" ]; then
               printf '\n### Claude 요약\n\n'
