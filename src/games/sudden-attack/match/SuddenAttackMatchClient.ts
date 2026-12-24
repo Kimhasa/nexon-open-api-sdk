@@ -30,15 +30,17 @@ export class SuddenAttackMatchClient {
    *
    * // 폭파미션 일반전 전적을 모아 볼 때
    * const ouid = await client.suddenAttack.getOuid('닉네임');
-   * const page = await client.suddenAttack.match.getList({ ouid, match_mode: '폭파미션' });
+   * const page = await client.suddenAttack.match.getList({
+   *   ouid,
+   *   match_mode: '폭파미션',
+   *   match_type: '일반전',
+   * });
    * console.log(page.match);
    * ```
    */
-  async getList({
-    ouid,
-    match_mode,
-    match_type,
-  }: SuddenAttackMatchListRequest): Promise<SuddenAttackMatchList> {
+  async getList(params: SuddenAttackMatchListRequest): Promise<SuddenAttackMatchList> {
+    // JavaScript 호출이 요청 객체를 통째로 빠뜨려도 아래 검증이 입력을 안내하도록 본문에서 나눈다.
+    const { ouid, match_mode, match_type } = params ?? {};
     assertNonEmptyString(
       ouid,
       'ouid',

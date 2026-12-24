@@ -2,10 +2,16 @@ import type { GuildId } from '../../_base/maple-base-types.js';
 
 // ─── GET /maplestorysea/v1/guild/id ───────────────────────────────────────────
 
+/** MapleStorySEA 월드 이름. 포털 스펙에 적힌 5개 월드다. */
+export type SEAWorldName = 'Aquila' | 'Bootes' | 'Cassiopeia' | 'Draco' | 'Burning';
+
 /** GET /maplestorysea/v1/guild/id response */
 export interface SEAGuildIdResponse {
-  /** Guild identifier */
-  readonly oguild_id: GuildId;
+  /**
+   * 길드 식별자. 그 월드에 없는 길드면 넥슨이 null 을 준다 (2026-11-24 실측).
+   * `guild.getId()` 는 이때 null 을 돌려주지 않고 NexonNotFoundError 를 던진다.
+   */
+  readonly oguild_id: GuildId | null;
 }
 
 // ─── GET /maplestorysea/v1/guild/basic ────────────────────────────────────────

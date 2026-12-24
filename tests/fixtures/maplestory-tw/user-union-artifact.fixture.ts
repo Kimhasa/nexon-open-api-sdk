@@ -21,3 +21,9 @@ export const twUnionArtifactFixture: TWUnionArtifact = {
   ],
   union_artifact_remain_ap: 1,
 };
+
+/** 잔여 아티팩트 AP 값이 없는 응답 */
+export const twUnionArtifactWithoutRemainApFixture: TWUnionArtifact = {
+  ...twUnionArtifactFixture,
+  union_artifact_remain_ap: null,
+};

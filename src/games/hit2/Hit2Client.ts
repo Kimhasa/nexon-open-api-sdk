@@ -43,7 +43,8 @@ export class Hit2Client extends AbstractGameClient {
    * 스펙상 서버 파라미터가 없어 캐릭터 명만 받는다.
    *
    * @param characterName - 조회할 캐릭터 이름
-   * @throws {NexonBadRequestError} characterName이 비어 있거나(요청 전 차단) 유효하지 않을 때
+   * @throws {NexonBadRequestError} characterName이 비어 있을 때 (요청 전 차단)
+   * @throws {NexonNotFoundError} 캐릭터를 찾을 수 없을 때 (캐릭터 이름 확인)
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *

@@ -1,6 +1,6 @@
 import { assertOneOf } from '../../../core/validation/input.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
-import { ocidDateParams } from '../query-params.js';
+import { formatTaiwanDate, ocidDateParams } from '../query-params.js';
 import type { TWFormatQueryDate } from '../query-params.js';
 import {
   CHARACTER_BASIC_SHAPE,
@@ -58,7 +58,8 @@ export class MapleStoryTWCharacterClient {
 
   constructor(
     private readonly http: HttpClient,
-    private readonly formatDate: TWFormatQueryDate,
+    // 0.2.0 에서 필수였던 인자다. 두 인자로 만든 기존 코드가 계속 동작하도록 선택 인자로 남긴다
+    private readonly formatDate: TWFormatQueryDate = formatTaiwanDate,
   ) {}
 
   /**

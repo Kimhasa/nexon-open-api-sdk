@@ -24,8 +24,8 @@ export const twCharacterPetEquipmentFixture: TWCharacterPetEquipment = {
   pet_1_auto_skill: {
     skill_1: 'skill 1',
     skill_1_icon: 'https://example.com/fixture.png',
-    skill_2: 'skill 2',
-    skill_2_icon: 'https://example.com/fixture.png',
+    skill_2: null,
+    skill_2_icon: null,
   },
   pet_1_pet_type: 'pet 1 pet type',
   pet_1_skill: ['pet 1 skill'],
@@ -37,7 +37,7 @@ export const twCharacterPetEquipmentFixture: TWCharacterPetEquipment = {
       potential_step: '1',
       potential_type: 'Attack Power / Magic Attack',
       potential_increase1: '10',
-      potential_increase2: null,
+      potential_increase2: '10',
     },
     {
       potential_step: '2',

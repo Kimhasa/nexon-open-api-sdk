@@ -36,7 +36,6 @@ import { MapleStorySEACharacterClient } from '../../../src/games/maplestory-sea/
 import { MapleStorySEAUnionClient } from '../../../src/games/maplestory-sea/union/MapleStorySEAUnionClient.js';
 import { MapleStorySEAGuildClient } from '../../../src/games/maplestory-sea/guild/MapleStorySEAGuildClient.js';
 import type { OCID } from '../../../src/games/_base/maple-base-types.js';
-import type { GuildId } from '../../../src/games/_base/maple-base-types.js';
 import { seaOcidFixture } from '../../fixtures/maplestory-sea/ocid.fixture.js';
 import { seaCharacterBasicFixture } from '../../fixtures/maplestory-sea/character-basic.fixture.js';
 import { seaUnionFixture } from '../../fixtures/maplestory-sea/union.fixture.js';
@@ -52,7 +51,7 @@ const createClient = (): MapleStorySEAClient => {
 };
 
 const TEST_OCID = seaOcidFixture.ocid as OCID;
-const TEST_GUILD_ID = seaGuildIdFixture.oguild_id as GuildId;
+const TEST_GUILD_ID = seaGuildIdFixture.oguild_id;
 const query = { ocid: TEST_OCID, date: '2025-04-21' };
 
 describe('MapleStorySEAClient', () => {
@@ -174,6 +173,40 @@ describe('MapleStorySEAClient', () => {
       expect(onResponseShapeMismatch).not.toHaveBeenCalled();
     });
 
+    it('accepts null job, node points, and skill grade in V Matrix and skill responses', async () => {
+      const onResponseShapeMismatch = vi.fn();
+      const client = new MapleStorySEAClient(
+        new HttpClient({
+          apiKey: TEST_API_KEY,
+          responseValidation: true,
+          logger: { onResponseShapeMismatch },
+        }),
+      );
+      const vmatrix: typeof seaCharacterVMatrixFixture = {
+        ...seaCharacterVMatrixFixture,
+        character_class: null,
+        character_v_matrix_remain_slot_upgrade_point: null,
+      };
+      const skill: typeof seaCharacterSkillFixture = {
+        ...seaCharacterSkillFixture,
+        character_skill_grade: null,
+      };
+      server.use(
+        http.get('https://open.api.nexon.com/maplestorysea/v1/character/vmatrix', () =>
+          HttpResponse.json(vmatrix),
+        ),
+        http.get('https://open.api.nexon.com/maplestorysea/v1/character/skill', () =>
+          HttpResponse.json(skill),
+        ),
+      );
+
+      await expect(client.character.getVMatrix(query)).resolves.toEqual(vmatrix);
+      await expect(
+        client.character.getSkill({ ...query, character_skill_grade: '6' }),
+      ).resolves.toEqual(skill);
+      expect(onResponseShapeMismatch).not.toHaveBeenCalled();
+    });
+
     it('getBasic — 캐릭터 기본 정보를 반환한다', async () => {
       const client = createClient();
       const result = await client.character.getBasic({ ocid: TEST_OCID });
@@ -186,6 +219,7 @@ describe('MapleStorySEAClient', () => {
 
   describe('union', () => {
     it.each([
+      { name: 'getUnion', date: query.date, fixture: seaUnionFixture },
       { name: 'getRaider', date: query.date, fixture: seaUnionRaiderFixture },
       { name: 'getArtifact', date: query.date, fixture: seaUnionArtifactFixture },
       { name: 'getChampion', date: SEA_UNION_CHAMPION_DATE, fixture: seaUnionChampionFixture },
@@ -206,23 +240,16 @@ describe('MapleStorySEAClient', () => {
       },
     );
 
-    it('getUnion — 유니온 정보를 반환한다', async () => {
+    it('getUnion은 날짜를 생략하면 최신 유니온 정보를 반환한다', async () => {
       const client = createClient();
       const result = await client.union.getUnion({ ocid: TEST_OCID });
 
-      expect(result.union_level).toBe(seaUnionFixture.union_level);
-      expect(result.union_grade).toBe(seaUnionFixture.union_grade);
+      expect(result).toEqual({ ...seaUnionFixture, date: null });
     });
   });
 
   describe('guild', () => {
-    it('getId — 길드 식별자를 반환한다', async () => {
-      const client = createClient();
-      const guildId = await client.guild.getId('TestGuild', 'Aquila');
-      expect(guildId).toBe(seaGuildIdFixture.oguild_id);
-    });
-
-    it('getBasic — 최신 길드 정보의 기준일은 null이다', async () => {
+    it('길드 식별자와 길드 정보를 응답 형식 경고 없이 반환한다', async () => {
       const onResponseShapeMismatch = vi.fn();
       const client = new MapleStorySEAClient(
         new HttpClient({
@@ -231,12 +258,17 @@ describe('MapleStorySEAClient', () => {
           logger: { onResponseShapeMismatch },
         }),
       );
-      const result = await client.guild.getBasic({ oguild_id: TEST_GUILD_ID });
 
-      expect(result.guild_name).toBe(seaGuildBasicFixture.guild_name);
-      expect(result.guild_level).toBe(seaGuildBasicFixture.guild_level);
-      expect(result.guild_member_count).toBe(seaGuildBasicFixture.guild_member_count);
-      expect(result.date).toBeNull();
+      const guildId = await client.guild.getId('TestGuild', 'Aquila');
+      expect(guildId).toBe(seaGuildIdFixture.oguild_id);
+      await expect(
+        client.guild.getBasic({ oguild_id: guildId, date: query.date }),
+      ).resolves.toEqual(seaGuildBasicFixture);
+      // 날짜를 생략한 최신 길드 정보의 기준일은 null 이다
+      await expect(client.guild.getBasic({ oguild_id: TEST_GUILD_ID })).resolves.toEqual({
+        ...seaGuildBasicFixture,
+        date: null,
+      });
       expect(onResponseShapeMismatch).not.toHaveBeenCalled();
     });
   });
@@ -283,25 +315,38 @@ describe('MapleStorySEAClient', () => {
     expect(onResponseShapeMismatch).not.toHaveBeenCalled();
   });
 
-  it('preserves legacy cash equipment skills and warns once', async () => {
+  it('returns cash equipment skills without a warning while the portal still lists them', async () => {
+    _resetDeprecationWarnings();
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const result = await createClient().character.getCashItemEquipment(query);
+      expect(result.cash_item_equipment_base[0]?.skills).toEqual(['skill name']);
+      expect(warning).not.toHaveBeenCalled();
+    } finally {
+      warning.mockRestore();
+    }
+  });
+
+  it('preserves undocumented potential fields on class equipment and warns once', async () => {
     _resetDeprecationWarnings();
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const response = {
-      ...seaCharacterCashItemEquipmentFixture,
-      cash_item_equipment_base: seaCharacterCashItemEquipmentFixture.cash_item_equipment_base.map(
-        (item) => ({ ...item, skills: ['Example Skill'] }),
-      ),
+      ...seaCharacterItemEquipmentFixture,
+      dragon_equipment: seaCharacterItemEquipmentFixture.dragon_equipment.map((item) => ({
+        ...item,
+        potential_option_grade: null,
+      })),
     };
     server.use(
-      http.get('https://open.api.nexon.com/maplestorysea/v1/character/cashitem-equipment', () =>
+      http.get('https://open.api.nexon.com/maplestorysea/v1/character/item-equipment', () =>
         HttpResponse.json(response),
       ),
     );
     try {
       const client = createClient();
-      await expect(client.character.getCashItemEquipment(query)).resolves.toEqual(response);
-      await expect(client.character.getCashItemEquipment(query)).resolves.toEqual(response);
-      expect(warning).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('skill_info'));
+      await expect(client.character.getItemEquipment(query)).resolves.toEqual(response);
+      await expect(client.character.getItemEquipment(query)).resolves.toEqual(response);
+      expect(warning).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('potential options'));
     } finally {
       warning.mockRestore();
     }
@@ -344,6 +389,68 @@ describe('MapleStorySEAClient', () => {
       NexonBadRequestError,
     );
     expect(onRequest).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    'character.getBasic',
+    'character.getPopularity',
+    'character.getStat',
+    'character.getHyperStat',
+    'character.getPropensity',
+    'character.getAbility',
+    'character.getItemEquipment',
+    'character.getCashItemEquipment',
+    'character.getSymbolEquipment',
+    'character.getSetEffect',
+    'character.getBeautyEquipment',
+    'character.getAndroidEquipment',
+    'character.getPetEquipment',
+    'character.getSkill',
+    'character.getLinkSkill',
+    'character.getVMatrix',
+    'character.getHexaMatrix',
+    'character.getHexaMatrixStat',
+    'character.getDojang',
+    'union.getUnion',
+    'union.getRaider',
+    'union.getArtifact',
+    'union.getChampion',
+    'guild.getBasic',
+  ] as const)(
+    '%s은 JavaScript 호출이 요청 객체나 식별자를 빠뜨려도 요청 전에 알려 준다',
+    async (path) => {
+      const onRequest = vi.fn();
+      const client = new MapleStorySEAClient(
+        new HttpClient({ apiKey: TEST_API_KEY, logger: { onRequest } }),
+      );
+      const [group, method] = path.split('.') as ['character' | 'union' | 'guild', string];
+      const target = client[group] as unknown as Record<
+        string,
+        (params?: unknown) => Promise<unknown>
+      >;
+      const guide =
+        group === 'guild'
+          ? 'oguild_id 값이 비어 있거나 문자열이 아닙니다. client.maplestorySEA.guild.getId('
+          : 'ocid 값이 비어 있거나 문자열이 아닙니다. client.maplestorySEA.getOcid(';
+
+      for (const params of [undefined, null, {}]) {
+        const error = await target[method]?.(params).catch((err: unknown) => err);
+        expect(error).toBeInstanceOf(NexonBadRequestError);
+        expect(error).toMatchObject({
+          code: 'OPENAPI00004',
+          message: expect.stringContaining(guide),
+        });
+      }
+      expect(onRequest).not.toHaveBeenCalled();
+    },
+  );
+
+  it('getSkill은 전직 차수가 비어 있으면 넣을 수 있는 값을 요청 전에 알려 준다', async () => {
+    const error = await createClient()
+      .character.getSkill({ ...query, character_skill_grade: '' })
+      .catch((err: unknown) => err);
+    expect(error).toBeInstanceOf(NexonBadRequestError);
+    expect(error).toMatchObject({ message: expect.stringMatching(/character_skill_grade.*2\.5/) });
   });
 
   it('maps HTTP 403 to NexonAuthError', async () => {

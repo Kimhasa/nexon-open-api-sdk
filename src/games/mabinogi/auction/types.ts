@@ -1,5 +1,6 @@
 import type { MabinogiItemOption } from '../types.js';
 
+/** 경매장 조회에 넣는 아이템 분류 목록. */
 export const MABINOGI_AUCTION_ITEM_CATEGORIES = [
   '개조석',
   '검',

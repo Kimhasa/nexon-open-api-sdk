@@ -21,6 +21,8 @@ import type {
   TfdUserWeapon,
 } from './types.js';
 
+// 타입 검사 없이 쓰는 JavaScript 호출이 요청 객체를 통째로 빠뜨려도 TypeError 가 아니라
+// 입력 안내(NexonBadRequestError)를 받도록 검증에서는 `params?.` 로 읽는다.
 const OUID_HINT =
   "client.firstDescendant.getOuid('닉네임#1234') 로 얻은 ouid를 { ouid } 형태로 넘기세요.";
 
@@ -28,6 +30,7 @@ const OUID_HINT =
  * 퍼스트 디센던트 계정 정보 조회 클라이언트.
  *
  * 게임 데이터는 평균 10분 뒤 반영된다. 6개월 이상 접속하지 않은 계정은 조회되지 않을 수 있다.
+ * 이 경우 게임에 로그인한 뒤 다시 조회한다.
  *
  * @example
  * ```ts
@@ -51,8 +54,8 @@ export class FirstDescendantUserClient {
    * 프로필의 마스터리 랭크와 타이틀·훈장 정보를 조회한다.
    *
    * @param params - `ouid`는 `getOuid()`로 찾은 계정 식별자
-   * @throws {NexonBadRequestError} ouid가 비어 있을 때 (요청 전 SDK 검증)
-   * @throws {NexonBadRequestError} ouid가 유효하지 않을 때
+   * @throws {NexonBadRequestError} ouid가 비어 있을 때 (요청 전 SDK 검증) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ouid가 바뀌었을 수 있으니 `getOuid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -71,7 +74,7 @@ export class FirstDescendantUserClient {
    * ```
    */
   async getBasic(params: TfdUserRequest): Promise<TfdUserBasic> {
-    assertNonEmptyString(params.ouid, 'ouid', OUID_HINT);
+    assertNonEmptyString(params?.ouid, 'ouid', OUID_HINT);
     return this.http.get<TfdUserBasic>(
       `${FirstDescendantUserClient.BASE}/user/basic`,
       { ouid: params.ouid },
@@ -85,8 +88,8 @@ export class FirstDescendantUserClient {
    * 장착 모듈·커스터마이징 정보는 게임을 재접속하거나 매칭이 있는 콘텐츠를 완료한 뒤에 갱신된다.
    *
    * @param params - `ouid`는 `getOuid()`로 찾은 계정 식별자
-   * @throws {NexonBadRequestError} ouid가 비어 있을 때 (요청 전 SDK 검증)
-   * @throws {NexonBadRequestError} ouid가 유효하지 않을 때
+   * @throws {NexonBadRequestError} ouid가 비어 있을 때 (요청 전 SDK 검증) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ouid가 바뀌었을 수 있으니 `getOuid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -105,7 +108,7 @@ export class FirstDescendantUserClient {
    * ```
    */
   async getDescendant(params: TfdUserRequest): Promise<TfdUserDescendant> {
-    assertNonEmptyString(params.ouid, 'ouid', OUID_HINT);
+    assertNonEmptyString(params?.ouid, 'ouid', OUID_HINT);
     return this.http.get<TfdUserDescendant>(
       `${FirstDescendantUserClient.BASE}/user/descendant`,
       { ouid: params.ouid },
@@ -119,8 +122,8 @@ export class FirstDescendantUserClient {
    * 장착 모듈 정보는 게임을 재접속하거나 매칭이 있는 콘텐츠를 완료한 뒤에 갱신된다.
    *
    * @param params - `ouid`는 `getOuid()`로 찾은 계정 식별자, `language_code`는 옵션 이름의 언어(기본값 `'ko'`)
-   * @throws {NexonBadRequestError} ouid가 비어 있거나 language_code가 지원 목록에 없을 때 (요청 전 SDK 검증)
-   * @throws {NexonBadRequestError} ouid가 유효하지 않을 때
+   * @throws {NexonBadRequestError} ouid가 비어 있거나 language_code가 지원 목록에 없을 때 (요청 전 SDK 검증) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ouid가 바뀌었을 수 있으니 `getOuid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -139,7 +142,7 @@ export class FirstDescendantUserClient {
    * ```
    */
   async getWeapon(params: TfdUserLocalizedRequest): Promise<TfdUserWeapon> {
-    assertNonEmptyString(params.ouid, 'ouid', OUID_HINT);
+    assertNonEmptyString(params?.ouid, 'ouid', OUID_HINT);
     const languageCode = params.language_code ?? 'ko';
     assertOneOf(
       languageCode,
@@ -158,8 +161,8 @@ export class FirstDescendantUserClient {
    * 장착 반응로의 레벨·강화 단계·랜덤 옵션을 조회한다.
    *
    * @param params - `ouid`는 `getOuid()`로 찾은 계정 식별자, `language_code`는 옵션 이름의 언어(기본값 `'ko'`)
-   * @throws {NexonBadRequestError} ouid가 비어 있거나 language_code가 지원 목록에 없을 때 (요청 전 SDK 검증)
-   * @throws {NexonBadRequestError} ouid가 유효하지 않을 때
+   * @throws {NexonBadRequestError} ouid가 비어 있거나 language_code가 지원 목록에 없을 때 (요청 전 SDK 검증) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ouid가 바뀌었을 수 있으니 `getOuid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -178,7 +181,7 @@ export class FirstDescendantUserClient {
    * ```
    */
   async getReactor(params: TfdUserLocalizedRequest): Promise<TfdUserReactor> {
-    assertNonEmptyString(params.ouid, 'ouid', OUID_HINT);
+    assertNonEmptyString(params?.ouid, 'ouid', OUID_HINT);
     const languageCode = params.language_code ?? 'ko';
     assertOneOf(
       languageCode,
@@ -197,8 +200,8 @@ export class FirstDescendantUserClient {
    * 모든 슬롯의 장착 외장 부품과 코어 옵션을 조회한다.
    *
    * @param params - `ouid`는 `getOuid()`로 찾은 계정 식별자, `language_code`는 옵션 이름의 언어(기본값 `'ko'`)
-   * @throws {NexonBadRequestError} ouid가 비어 있거나 language_code가 지원 목록에 없을 때 (요청 전 SDK 검증)
-   * @throws {NexonBadRequestError} ouid가 유효하지 않을 때
+   * @throws {NexonBadRequestError} ouid가 비어 있거나 language_code가 지원 목록에 없을 때 (요청 전 SDK 검증) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ouid가 바뀌었을 수 있으니 `getOuid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -217,7 +220,7 @@ export class FirstDescendantUserClient {
    * ```
    */
   async getExternalComponent(params: TfdUserLocalizedRequest): Promise<TfdUserExternalComponent> {
-    assertNonEmptyString(params.ouid, 'ouid', OUID_HINT);
+    assertNonEmptyString(params?.ouid, 'ouid', OUID_HINT);
     const languageCode = params.language_code ?? 'ko';
     assertOneOf(
       languageCode,
@@ -236,7 +239,8 @@ export class FirstDescendantUserClient {
    * 계승자 그룹별 아르케 조율 보드와 활성화한 노드를 조회한다.
    *
    * @param params - `ouid`는 `getOuid()`로 찾은 계정 식별자, `descendant_group_id`는 `meta.getDescendantGroup()`에서 찾은 계승자 그룹 번호
-   * @throws {NexonBadRequestError} ouid 또는 descendant_group_id가 비어 있을 때 (요청 전 SDK 검증)
+   * @throws {NexonBadRequestError} ouid 또는 descendant_group_id가 비어 있을 때 (요청 전 SDK 검증) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ouid가 바뀌었을 수 있으니 `getOuid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -262,9 +266,9 @@ export class FirstDescendantUserClient {
    * ```
    */
   async getArcheTuning(params: TfdUserArcheTuningRequest): Promise<TfdUserArcheTuning> {
-    assertNonEmptyString(params.ouid, 'ouid', OUID_HINT);
+    assertNonEmptyString(params?.ouid, 'ouid', OUID_HINT);
     assertNonEmptyString(
-      params.descendant_group_id,
+      params?.descendant_group_id,
       'descendant_group_id',
       'client.firstDescendant.meta.getDescendantGroup() 응답의 descendant_group_id를 넘기세요.',
     );

@@ -31,11 +31,9 @@ export class MabinogiNpcShopClient {
    * console.log(result.shop);
    * ```
    */
-  async getList({
-    npc_name,
-    server_name,
-    channel,
-  }: MabinogiNpcShopListRequest): Promise<MabinogiNpcShopList> {
+  async getList(params: MabinogiNpcShopListRequest): Promise<MabinogiNpcShopList> {
+    // JavaScript 호출이 요청 객체를 통째로 빠뜨려도 아래 검증이 입력을 안내하도록 본문에서 나눈다.
+    const { npc_name, server_name, channel } = params ?? {};
     assertOneOf(server_name, MABINOGI_SERVERS, 'server_name');
     assertOneOf(npc_name, MABINOGI_NPC_NAMES, 'npc_name', '예시는 델입니다.');
     assertInteger(channel, 'channel', { min: 1, safe: true });

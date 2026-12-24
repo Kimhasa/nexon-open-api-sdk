@@ -5,6 +5,7 @@ import type {
   StarforceHistory,
 } from '../../../src/games/maplestory/history/types.js';
 
+/** GET /maplestory/v1/history/starforce 응답. 포털 스펙 스키마로 합성했다 */
 export const starforceHistoryFixture: StarforceHistory = {
   count: 1,
   next_cursor: 'next_cursor_abc123',
@@ -19,14 +20,23 @@ export const starforceHistoryFixture: StarforceHistory = {
       destroy_defence: '미적용',
       chance_time: '미적용',
       event_field_flag: '미적용',
-      upgrade_item: '파프니르 투핸드소드',
+      upgrade_item: '샘플 주문서',
       protect_shield: '미적용',
       bonus_stat_upgrade: '미적용',
       character_name: '테스트캐릭터',
       world_name: '스카니아',
       target_item: '파프니르 투핸드소드',
-      date_create: '2024-01-15T10:30:00+09:00',
-      starforce_event_list: [],
+      date_create: '2024-01-15T10:30:00.000+09:00',
+      starforce_event_list: [
+        {
+          success_rate: '10',
+          destroy_decrease_rate: '30',
+          cost_discount_rate: '30',
+          plus_value: '1',
+          starforce_event_range: '샘플 n성 범위',
+          recovery_cost_discount_rate: '20',
+        },
+      ],
     },
   ],
 };
@@ -40,7 +50,7 @@ export const historyPotentialFixture: PotentialHistory = {
       id: 'history_0001',
       character_name: '테스트캐릭터',
       date_create: '2024-01-25T17:28:31.000+09:00',
-      potential_type: '샘플',
+      potential_type: '잠재능력',
       item_upgrade_result: '레전드리',
       miracle_time_flag: '1',
       item_equipment_part: '샘플',

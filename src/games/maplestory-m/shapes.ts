@@ -127,14 +127,18 @@ export const M_CHARACTER_PET_EQUIPMENT_SHAPE: ShapeDescriptor = {
     pet_1_pet_type: 'any',
     pet_1_date_expire: 'any',
     pet_1_icon: 'any',
+    // 2026-12-03 포털 스펙에 추가된 필드다. 실 API로 확인하기 전이라 없어도 불일치로 보지 않는다
+    pet_1_world_share: 'optional',
     pet_2_name: 'any',
     pet_2_pet_type: 'any',
     pet_2_date_expire: 'any',
     pet_2_icon: 'any',
+    pet_2_world_share: 'optional',
     pet_3_name: 'any',
     pet_3_pet_type: 'any',
     pet_3_date_expire: 'any',
     pet_3_icon: 'any',
+    pet_3_world_share: 'optional',
     pet_set_option: 'array',
   },
 };

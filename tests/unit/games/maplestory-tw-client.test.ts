@@ -4,7 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import type { HttpRequestInfo } from '../../../src/core/http/http-types.js';
 import type { ShapeMismatch } from '../../../src/core/validation/response-shape.js';
-import { NexonAuthError, NexonClient } from '../../../src/index.js';
+import { HttpClient, NexonAuthError, NexonClient } from '../../../src/index.js';
+import {
+  MapleStoryTWCharacterClient,
+  MapleStoryTWGuildClient,
+  MapleStoryTWUnionClient,
+} from '../../../src/games/maplestory-tw/index.js';
 import type {
   MapleStoryTWClient,
   TWSkillGrade,
@@ -18,23 +23,41 @@ import { twCharacterStatFixture } from '../../fixtures/maplestory-tw/character-s
 import { twCharacterHyperStatFixture } from '../../fixtures/maplestory-tw/character-hyper-stat.fixture.js';
 import { twCharacterPropensityFixture } from '../../fixtures/maplestory-tw/character-propensity.fixture.js';
 import { twCharacterAbilityFixture } from '../../fixtures/maplestory-tw/character-ability.fixture.js';
-import { twCharacterItemEquipmentFixture } from '../../fixtures/maplestory-tw/character-item-equipment.fixture.js';
+import {
+  twCharacterItemEquipmentFixture,
+  twCharacterItemEquipmentWithoutTitleFixture,
+} from '../../fixtures/maplestory-tw/character-item-equipment.fixture.js';
 import { twCharacterCashItemEquipmentFixture } from '../../fixtures/maplestory-tw/character-cashitem-equipment.fixture.js';
 import { twCharacterSymbolEquipmentFixture } from '../../fixtures/maplestory-tw/character-symbol-equipment.fixture.js';
 import { twCharacterSetEffectFixture } from '../../fixtures/maplestory-tw/character-set-effect.fixture.js';
 import { twCharacterBeautyEquipmentFixture } from '../../fixtures/maplestory-tw/character-beauty-equipment.fixture.js';
 import { twCharacterAndroidEquipmentFixture } from '../../fixtures/maplestory-tw/character-android-equipment.fixture.js';
 import { twCharacterPetEquipmentFixture } from '../../fixtures/maplestory-tw/character-pet-equipment.fixture.js';
-import { twCharacterSkillFixture } from '../../fixtures/maplestory-tw/character-skill.fixture.js';
-import { twCharacterLinkSkillFixture } from '../../fixtures/maplestory-tw/character-link-skill.fixture.js';
-import { twCharacterVMatrixFixture } from '../../fixtures/maplestory-tw/character-vmatrix.fixture.js';
-import { twCharacterHexaMatrixFixture } from '../../fixtures/maplestory-tw/character-hexamatrix.fixture.js';
+import {
+  twCharacterSkillFixture,
+  twCharacterSkillWithoutGradeFixture,
+} from '../../fixtures/maplestory-tw/character-skill.fixture.js';
+import {
+  twCharacterLinkSkillFixture,
+  twCharacterLinkSkillWithoutClassFixture,
+} from '../../fixtures/maplestory-tw/character-link-skill.fixture.js';
+import {
+  twCharacterVMatrixFixture,
+  twCharacterVMatrixWithoutPointFixture,
+} from '../../fixtures/maplestory-tw/character-vmatrix.fixture.js';
+import {
+  twCharacterHexaMatrixFixture,
+  twCharacterHexaMatrixWithoutCoresFixture,
+} from '../../fixtures/maplestory-tw/character-hexamatrix.fixture.js';
 import { twCharacterHexaMatrixStatFixture } from '../../fixtures/maplestory-tw/character-hexamatrix-stat.fixture.js';
 import { twCharacterDojangFixture } from '../../fixtures/maplestory-tw/character-dojang.fixture.js';
 import { twCharacterFamiliarFixture } from '../../fixtures/maplestory-tw/character-familiar.fixture.js';
 import { twUnionFixture } from '../../fixtures/maplestory-tw/user-union.fixture.js';
 import { twUnionRaiderFixture } from '../../fixtures/maplestory-tw/user-union-raider.fixture.js';
-import { twUnionArtifactFixture } from '../../fixtures/maplestory-tw/user-union-artifact.fixture.js';
+import {
+  twUnionArtifactFixture,
+  twUnionArtifactWithoutRemainApFixture,
+} from '../../fixtures/maplestory-tw/user-union-artifact.fixture.js';
 import { twUnionChampionFixture } from '../../fixtures/maplestory-tw/user-union-champion.fixture.js';
 import { twGuildIdResponseFixture } from '../../fixtures/maplestory-tw/guild-id.fixture.js';
 import { twGuildBasicFixture } from '../../fixtures/maplestory-tw/guild-basic.fixture.js';
@@ -242,6 +265,41 @@ const snapshotCases = [
   },
 ];
 
+// 값이 없을 때 최상위 필드가 null 로 오는 응답
+const nullValueCases = [
+  {
+    endpoint: 'character/item-equipment',
+    call: (client: MapleStoryTWClient) => client.character.getItemEquipment({ ocid: TEST_OCID }),
+    response: twCharacterItemEquipmentWithoutTitleFixture,
+  },
+  {
+    endpoint: 'character/skill',
+    call: (client: MapleStoryTWClient) =>
+      client.character.getSkill({ ocid: TEST_OCID, character_skill_grade: '6' }),
+    response: twCharacterSkillWithoutGradeFixture,
+  },
+  {
+    endpoint: 'character/link-skill',
+    call: (client: MapleStoryTWClient) => client.character.getLinkSkill({ ocid: TEST_OCID }),
+    response: twCharacterLinkSkillWithoutClassFixture,
+  },
+  {
+    endpoint: 'character/vmatrix',
+    call: (client: MapleStoryTWClient) => client.character.getVMatrix({ ocid: TEST_OCID }),
+    response: twCharacterVMatrixWithoutPointFixture,
+  },
+  {
+    endpoint: 'character/hexamatrix',
+    call: (client: MapleStoryTWClient) => client.character.getHexaMatrix({ ocid: TEST_OCID }),
+    response: twCharacterHexaMatrixWithoutCoresFixture,
+  },
+  {
+    endpoint: 'user/union-artifact',
+    call: (client: MapleStoryTWClient) => client.union.getArtifact({ ocid: TEST_OCID }),
+    response: twUnionArtifactWithoutRemainApFixture,
+  },
+];
+
 describe('MapleStoryTWClient', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -293,6 +351,46 @@ describe('MapleStoryTWClient', () => {
       expect(onResponseShapeMismatch).not.toHaveBeenCalled();
     },
   );
+
+  it.each(nullValueCases)(
+    'GET /$endpoint accepts null values without shape warnings',
+    async ({ endpoint, call, response }) => {
+      server.use(http.get(`${BASE}/${endpoint}`, () => HttpResponse.json(response)));
+      const { client, onResponseShapeMismatch } = createClient();
+      await expect(call(client)).resolves.toEqual(response);
+      expect(onResponseShapeMismatch).not.toHaveBeenCalled();
+    },
+  );
+
+  it('creates each sub-client from the HTTP client alone and keeps the Taiwan date rules', async () => {
+    const onRequest = vi.fn<(info: HttpRequestInfo) => void>();
+    const httpClient = new HttpClient({ apiKey: 'test-api-key', logger: { onRequest } });
+    const date = new Date('2025-12-17T16:00:00Z');
+    await new MapleStoryTWCharacterClient(httpClient).getBasic({ ocid: TEST_OCID, date });
+    await new MapleStoryTWUnionClient(httpClient).getChampion({ ocid: TEST_OCID, date });
+    await new MapleStoryTWGuildClient(httpClient).getBasic({ oguild_id: TEST_GUILD_ID, date });
+    expect(onRequest.mock.calls.map(([info]) => info.params)).toEqual([
+      { ocid: TEST_OCID, date: SNAPSHOT_DATE },
+      { ocid: TEST_OCID, date: SNAPSHOT_DATE },
+      { oguild_id: TEST_GUILD_ID, date: SNAPSHOT_DATE },
+    ]);
+    await expect(
+      new MapleStoryTWCharacterClient(httpClient).getBasic({ ocid: TEST_OCID, date: '2025-10-14' }),
+    ).rejects.toThrow(/2025-10-15/);
+    expect(onRequest).toHaveBeenCalledTimes(3);
+  });
+
+  it('uses a custom date formatter passed to a sub-client', async () => {
+    const onRequest = vi.fn<(info: HttpRequestInfo) => void>();
+    const httpClient = new HttpClient({ apiKey: 'test-api-key', logger: { onRequest } });
+    const formatDate = vi.fn(() => SNAPSHOT_DATE);
+    const character = new MapleStoryTWCharacterClient(httpClient, formatDate);
+    await character.getBasic({ ocid: TEST_OCID, date: '2025-12-01' });
+    expect(formatDate).toHaveBeenCalledExactlyOnceWith('2025-12-01', '2025-10-15');
+    expect(onRequest).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ params: { ocid: TEST_OCID, date: SNAPSHOT_DATE } }),
+    );
+  });
 
   it('leaves the date query unset and accepts a null response date for latest data', async () => {
     const { client, onRequest, onResponseShapeMismatch } = createClient();
@@ -374,16 +472,46 @@ describe('MapleStoryTWClient', () => {
   it('rejects blank identifiers and lookup names before making a request', async () => {
     const { client, onRequest } = createClient();
     await expect(client.getOcid(' ')).rejects.toThrow(
-      /characterName.*Enter a MapleStoryTaiwan character name/,
+      /characterName.*MapleStoryTaiwan 캐릭터 이름을 입력하세요/,
     );
-    await expect(client.character.getBasic({ ocid: '' as OCID })).rejects.toThrow('getOcid()');
-    await expect(client.union.getUnion({ ocid: ' ' as OCID })).rejects.toThrow('getOcid()');
+    await expect(client.character.getBasic({ ocid: '' as OCID })).rejects.toThrow(
+      'client.maplestoryTW.getOcid(',
+    );
+    await expect(client.union.getUnion({ ocid: ' ' as OCID })).rejects.toThrow(
+      'client.maplestoryTW.getOcid(',
+    );
     await expect(client.guild.getId('', '艾麗亞')).rejects.toThrow(
-      /guildName.*Enter a MapleStoryTaiwan guild name/,
+      /guildName.*MapleStoryTaiwan 길드 이름을 입력하세요/,
     );
     await expect(client.guild.getBasic({ oguild_id: '' as GuildId })).rejects.toThrow(
-      'guild.getId()',
+      'client.maplestoryTW.guild.getId(',
     );
+    expect(onRequest).not.toHaveBeenCalled();
+  });
+
+  // 타입 검사 없이 쓰는 JavaScript 호출은 인자를 통째로 빠뜨리거나 다른 이름으로 넣을 수 있다
+  it('reports missing arguments as NexonBadRequestError in every method', async () => {
+    const { client, onRequest } = createClient();
+    const methods = [client.character, client.union, client.guild].flatMap((subClient) =>
+      Object.getOwnPropertyNames(Object.getPrototypeOf(subClient))
+        .filter((name) => name !== 'constructor')
+        .map((name) => ({
+          name,
+          call: (...args: unknown[]) =>
+            (subClient as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>)[
+              name
+            ]!(...args),
+        })),
+    );
+    expect(methods).toHaveLength(26);
+    for (const { name, call } of methods) {
+      for (const args of [[], [null], [{}], [{ ocid: 1, oguild_id: 1 }]]) {
+        await expect(call(...args), name).rejects.toMatchObject({
+          name: 'NexonBadRequestError',
+          code: 'OPENAPI00004',
+        });
+      }
+    }
     expect(onRequest).not.toHaveBeenCalled();
   });
 

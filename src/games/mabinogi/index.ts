@@ -18,6 +18,11 @@ export type {
   MabinogiDungeonSharedReward,
 } from './dungeon/types.js';
 
+// 서버, NPC, 경매장 분류 목록. 봇의 선택지처럼 실행 중에도 목록이 필요하므로 값으로 내보낸다
+export { MABINOGI_SERVERS } from './types.js';
+export { MABINOGI_NPC_NAMES } from './npc-shop/types.js';
+export { MABINOGI_AUCTION_ITEM_CATEGORIES } from './auction/types.js';
+
 export type { MabinogiOCID, MabinogiServerName, MabinogiItemOption } from './types.js';
 export type {
   MabinogiNpcName,

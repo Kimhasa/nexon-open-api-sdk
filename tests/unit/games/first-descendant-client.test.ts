@@ -4,6 +4,7 @@ import { HttpClient } from '../../../src/core/http/HttpClient.js';
 import type { ShapeMismatch } from '../../../src/core/validation/response-shape.js';
 import { NexonAuthError } from '../../../src/core/errors/NexonAuthError.js';
 import { NexonBadRequestError } from '../../../src/core/errors/NexonBadRequestError.js';
+import { NexonNotFoundError } from '../../../src/core/errors/NexonNotFoundError.js';
 import { NexonRateLimitError } from '../../../src/core/errors/NexonRateLimitError.js';
 import { NexonServerError } from '../../../src/core/errors/NexonServerError.js';
 import { FirstDescendantClient } from '../../../src/games/first-descendant/FirstDescendantClient.js';
@@ -12,6 +13,7 @@ import { server } from '../../mocks/server.js';
 import {
   TFD_TEST_OUID,
   TFD_TEST_USER_NAME,
+  tfdUserArcheTuningEmptyFixture,
   tfdUserArcheTuningFixture,
   tfdUserBasicFixture,
   tfdUserDescendantFixture,
@@ -91,11 +93,29 @@ const query = (params: Record<string, string>): string => new URLSearchParams(pa
 describe('FirstDescendantClient', () => {
   describe('getOuid', () => {
     it('닉네임으로 ouid를 조회한다 (GET /tfd/v1/id?user_name=)', async () => {
-      const { client, urls } = createClient();
+      const { client, urls, mismatches } = createClient();
       const ouid = await client.getOuid(TFD_TEST_USER_NAME);
 
       expect(ouid).toBe(TFD_TEST_OUID);
       expect(urls).toEqual([`${BASE}/id?${query({ user_name: TFD_TEST_USER_NAME })}`]);
+      expect(mismatches).toEqual([]);
+    });
+
+    it('없는 닉네임은 NexonBadRequestError가 아니라 NexonNotFoundError를 던진다 (code는 OPENAPI00004 그대로)', async () => {
+      server.use(
+        mswHttp.get(`${BASE}/id`, () =>
+          HttpResponse.json(
+            { error: { name: 'OPENAPI00004', message: 'Please input valid parameter' } },
+            { status: 400 },
+          ),
+        ),
+      );
+      const { client } = createClient();
+
+      const error = await client.getOuid('없는닉네임#0000').catch((err: unknown) => err);
+      expect(error).toBeInstanceOf(NexonNotFoundError);
+      expect(error).not.toBeInstanceOf(NexonBadRequestError);
+      expect(error).toMatchObject({ code: 'OPENAPI00004' });
     });
 
     it('빈 닉네임은 요청 없이 NexonBadRequestError를 던진다', async () => {
@@ -138,31 +158,38 @@ describe('FirstDescendantClient', () => {
 
   describe('user', () => {
     it('getBasic — GET /tfd/v1/user/basic?ouid=', async () => {
-      const { client, urls } = createClient();
+      const { client, urls, mismatches } = createClient();
       const result = await client.user.getBasic({ ouid: TFD_TEST_OUID });
 
       expect(result).toEqual(tfdUserBasicFixture);
+      expect(result.title_suffix_id).toBeNull();
       expect(urls).toEqual([`${BASE}/user/basic?${query({ ouid: TFD_TEST_OUID })}`]);
+      expect(mismatches).toEqual([]);
     });
 
     it('getDescendant — GET /tfd/v1/user/descendant?ouid=', async () => {
-      const { client, urls } = createClient();
+      const { client, urls, mismatches } = createClient();
       const result = await client.user.getDescendant({ ouid: TFD_TEST_OUID });
 
       expect(result).toEqual(tfdUserDescendantFixture);
       expect(result.customizing[0]?.paint[0]?.customizing_item_type).toBe('Paint');
+      // 슬롯 구분이 없는 커스터마이징은 슬롯 식별자가 null 이다
+      expect(result.customizing[1]?.customizing_item_slot_id).toBeNull();
       expect(urls).toEqual([`${BASE}/user/descendant?${query({ ouid: TFD_TEST_OUID })}`]);
+      expect(mismatches).toEqual([]);
     });
 
     it('getWeapon — language_code 기본값은 ko', async () => {
-      const { client, urls } = createClient();
+      const { client, urls, mismatches } = createClient();
       const result = await client.user.getWeapon({ ouid: TFD_TEST_OUID });
 
       expect(result).toEqual(tfdUserWeaponFixture);
       expect(result.weapon[0]?.core_unlock_flag).toBe('1');
+      expect(result.weapon[1]?.core_unlock_flag).toBeNull();
       expect(urls).toEqual([
         `${BASE}/user/weapon?${query({ language_code: 'ko', ouid: TFD_TEST_OUID })}`,
       ]);
+      expect(mismatches).toEqual([]);
     });
 
     it('getWeapon — language_code를 그대로 전달한다', async () => {
@@ -175,36 +202,115 @@ describe('FirstDescendantClient', () => {
     });
 
     it('getReactor — GET /tfd/v1/user/reactor?language_code=&ouid=', async () => {
-      const { client, urls } = createClient();
+      const { client, urls, mismatches } = createClient();
       const result = await client.user.getReactor({ ouid: TFD_TEST_OUID, language_code: 'en' });
 
       expect(result).toEqual(tfdUserReactorFixture);
       expect(urls).toEqual([
         `${BASE}/user/reactor?${query({ language_code: 'en', ouid: TFD_TEST_OUID })}`,
       ]);
+      expect(mismatches).toEqual([]);
     });
 
     it('getExternalComponent — GET /tfd/v1/user/external-component?language_code=&ouid=', async () => {
-      const { client, urls } = createClient();
+      const { client, urls, mismatches } = createClient();
       const result = await client.user.getExternalComponent({ ouid: TFD_TEST_OUID });
 
       expect(result).toEqual(tfdUserExternalComponentFixture);
       expect(urls).toEqual([
         `${BASE}/user/external-component?${query({ language_code: 'ko', ouid: TFD_TEST_OUID })}`,
       ]);
+      expect(mismatches).toEqual([]);
     });
 
     it('getArcheTuning — GET /tfd/v1/user/arche-tuning?ouid=&descendant_group_id=', async () => {
-      const { client, urls } = createClient();
+      const { client, urls, mismatches } = createClient();
       const result = await client.user.getArcheTuning({
         ouid: TFD_TEST_OUID,
-        descendant_group_id: '101000001',
+        descendant_group_id: '101200001',
       });
 
       expect(result).toEqual(tfdUserArcheTuningFixture);
       expect(urls).toEqual([
-        `${BASE}/user/arche-tuning?${query({ ouid: TFD_TEST_OUID, descendant_group_id: '101000001' })}`,
+        `${BASE}/user/arche-tuning?${query({ ouid: TFD_TEST_OUID, descendant_group_id: '101200001' })}`,
       ]);
+      expect(mismatches).toEqual([]);
+    });
+
+    it('getArcheTuning: 아르케 조율을 하지 않은 계승자 그룹은 보드 그룹 식별자가 null 이다', async () => {
+      server.use(
+        mswHttp.get(`${BASE}/user/arche-tuning`, () =>
+          HttpResponse.json(tfdUserArcheTuningEmptyFixture),
+        ),
+      );
+      const { client, mismatches } = createClient();
+      const result = await client.user.getArcheTuning({
+        ouid: TFD_TEST_OUID,
+        descendant_group_id: '101200002',
+      });
+
+      expect(result).toEqual(tfdUserArcheTuningEmptyFixture);
+      expect(result.arche_tuning_board_group_id).toBeNull();
+      expect(mismatches).toEqual([]);
+    });
+
+    it('계정 fixture 의 식별자는 도감 fixture 에서 찾을 수 있다', () => {
+      // getArcheTuning 에는 계승자 번호가 아니라 계승자 그룹 번호를 넘긴다
+      expect(tfdUserArcheTuningFixture.descendant_group_id).not.toBe(
+        tfdUserDescendantFixture.descendant_id,
+      );
+      const boardGroup = tfdArcheTuningBoardGroupMetaFixture.find(
+        (group) =>
+          group.arche_tuning_board_group_id ===
+          tfdUserArcheTuningFixture.arche_tuning_board_group_id,
+      );
+      expect(boardGroup?.descendant_group_id).toBe(tfdUserArcheTuningFixture.descendant_group_id);
+      expect(tfdDescendantGroupMetaFixture.map((group) => group.descendant_group_id)).toContain(
+        tfdUserArcheTuningFixture.descendant_group_id,
+      );
+
+      const board = tfdUserArcheTuningFixture.arche_tuning[0]?.arche_tuning_board[0];
+      expect(board?.arche_tuning_board_id).toBe(boardGroup?.arche_tuning_board_id);
+      const boardMeta = tfdArcheTuningBoardMetaFixture.find(
+        (entry) => entry.arche_tuning_board_id === board?.arche_tuning_board_id,
+      );
+      const nodeNames = new Map(
+        tfdArcheTuningNodeMetaFixture.map((node) => [node.node_id, node.node_name]),
+      );
+      for (const node of board?.node ?? []) {
+        // 계정 응답의 좌표는 문자열, 도감의 좌표는 숫자다
+        expect(boardMeta?.node).toContainEqual({
+          node_id: node.node_id,
+          position_row: Number(node.position_row),
+          position_column: Number(node.position_column),
+        });
+        expect(nodeNames.has(node.node_id)).toBe(true);
+      }
+
+      expect(tfdTitleMetaFixture.map((title) => title.title_id)).toContain(
+        tfdUserBasicFixture.title_prefix_id,
+      );
+      expect(tfdMedalMetaFixture.map((medal) => medal.medal_id)).toContain(
+        tfdUserBasicFixture.medal_id,
+      );
+      expect(tfdReactorMetaFixture.map((reactor) => reactor.reactor_id)).toContain(
+        tfdUserReactorFixture.reactor_id,
+      );
+      const customizingIds = tfdCustomizingItemMetaFixture.map((item) => item.customizing_item_id);
+      for (const item of tfdUserDescendantFixture.customizing) {
+        expect(customizingIds).toContain(item.customizing_item_id);
+      }
+      const weapon = tfdUserWeaponFixture.weapon[0];
+      expect(
+        tfdCoreSlotMetaFixture.find((slot) => slot.core_slot_id === weapon?.core[0]?.core_slot_id)
+          ?.available_weapon_id,
+      ).toContain(weapon?.weapon_id);
+      const component = tfdUserExternalComponentFixture.external_component[0];
+      expect(
+        tfdExternalComponentMetaFixture.find(
+          (entry) => entry.external_component_id === component?.external_component_id,
+        )?.available_core_slot,
+      ).toContain(component?.core[0]?.core_slot_id);
     });
 
     it('빈 ouid는 요청 없이 NexonBadRequestError를 던지고 고치는 방법을 안내한다', async () => {
@@ -221,7 +327,7 @@ describe('FirstDescendantClient', () => {
         NexonBadRequestError,
       );
       await expect(
-        client.user.getArcheTuning({ ouid: empty, descendant_group_id: '101000001' }),
+        client.user.getArcheTuning({ ouid: empty, descendant_group_id: '101200001' }),
       ).rejects.toThrow(NexonBadRequestError);
       expect(urls).toEqual([]);
     });
@@ -397,6 +503,38 @@ describe('FirstDescendantClient', () => {
       expect(typeof option?.option_grade).toBe('number');
     });
 
+    it('중첩 필드에 값이 있는 도감 원소를 그대로 돌려준다', async () => {
+      const { client, mismatches } = createClient();
+
+      const nodes = await client.meta.getArcheTuningNode();
+      expect(nodes.find((node) => node.node_effect.length > 0)?.node_effect).toEqual([
+        { stat_id: '105000227', stat_value: 12, operator_type: 'Multiply' },
+        { stat_id: '105000252', stat_value: 1200, operator_type: 'Add' },
+      ]);
+      // 조율 연결점처럼 효과가 없는 노드는 빈 배열이다
+      expect(nodes.some((node) => node.node_effect.length === 0)).toBe(true);
+
+      const rewards = (await client.meta.getAmorphousReward()).flatMap(
+        (entry) => entry.open_reward,
+      );
+      expect(rewards.map((reward) => reward.reward_type)).toEqual(
+        expect.arrayContaining(['Default', 'Upgrade']),
+      );
+      expect(
+        rewards.find((reward) => reward.reward_type === 'Default')?.required_stabilizer,
+      ).toBeNull();
+      expect(
+        typeof rewards.find((reward) => reward.reward_type === 'Upgrade')?.required_stabilizer,
+      ).toBe('string');
+
+      const grades = (await client.meta.getCoreType()).flatMap((entry) =>
+        entry.core_option.flatMap((option) => option.detail.map((d) => d.core_option_grade)),
+      );
+      expect(grades).toContain(null);
+      expect(grades.some((grade) => typeof grade === 'number')).toBe(true);
+      expect(mismatches).toEqual([]);
+    });
+
     it('서버 오류는 NexonServerError로 분류된다 (500)', async () => {
       server.use(
         mswHttp.get(`${META}/ko/module.json`, () =>
@@ -416,16 +554,17 @@ describe('FirstDescendantClient', () => {
     const request = {
       descendant_id: '101000001',
       weapon_id: '211011001',
-      void_battle_id: '151000001',
+      void_battle_id: '651000001',
       period: '1',
     } as const;
 
     it('getModule — GET /tfd/v1/recommendation/module (쿼리 4개)', async () => {
-      const { client, urls } = createClient();
+      const { client, urls, mismatches } = createClient();
       const result = await client.recommendation.getModule(request);
 
       expect(result).toEqual(tfdRecommendationModuleFixture);
       expect(urls).toEqual([`${BASE}/recommendation/module?${query(request)}`]);
+      expect(mismatches).toEqual([]);
     });
 
     it('getModule — 기록이 부족하면 빈 추천을 그대로 돌려준다', async () => {
@@ -478,7 +617,7 @@ describe('FirstDescendantClient', () => {
 
   describe('leaderboard', () => {
     it('getVoidInterceptBattle — Solo, 기본값 contents_type=RiskMode · platform_type=All', async () => {
-      const { client, urls } = createClient();
+      const { client, urls, mismatches } = createClient();
       const result = await client.leaderboard.getVoidInterceptBattle({
         leaderboard_type: 'Solo',
         descendant_id: '101000001',
@@ -486,6 +625,7 @@ describe('FirstDescendantClient', () => {
 
       expect(result).toEqual(tfdLeaderboardVoidInterceptBattleFixture);
       expect(result.leaderboard?.[1]?.ranking).toBeNull();
+      expect(mismatches).toEqual([]);
       expect(urls).toEqual([
         `${BASE}/leaderboard/void-intercept-battle?${query({
           leaderboard_type: 'Solo',
@@ -520,17 +660,19 @@ describe('FirstDescendantClient', () => {
           HttpResponse.json(tfdLeaderboardVoidInterceptBattleNullFixture),
         ),
       );
-      const { client } = createClient();
+      const { client, mismatches } = createClient();
       const result = await client.leaderboard.getVoidInterceptBattle({
         leaderboard_type: 'Solo',
         descendant_id: '101000001',
       });
 
       expect(result.leaderboard).toBeNull();
+      // 보이드 요격전의 leaderboard 는 스펙상 nullable 이라 shape 불일치가 아니다
+      expect(mismatches).toEqual([]);
     });
 
     it('getVoidErosionPurgeChallenge — GET /tfd/v1/leaderboard/void-erosion-purge-challenge', async () => {
-      const { client, urls } = createClient();
+      const { client, urls, mismatches } = createClient();
       const result = await client.leaderboard.getVoidErosionPurgeChallenge({
         leaderboard_type: 'Squad',
         squad_user_count: 2,
@@ -545,6 +687,27 @@ describe('FirstDescendantClient', () => {
           squad_user_count: '2',
           platform_type: 'Xbox',
         })}`,
+      ]);
+      expect(mismatches).toEqual([]);
+    });
+
+    it('getVoidErosionPurgeChallenge: leaderboard가 배열이 아니면 shape 불일치를 보고한다', async () => {
+      const url = `${BASE}/leaderboard/void-erosion-purge-challenge`;
+      // 스펙과 응답 타입 모두 null 이 아닌 배열이다. null 이 오면 타입과 어긋난 응답으로 알린다
+      server.use(mswHttp.get(url, () => HttpResponse.json({ leaderboard: null })));
+      const { client, mismatches } = createClient();
+
+      await expect(
+        client.leaderboard.getVoidErosionPurgeChallenge({
+          leaderboard_type: 'Squad',
+          squad_user_count: 2,
+        }),
+      ).resolves.toEqual({ leaderboard: null });
+      // null 을 어떤 이름으로 보고할지는 공용 검증기의 몫이라 여기서는 키와 기대 타입만 확인한다
+      expect(mismatches).toEqual([
+        expect.objectContaining({
+          typeMismatches: [expect.objectContaining({ key: 'leaderboard', expected: 'array' })],
+        }),
       ]);
     });
 

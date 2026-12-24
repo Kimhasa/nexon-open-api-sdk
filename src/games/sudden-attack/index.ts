@@ -3,6 +3,9 @@ export { SuddenAttackMatchClient } from './match/SuddenAttackMatchClient.js';
 export { SuddenAttackMetadataClient } from './metadata/SuddenAttackMetadataClient.js';
 export { SuddenAttackUserClient } from './user/SuddenAttackUserClient.js';
 
+// 게임 모드와 매치 유형 목록. 봇의 선택지처럼 실행 중에도 목록이 필요하므로 값으로 내보낸다
+export { SUDDEN_ATTACK_MATCH_MODES, SUDDEN_ATTACK_MATCH_TYPES } from './match/types.js';
+
 export type { SuddenAttackOuid, SuddenAttackOuidResponse } from './types.js';
 export type {
   SuddenAttackUserBasic,

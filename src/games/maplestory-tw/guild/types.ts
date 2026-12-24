@@ -1,5 +1,6 @@
 import type { GuildId } from '../../_base/maple-base-types.js';
 
+/** 길드 식별자 조회에 넣는 대만 월드 이름 목록. */
 export const TW_WORLD_NAMES = [
   '艾麗亞',
   '普力特',

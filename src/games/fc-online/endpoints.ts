@@ -1,40 +1,15 @@
 /**
  * EA SPORTS FC 온라인 API 엔드포인트 상수.
  *
+ * 계정, 매치, 랭커 조회(`/fconline/v1/...`)는 `FcOnlineClient` 가 `buildUrl()` 로 조립한다.
+ * 여기에는 경로 꼴이 다른 정적 메타데이터와 호스트가 다른 선수 이미지 주소만 둔다.
+ * 같은 경로를 두 곳에 적으면 한쪽만 고쳐도 요청에 반영되지 않기 때문이다.
+ *
  * @see https://openapi.nexon.com/game/fconline/
  */
 
-const BASE = 'https://open.api.nexon.com/fconline/v1';
 const STATIC = 'https://open.api.nexon.com/static/fconline/meta';
 const CDN = 'https://fco.dn.nexoncdn.co.kr/live/externalAssets/common';
-
-// ─── User (계정 정보 조회) ─────────────────────────────────────────
-export const FC_USER_ENDPOINTS = {
-  /** 계정 식별자(ouid) 조회 */
-  ID: `${BASE}/id`,
-  /** 기본 정보 조회 */
-  BASIC: `${BASE}/user/basic`,
-  /** 역대 최고 등급 조회 */
-  MAX_DIVISION: `${BASE}/user/maxdivision`,
-  /** 유저의 매치 기록 조회 */
-  MATCH_LIST: `${BASE}/user/match`,
-  /** 유저의 거래 기록 조회 */
-  TRADE: `${BASE}/user/trade`,
-} as const;
-
-// ─── Match (매치 정보 조회) ────────────────────────────────────────
-export const FC_MATCH_ENDPOINTS = {
-  /** 모든 매치 기록 조회 */
-  ALL: `${BASE}/match`,
-  /** 매치 상세 기록 조회 */
-  DETAIL: `${BASE}/match-detail`,
-} as const;
-
-// ─── Ranker (랭커 정보 조회) ───────────────────────────────────────
-export const FC_RANKER_ENDPOINTS = {
-  /** TOP 10,000 랭커 유저가 사용한 선수의 20경기 */
-  STATS: `${BASE}/ranker-stats`,
-} as const;
 
 // ─── MetaData (메타데이터 정보 조회) ───────────────────────────────
 export const FC_METADATA_ENDPOINTS = {
@@ -42,7 +17,7 @@ export const FC_METADATA_ENDPOINTS = {
   MATCH_TYPE: `${STATIC}/matchtype.json`,
   /** 선수 식별자(spid) 메타데이터 */
   SPID: `${STATIC}/spid.json`,
-  /** 시즌 아이디(seasonId) 메타데이터 */
+  /** 예전 형식의 선수 클래스 메타데이터. 넥슨이 제공 종료를 안내했고 포털 문서에서 빠졌다 */
   SEASON_ID: `${STATIC}/seasonid.json`,
   /** 공식경기 시즌 메타데이터 */
   SEASON: `${STATIC}/season.json`,

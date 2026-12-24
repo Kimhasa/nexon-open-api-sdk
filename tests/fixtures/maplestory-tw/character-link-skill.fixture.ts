@@ -69,3 +69,9 @@ export const twCharacterLinkSkillFixture: TWCharacterLinkSkill = {
     skill_icon: 'https://example.com/fixture.png',
   },
 };
+
+/** 직업 값이 없는 응답 */
+export const twCharacterLinkSkillWithoutClassFixture: TWCharacterLinkSkill = {
+  ...twCharacterLinkSkillFixture,
+  character_class: null,
+};

@@ -224,7 +224,7 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 코어 유형 정보를 조회한다.
+   * 도감의 코어 타입 정보를 조회한다.
    *
    * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
    * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
@@ -238,7 +238,7 @@ export class FirstDescendantMetaClient {
    * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 코어 계산기에서 코어 유형별 옵션을 표시할 때
+   * // 코어 계산기에서 코어 타입별 옵션을 표시할 때
    * const [entry] = await client.firstDescendant.meta.getCoreType('ko');
    * if (entry) console.log(entry.core_type_id, entry.core_option);
    * ```
@@ -267,7 +267,7 @@ export class FirstDescendantMetaClient {
    * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 외형 공유 페이지에서 꾸미기 아이템의 이름을 표시할 때
+   * // 외형 공유 페이지에서 커스터마이징 아이템의 이름을 표시할 때
    * const [entry] = await client.firstDescendant.meta.getCustomizingItem('ko');
    * if (entry) console.log(entry.customizing_item_id, entry.customizing_item_name);
    * ```
@@ -491,7 +491,7 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 변이 세포 소켓 유형 정보를 조회한다.
+   * 도감의 변이 세포 소켓 타입 정보를 조회한다.
    *
    * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
    * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
@@ -505,7 +505,7 @@ export class FirstDescendantMetaClient {
    * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 변이 세포 도감에서 장착할 소켓 유형을 표시할 때
+   * // 변이 세포 도감에서 장착할 소켓 타입을 표시할 때
    * const [entry] = await client.firstDescendant.meta.getNodeSocketType('ko');
    * if (entry) console.log(entry.node_item_socket_type, entry.node_item_socket_name);
    * ```
@@ -838,7 +838,7 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 비정형 물질 개봉 보상 정보를 조회한다.
+   * 비정형 물질 오픈 보상 정보를 조회한다.
    *
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
@@ -850,7 +850,7 @@ export class FirstDescendantMetaClient {
    * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 비정형 물질 보상표에서 개봉 보상 후보를 표시할 때
+   * // 비정형 물질 보상표에서 오픈 보상 후보를 표시할 때
    * const [entry] = await client.firstDescendant.meta.getAmorphousReward();
    * if (entry) console.log(entry.amorphous_reward_id, entry.open_reward);
    * ```
@@ -928,7 +928,7 @@ export class FirstDescendantMetaClient {
    * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 장비 계산기에서 슬롯별 장착 가능한 코어 유형을 찾을 때
+   * // 장비 계산기에서 슬롯별 장착 가능한 코어 타입을 찾을 때
    * const [entry] = await client.firstDescendant.meta.getCoreSlot();
    * if (entry) console.log(entry.core_slot_id, entry.available_core_type_id);
    * ```

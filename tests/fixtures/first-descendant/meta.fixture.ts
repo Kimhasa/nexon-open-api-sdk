@@ -1,6 +1,7 @@
 // 정적 메타데이터는 API 키 없이 실데이터가 내려온다 (https://open.api.nexon.com/static/tfd/meta/...).
 // 아래 값은 2026-11-24 실응답에서 원소 1~2개만 남기고 중첩 배열도 줄인 것이다.
 // 160자를 넘는 설명 문자열은 '...' 로 잘랐다. 개인 데이터는 없다.
+// 받은 날짜가 다른 원소와, 실데이터에 없어 스펙으로 합성한 원소는 그 자리에 주석으로 적었다.
 
 import type {
   TfdDescendantMeta,
@@ -687,6 +688,20 @@ export const tfdAmorphousRewardMetaFixture: TfdAmorphousRewardMeta[] = [
           },
         ],
       },
+      // 스펙 기준 합성값이다. 2026-12-24 실데이터 265건은 모두 reward_type 'Default', required_stabilizer null 이라
+      // 스펙의 'Upgrade' 와 형태 안정제 식별자가 있는 경우를 여기서 다룬다.
+      // required_stabilizer 는 소비 아이템 도감에 있는 형태 안정제의 식별자다.
+      {
+        reward_type: 'Upgrade',
+        required_stabilizer: '262083001',
+        reward_item: [
+          {
+            meta_type: 'consumable_material_id',
+            meta_id: '261021045',
+            rate: 100,
+          },
+        ],
+      },
     ],
   },
 ];
@@ -877,6 +892,31 @@ export const tfdCoreTypeMetaFixture: TfdCoreTypeMeta[] = [
               },
             ],
           },
+          // core_option_grade 만 스펙 기준 합성값이다. 2026-12-24 실데이터 470건은 모두 null 이라
+          // 스펙대로 숫자가 오는 경우를 여기서 다룬다. 나머지 값은 같은 날 실응답이고,
+          // max_stat_value 는 0.06999999999999999 를 0.07 로 줄여 적었다.
+          {
+            core_option_grade: 2,
+            required_core_item: {
+              meta_type: 'consumable_material_id',
+              meta_id: '265101002',
+              count: 1,
+            },
+            available_item_option: [
+              {
+                item_option: '폭발 공격력',
+                option_type: 'Core',
+                option_grade: 2,
+                option_effect: {
+                  stat_id: '105000057',
+                  operator_type: 'Multiply',
+                  min_stat_value: 0.04,
+                  max_stat_value: 0.07,
+                },
+                rate: 10,
+              },
+            ],
+          },
         ],
       },
     ],
@@ -962,15 +1002,6 @@ export const tfdArcheTuningBoardMetaFixture: TfdArcheTuningBoardMeta[] = [
 /** 아르케 조율 노드 메타데이터 조회 — 실데이터(ko) 일부 */
 export const tfdArcheTuningNodeMetaFixture: TfdArcheTuningNodeMeta[] = [
   {
-    node_id: '101500002',
-    node_name: '조율 시작점',
-    node_image_url: 'https://open.api.nexon.com/static/tfd/img/9e2dc3a13defcc1f5c9bff01980730d6',
-    node_type: 'Start',
-    tier_id: 'None',
-    required_tuning_point: 0,
-    node_effect: [],
-  },
-  {
     node_id: '101500003',
     node_name: '조율 연결점',
     node_image_url: 'https://open.api.nexon.com/static/tfd/img/420ea944adae725b142548fa0726eca4',
@@ -978,6 +1009,28 @@ export const tfdArcheTuningNodeMetaFixture: TfdArcheTuningNodeMeta[] = [
     tier_id: 'None',
     required_tuning_point: 1,
     node_effect: [],
+  },
+  // 노드 효과가 있는 원소다 (2026-12-24 실응답, node_effect 4개 중 2개만 남겼다).
+  // 아르케 조율 보드 fixture 의 두 번째 노드와 같은 노드다.
+  {
+    node_id: '101530071',
+    node_name: '이중 타격 강화',
+    node_image_url: 'https://open.api.nexon.com/static/tfd/img/0d81697eab71a7ddcd790a8cbafebb49',
+    node_type: 'Normal',
+    tier_id: 'Tier3',
+    required_tuning_point: 5,
+    node_effect: [
+      {
+        stat_id: '105000227',
+        stat_value: 12,
+        operator_type: 'Multiply',
+      },
+      {
+        stat_id: '105000252',
+        stat_value: 1200,
+        operator_type: 'Add',
+      },
+    ],
   },
 ];
 

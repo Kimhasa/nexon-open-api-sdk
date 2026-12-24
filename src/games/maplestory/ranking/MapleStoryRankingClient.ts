@@ -1,5 +1,6 @@
 import { assertRankingDate } from '../../_base/maple-date.js';
 import { emitDeprecation } from '../../../core/deprecation/deprecation.js';
+import { assertOneOf } from '../../../core/validation/input.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
 import { RANKING_SHAPE } from '../shapes.js';
 import type {
@@ -18,6 +19,9 @@ import type {
 } from './types.js';
 
 const FIRST_RANKING_DATE = '2023-12-22';
+// 포털 스펙에서 길드 랭킹의 ranking_type 과 무릉도장 랭킹의 difficulty 는 필수다
+const GUILD_RANKING_TYPES: readonly GuildRankingRequest['ranking_type'][] = [0, 1, 2];
+const DOJANG_DIFFICULTIES: readonly DojangRankingRequest['difficulty'][] = [0, 1];
 
 /**
  * 메이플스토리 랭킹: 종합·유니온·길드·무릉도장·더 시드·업적.
@@ -41,7 +45,7 @@ export class MapleStoryRankingClient {
    *
    * @param params.date - 랭킹 기준일 (한국 시간, YYYY-MM-DD, 필수). 2023-12-22부터 오늘까지의 날짜 중 최근 2년 이내. 오늘의 랭킹은 집계가 끝난 뒤 조회할 수 있다.
    * @param params.world_name - 월드 이름 (선택, 예: '스카니아')
-   * @param params.world_type - 월드 종류 (0: 일반 월드, 1: 에오스·핼리오스). `world_name` 을 넣으면 무시된다
+   * @param params.world_type - 월드 종류 (0: 일반 월드, 1: 에오스와 핼리오스). 생략하면 0(일반 월드)이라 에오스와 핼리오스 순위는 `world_type: 1` 이나 `world_name` 으로 따로 조회한다. `world_name` 을 넣으면 무시된다
    * @param params.class - 직업 및 전직 (선택, 예: '전사-히어로')
    * @param params.ocid - 특정 캐릭터의 순위만 볼 때 넣는 캐릭터 식별자 (선택)
    * @param params.page - 페이지 번호 (선택)
@@ -76,7 +80,7 @@ export class MapleStoryRankingClient {
    * 유니온 랭킹(유니온 레벨·유니온 파워 순위)을 조회한다.
    *
    * @param params.date - 랭킹 기준일 (한국 시간, YYYY-MM-DD, 필수). 2023-12-22부터 오늘까지의 날짜 중 최근 2년 이내. 오늘의 랭킹은 집계가 끝난 뒤 조회할 수 있다.
-   * @param params.world_name - 월드 이름 (선택, 예: '스카니아')
+   * @param params.world_name - 월드 이름 (선택, 예: '스카니아'). 포털 스펙의 유니온 랭킹 월드 목록에는 챌린저스, 챌린저스2, 챌린저스3, 챌린저스4 가 없다
    * @param params.ocid - 특정 캐릭터의 순위만 볼 때 넣는 캐릭터 식별자 (선택)
    * @param params.page - 페이지 번호 (선택)
    * @throws {NexonBadRequestError} 랭킹 기준일이 빠졌거나 형식이 잘못되었거나, 최근 2년의 조회 범위를 벗어났을 때.
@@ -113,7 +117,7 @@ export class MapleStoryRankingClient {
    * @param params.guild_name - 길드 이름 (선택)
    * @param params.ocid - 지원 종료된 파라미터로, 입력 시 기존 호출 호환을 위해 경고만 출력합니다.
    * @param params.page - 페이지 번호 (선택)
-   * @throws {NexonBadRequestError} 랭킹 기준일이 빠졌거나 형식이 잘못되었거나, 최근 2년의 조회 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} 랭킹 기준일이 빠졌거나 형식이 잘못되었거나, 최근 2년의 조회 범위를 벗어났을 때. ranking_type이 빠졌거나 0, 1, 2가 아닐 때.
    *
    * @example
    * ```ts
@@ -127,6 +131,12 @@ export class MapleStoryRankingClient {
    */
   async getGuild(params: GuildRankingRequest): Promise<GuildRanking> {
     assertRankingDate(params?.date, FIRST_RANKING_DATE);
+    assertOneOf(
+      params.ranking_type,
+      GUILD_RANKING_TYPES,
+      'ranking_type',
+      '길드 랭킹 종류는 숫자로 넣으세요. 0은 주간 명성치, 1은 플래그 레이스, 2는 지하 수로입니다.',
+    );
     if (params.ocid !== undefined) {
       emitDeprecation(
         'GuildRankingRequest.ocid',
@@ -155,7 +165,7 @@ export class MapleStoryRankingClient {
    * @param params.class - 직업 및 전직 (선택, 예: '전사-히어로')
    * @param params.ocid - 특정 캐릭터의 순위만 볼 때 넣는 캐릭터 식별자 (선택)
    * @param params.page - 페이지 번호 (선택)
-   * @throws {NexonBadRequestError} 랭킹 기준일이 빠졌거나 형식이 잘못되었거나, 최근 2년의 조회 범위를 벗어났을 때.
+   * @throws {NexonBadRequestError} 랭킹 기준일이 빠졌거나 형식이 잘못되었거나, 최근 2년의 조회 범위를 벗어났을 때. difficulty가 빠졌거나 0, 1이 아닐 때.
    *
    * @example
    * ```ts
@@ -169,6 +179,12 @@ export class MapleStoryRankingClient {
    */
   async getDojang(params: DojangRankingRequest): Promise<DojangRanking> {
     assertRankingDate(params?.date, FIRST_RANKING_DATE);
+    assertOneOf(
+      params.difficulty,
+      DOJANG_DIFFICULTIES,
+      'difficulty',
+      '무릉도장 구간은 숫자로 넣으세요. 0은 일반, 1은 통달입니다.',
+    );
     return this.http.get<DojangRanking>(
       `${MapleStoryRankingClient.BASE}/ranking/dojang`,
       {

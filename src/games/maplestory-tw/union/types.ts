@@ -36,7 +36,7 @@ export interface TWUnionBlockPosition {
 
 /** Union Legion Block information */
 export interface TWUnionBlock {
-  /** Block shapes (Warrior, Magician, Bowman, Thief, Pirate, Maple M, Hybrid) */
+  /** 블록 모양. 포털 표기는 戰士(전사), 法師(마법사), 弓箭手(궁수), 盜賊(도적), 海盜(해적), 混合(하이브리드) */
   readonly block_type: string;
   /** 유니온 공격대 블록에 해당하는 캐릭터 직업. 직업 정보가 없으면 null. */
   readonly block_class: string | null;
@@ -130,8 +130,8 @@ export interface TWUnionArtifact {
   readonly union_artifact_effect: readonly TWUnionArtifactEffect[];
   /** Artifact crystal information */
   readonly union_artifact_crystal: readonly TWUnionArtifactCrystal[];
-  /** Remaining artifact AP */
-  readonly union_artifact_remain_ap: number;
+  /** 잔여 아티팩트 AP. 값이 없으면 null. */
+  readonly union_artifact_remain_ap: number | null;
 }
 
 // ─── GET /maplestorytw/v1/user/union-champion ────────────────────────────────

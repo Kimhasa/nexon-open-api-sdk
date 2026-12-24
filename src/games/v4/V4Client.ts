@@ -11,7 +11,7 @@ import type { V4OCID } from './types.js';
  * 포털 스펙: `specs/openapi/v4/` (https://openapi.nexon.com/ko/game/v4/)
  *
  * - 게임 데이터는 평균 10분 후 확인 가능합니다.
- * - 2022년 1월 1일 이후 데이터를 조회할 수 있습니다.
+ * - 2022년 1월 1일 이후 데이터를 조회할 수 있습니다. (단, 2022년 1월 이전에 발생한 데이터는 응답 결과에 포함되지 않을 수 있음)
  *
  * @example
  * ```ts
@@ -43,7 +43,8 @@ export class V4Client extends AbstractGameClient {
    * 스펙상 서버 파라미터가 없어 캐릭터 명만 받는다.
    *
    * @param characterName - 조회할 캐릭터 이름
-   * @throws {NexonBadRequestError} characterName이 비어 있거나(요청 전 차단) 유효하지 않을 때
+   * @throws {NexonBadRequestError} characterName이 비어 있을 때 (요청 전 차단)
+   * @throws {NexonNotFoundError} 캐릭터를 찾을 수 없을 때 (캐릭터 이름 확인)
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *

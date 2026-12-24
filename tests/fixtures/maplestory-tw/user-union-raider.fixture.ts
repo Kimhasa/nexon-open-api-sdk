@@ -11,7 +11,7 @@ const raiderPreset = {
   ],
   union_block: [
     {
-      block_type: 'Thief',
+      block_type: '盜賊',
       block_class: null,
       block_level: '275',
       block_control_point: {
@@ -35,7 +35,7 @@ export const twUnionRaiderFixture: TWUnionRaider = {
   ],
   union_block: [
     {
-      block_type: 'Thief',
+      block_type: '盜賊',
       block_class: null,
       block_level: '275',
       block_control_point: {

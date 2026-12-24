@@ -1,5 +1,6 @@
 import type { MabinogiItemOption, MabinogiServerName } from '../types.js';
 
+/** NPC 상점 조회에 넣는 NPC 이름 목록. */
 export const MABINOGI_NPC_NAMES = [
   '델',
   '델렌',

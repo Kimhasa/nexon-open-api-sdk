@@ -31,7 +31,7 @@ export interface FcMaxDivision {
   readonly matchType: number;
   /** 등급(디비전) 번호 (예: 800 = 슈퍼 챔피언스). 공식경기는 `getDivisionMeta()`, 볼타는 `getDivisionVoltaMeta()` 로 이름을 찾는다 */
   readonly division: number;
-  /** 최고 등급 달성 일자 (UTC0, ISO 8601) */
+  /** 최고 등급 달성 일자 (UTC0, ISO 8601). 포털 예시처럼 끝에 `Z` 가 없으면 `new Date()` 가 현지 시각으로 읽으므로 `Z` 를 붙여 읽는다 */
   readonly achievementDate: string;
 }
 
@@ -66,7 +66,10 @@ export interface FcUserTradeRequest {
 
 /** 이적시장 거래 한 건 — `client.fcOnline.getTradeList()` 응답 배열의 항목. */
 export interface FcTradeRecord {
-  /** 거래 일자 (UTC0) — 구매: 등록 시점, 판매: 완료 시점 */
+  /**
+   * 거래 일자 (UTC0). 구매는 등록 시점, 판매는 완료 시점이다.
+   * 포털 예시처럼 끝에 `Z` 가 없으면 `new Date()` 가 현지 시각으로 읽으므로 `Z` 를 붙여 읽는다
+   */
   readonly tradeDate: string;
   /** 거래 식별자 */
   readonly saleSn: string;

@@ -1,4 +1,5 @@
 import type { HttpClient } from '../../../core/http/HttpClient.js';
+import { assertNoticeId } from '../input.js';
 import {
   NOTICE_LIST_SHAPE,
   NOTICE_DETAIL_SHAPE,
@@ -37,6 +38,9 @@ export class MapleStoryNoticeClient {
   /**
    * 메이플스토리 홈페이지 공지사항 목록을 조회한다 (최근 20개).
    *
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   * @throws {NexonRateLimitError} 호출 허용량 초과 시
+   *
    * @example
    * ```ts
    * const list = await client.maplestory.notice.getList();
@@ -57,7 +61,11 @@ export class MapleStoryNoticeClient {
   /**
    * 공지사항 한 건의 본문을 조회한다.
    *
-   * @param noticeId - 공지 번호. 목록 응답의 `notice_id`
+   * @param noticeId - 공지 식별자. 목록 응답의 `notice_id`
+   *
+   * @throws {NexonBadRequestError} noticeId가 정수가 아닐 때 (요청 전 즉시 throw)
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   * @throws {NexonRateLimitError} 호출 허용량 초과 시
    *
    * @example
    * ```ts
@@ -67,6 +75,7 @@ export class MapleStoryNoticeClient {
    *
    */
   async getDetail(noticeId: number): Promise<NoticeDetail> {
+    assertNoticeId(noticeId);
     return this.http.get<NoticeDetail>(
       `${MapleStoryNoticeClient.BASE}/notice/detail`,
       { notice_id: noticeId },
@@ -76,6 +85,9 @@ export class MapleStoryNoticeClient {
 
   /**
    * 업데이트 게시글 목록을 조회한다 (최근 20개).
+   *
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   * @throws {NexonRateLimitError} 호출 허용량 초과 시
    *
    * @example
    * ```ts
@@ -97,7 +109,11 @@ export class MapleStoryNoticeClient {
   /**
    * 업데이트 게시글 한 건의 본문을 조회한다.
    *
-   * @param noticeId - 공지 번호. 목록 응답의 `notice_id`
+   * @param noticeId - 공지 식별자. 목록 응답의 `notice_id`
+   *
+   * @throws {NexonBadRequestError} noticeId가 정수가 아닐 때 (요청 전 즉시 throw)
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   * @throws {NexonRateLimitError} 호출 허용량 초과 시
    *
    * @example
    * ```ts
@@ -107,6 +123,7 @@ export class MapleStoryNoticeClient {
    *
    */
   async getUpdateDetail(noticeId: number): Promise<NoticeDetail> {
+    assertNoticeId(noticeId);
     return this.http.get<NoticeDetail>(
       `${MapleStoryNoticeClient.BASE}/notice-update/detail`,
       { notice_id: noticeId },
@@ -116,6 +133,9 @@ export class MapleStoryNoticeClient {
 
   /**
    * 진행 중 이벤트 목록(이벤트 시작·종료 일시 포함)을 조회한다 (최근 20개).
+   *
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   * @throws {NexonRateLimitError} 호출 허용량 초과 시
    *
    * @example
    * ```ts
@@ -137,7 +157,11 @@ export class MapleStoryNoticeClient {
   /**
    * 진행 중 이벤트 한 건의 본문과 기간을 조회한다.
    *
-   * @param noticeId - 공지 번호. 목록 응답의 `notice_id`
+   * @param noticeId - 공지 식별자. 목록 응답의 `notice_id`
+   *
+   * @throws {NexonBadRequestError} noticeId가 정수가 아닐 때 (요청 전 즉시 throw)
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   * @throws {NexonRateLimitError} 호출 허용량 초과 시
    *
    * @example
    * ```ts
@@ -147,6 +171,7 @@ export class MapleStoryNoticeClient {
    *
    */
   async getEventDetail(noticeId: number): Promise<EventNoticeDetail> {
+    assertNoticeId(noticeId);
     return this.http.get<EventNoticeDetail>(
       `${MapleStoryNoticeClient.BASE}/notice-event/detail`,
       { notice_id: noticeId },
@@ -157,11 +182,17 @@ export class MapleStoryNoticeClient {
   /**
    * 캐시샵 공지 목록(판매 시작·종료 일시 포함)을 조회한다 (최근 20개).
    *
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   * @throws {NexonRateLimitError} 호출 허용량 초과 시
+   *
    * @example
    * ```ts
    * const list = await client.maplestory.notice.getCashshopList();
    * for (const c of list.cashshop_notice) {
-   *   console.log(`${c.title} (${c.date_sale_start} ~ ${c.date_sale_end})`);
+   *   // 상시 판매 공지는 판매 시작일과 종료일이 null이다
+   *   const period =
+   *     c.ongoing_flag === 'true' ? '상시 판매' : `${c.date_sale_start} ~ ${c.date_sale_end}`;
+   *   console.log(`${c.title} (${period})`);
    * }
    * ```
    *
@@ -177,7 +208,11 @@ export class MapleStoryNoticeClient {
   /**
    * 캐시샵 공지 한 건의 본문과 판매 기간을 조회한다.
    *
-   * @param noticeId - 공지 번호. 목록 응답의 `notice_id`
+   * @param noticeId - 공지 식별자. 목록 응답의 `notice_id`
+   *
+   * @throws {NexonBadRequestError} noticeId가 정수가 아닐 때 (요청 전 즉시 throw)
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   * @throws {NexonRateLimitError} 호출 허용량 초과 시
    *
    * @example
    * ```ts
@@ -187,6 +222,7 @@ export class MapleStoryNoticeClient {
    *
    */
   async getCashshopDetail(noticeId: number): Promise<CashshopNoticeDetail> {
+    assertNoticeId(noticeId);
     return this.http.get<CashshopNoticeDetail>(
       `${MapleStoryNoticeClient.BASE}/notice-cashshop/detail`,
       { notice_id: noticeId },

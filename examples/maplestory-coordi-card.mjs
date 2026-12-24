@@ -55,7 +55,9 @@ async function main() {
     console.log(`걷기 ${walk.length}프레임 ${walk[0]} …`);
 
     // 지금 입고 있는 캐시 장비입니다. 저장해 둔 코디 프리셋 1~3번은 따로 들어 있습니다.
-    console.log(`\n[장착 중인 캐시 장비 · 적용 프리셋 ${cash.preset_no}번]`);
+    const presetLabel =
+      cash.preset_no === null ? '적용 프리셋 정보 없음' : `적용 프리셋 ${cash.preset_no}번`;
+    console.log(`\n[장착 중인 캐시 장비, ${presetLabel}]`);
     for (const item of cash.cash_item_equipment_base) {
       // 장착 위치는 slot 입니다. part 는 아이템 종류라 반지처럼 여러 칸에 끼는 장비는 겹칩니다.
       const prism = item.cash_item_coloring_prism ? ' (컬러링프리즘)' : '';
@@ -77,9 +79,9 @@ async function main() {
     // 안드로이드를 장착하지 않은 캐릭터는 이 칸을 건너뜁니다.
     if (android.android_name) {
       console.log('\n[안드로이드]');
-      console.log(`${android.android_name} · ${android.android_nickname}`);
-      console.log(`헤어 ${android.android_hair.hair_name ?? '정보 없음'}`);
-      console.log(`성형 ${android.android_face.face_name ?? '정보 없음'}`);
+      console.log(`${android.android_name} (${android.android_nickname ?? '닉네임 없음'})`);
+      console.log(`헤어 ${android.android_hair?.hair_name ?? '정보 없음'}`);
+      console.log(`성형 ${android.android_face?.face_name ?? '정보 없음'}`);
       for (const item of android.android_cash_item_equipment) {
         console.log(`${item.cash_item_equipment_slot}: ${item.cash_item_name}`);
       }
@@ -94,7 +96,7 @@ async function main() {
     // 웃으며 점프 https://open.api.nexon.com/static/maplestory/character/look/ABCDEFG?action=A06&emotion=E02
     // 무기 빼고   https://open.api.nexon.com/static/maplestory/character/look/ABCDEFG?wmotion=W04
     //
-    // [장착 중인 캐시 장비 · 적용 프리셋 1번]
+    // [장착 중인 캐시 장비, 적용 프리셋 1번]
     // 모자: 캐시 모자 이름 (컬러링프리즘)
     // 한벌옷: 캐시 한벌옷 이름
     // 코디 프리셋 1~3번: 6개 · 5개 · 0개

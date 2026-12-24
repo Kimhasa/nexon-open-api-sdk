@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { HttpClient } from '../../../src/core/http/HttpClient.js';
 import { NexonAuthError } from '../../../src/core/errors/NexonAuthError.js';
 import { NexonBadRequestError } from '../../../src/core/errors/NexonBadRequestError.js';
+import { NexonNotFoundError } from '../../../src/core/errors/NexonNotFoundError.js';
 import { NexonRateLimitError } from '../../../src/core/errors/NexonRateLimitError.js';
 import type { ShapeMismatch } from '../../../src/core/validation/response-shape.js';
 import { BaramYeonClient } from '../../../src/games/baram-yeon/BaramYeonClient.js';
@@ -139,6 +140,25 @@ describe('BaramYeonClient', () => {
 
       expect(error).toBeInstanceOf(NexonBadRequestError);
       expect((error as NexonBadRequestError).nexonMessage).toBe('Please input valid parameter');
+    });
+
+    it('400 OPENAPI00003 → NexonNotFoundError (저장해 둔 식별자가 바뀐 경우)', async () => {
+      server.use(
+        http.get(`${ORIGIN}/baramy/v1/character/basic`, () =>
+          HttpResponse.json(
+            { error: { name: 'OPENAPI00003', message: 'Please input valid id' } },
+            { status: 400 },
+          ),
+        ),
+      );
+
+      const error: unknown = await createClient()
+        .character.getBasic({ ocid: TEST_OCID })
+        .catch((err: unknown) => err);
+
+      expect(error).toBeInstanceOf(NexonNotFoundError);
+      expect(error).not.toBeInstanceOf(NexonBadRequestError);
+      expect((error as NexonNotFoundError).code).toBe('OPENAPI00003');
     });
 
     it('403 OPENAPI00002 → NexonAuthError', async () => {

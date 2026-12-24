@@ -41,6 +41,8 @@ import type {
   MCharacterHexaMatrixStat,
 } from './types.js';
 
+// 타입 검사 없이 쓰는 JavaScript 호출이 요청 객체를 통째로 빠뜨려도 TypeError 가 아니라
+// 입력 안내(NexonBadRequestError)를 받도록 검증에서는 `params?.` 로 읽는다.
 const OCID_HINT = 'maplestorym.getOcid()로 캐릭터 식별자를 조회하세요.';
 
 /**
@@ -81,7 +83,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getBasic(params: MOcidRequest): Promise<MCharacterBasic> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterBasic>(
       `${MapleStoryMCharacterClient.BASE}/character/basic`,
       { ocid: params.ocid },
@@ -109,7 +111,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getStat(params: MOcidRequest): Promise<MCharacterStat> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterStat>(
       `${MapleStoryMCharacterClient.BASE}/character/stat`,
       { ocid: params.ocid },
@@ -135,7 +137,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getHyperStat(params: MOcidRequest): Promise<MCharacterHyperStat> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterHyperStat>(
       `${MapleStoryMCharacterClient.BASE}/character/hyper-stat`,
       { ocid: params.ocid },
@@ -157,11 +159,11 @@ export class MapleStoryMCharacterClient {
    * const ocid = await client.maplestorym.getOcid('스카니아', '캐릭터명');
    *
    * const guild = await client.maplestorym.character.getGuild({ ocid });
-   * console.log(`길드: ${guild.guild_name}`);
+   * console.log(`길드: ${guild.guild_name || '없음'}`);
    * ```
    */
   async getGuild(params: MOcidRequest): Promise<MCharacterGuild> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterGuild>(
       `${MapleStoryMCharacterClient.BASE}/character/guild`,
       { ocid: params.ocid },
@@ -189,7 +191,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getItemEquipment(params: MOcidRequest): Promise<MCharacterItemEquipment> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterItemEquipment>(
       `${MapleStoryMCharacterClient.BASE}/character/item-equipment`,
       { ocid: params.ocid },
@@ -217,7 +219,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getCashItemEquipment(params: MOcidRequest): Promise<MCharacterCashItemEquipment> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterCashItemEquipment>(
       `${MapleStoryMCharacterClient.BASE}/character/cashitem-equipment`,
       { ocid: params.ocid },
@@ -245,7 +247,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getSymbol(params: MOcidRequest): Promise<MCharacterSymbolEquipment> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterSymbolEquipment>(
       `${MapleStoryMCharacterClient.BASE}/character/symbol`,
       { ocid: params.ocid },
@@ -273,7 +275,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getSetEffect(params: MOcidRequest): Promise<MCharacterSetEffect> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterSetEffect>(
       `${MapleStoryMCharacterClient.BASE}/character/set-effect`,
       { ocid: params.ocid },
@@ -299,7 +301,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getAndroidEquipment(params: MOcidRequest): Promise<MCharacterAndroidEquipment> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterAndroidEquipment>(
       `${MapleStoryMCharacterClient.BASE}/character/android-equipment`,
       { ocid: params.ocid },
@@ -327,7 +329,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getJewel(params: MOcidRequest): Promise<MCharacterJewel> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterJewel>(
       `${MapleStoryMCharacterClient.BASE}/character/jewel`,
       { ocid: params.ocid },
@@ -337,6 +339,8 @@ export class MapleStoryMCharacterClient {
 
   /**
    * 헤어·성형·피부를 조회한다.
+   *
+   * 2024년 5월 2일 이후 데이터를 조회할 수 있다.
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestorym.getOcid('월드명', '캐릭터명')` 으로 얻는다
    * @throws {NexonBadRequestError} 캐릭터 식별자가 비어 있을 때
@@ -353,7 +357,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getBeautyEquipment(params: MOcidRequest): Promise<MCharacterBeautyEquipment> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterBeautyEquipment>(
       `${MapleStoryMCharacterClient.BASE}/character/beauty-equipment`,
       { ocid: params.ocid },
@@ -362,7 +366,7 @@ export class MapleStoryMCharacterClient {
   }
 
   /**
-   * 장착 펫과 펫 장비·펫 스킬을 조회한다.
+   * 장착 펫(최대 3마리)의 이름, 원더 펫 종류, 마법의 시간과 창작 펫 세트 정보를 조회한다.
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestorym.getOcid('월드명', '캐릭터명')` 으로 얻는다
    * @throws {NexonBadRequestError} 캐릭터 식별자가 비어 있을 때
@@ -379,7 +383,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getPetEquipment(params: MOcidRequest): Promise<MCharacterPetEquipment> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterPetEquipment>(
       `${MapleStoryMCharacterClient.BASE}/character/pet-equipment`,
       { ocid: params.ocid },
@@ -407,7 +411,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getSkillEquipment(params: MOcidRequest): Promise<MCharacterSkillEquipment> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterSkillEquipment>(
       `${MapleStoryMCharacterClient.BASE}/character/skill-equipment`,
       { ocid: params.ocid },
@@ -435,7 +439,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getLinkSkill(params: MOcidRequest): Promise<MCharacterLinkSkill> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterLinkSkill>(
       `${MapleStoryMCharacterClient.BASE}/character/link-skill`,
       { ocid: params.ocid },
@@ -445,6 +449,8 @@ export class MapleStoryMCharacterClient {
 
   /**
    * V매트릭스의 V코어(코어 레벨·스킬·코어 점수)를 조회한다.
+   *
+   * 2026년 7월 9일 이후 데이터를 조회할 수 있다. 값이 올바르지 않으면 게임에 접속한 뒤 다시 조회한다.
    *
    * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestorym.getOcid('월드명', '캐릭터명')` 으로 얻는다
    * @throws {NexonBadRequestError} 캐릭터 식별자가 비어 있을 때
@@ -463,7 +469,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getVMatrix(params: MOcidRequest): Promise<MCharacterVMatrix> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     const response = await this.http.get<MCharacterVMatrix>(
       `${MapleStoryMCharacterClient.BASE}/character/vmatrix`,
       { ocid: params.ocid },
@@ -511,7 +517,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getHexaMatrixSkill(params: MOcidRequest): Promise<MCharacterHexaMatrixSkill> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterHexaMatrixSkill>(
       `${MapleStoryMCharacterClient.BASE}/character/hexamatrix-skill`,
       { ocid: params.ocid },
@@ -539,7 +545,7 @@ export class MapleStoryMCharacterClient {
    * ```
    */
   async getHexaMatrixStat(params: MOcidRequest): Promise<MCharacterHexaMatrixStat> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<MCharacterHexaMatrixStat>(
       `${MapleStoryMCharacterClient.BASE}/character/hexamatrix-stat`,
       { ocid: params.ocid },

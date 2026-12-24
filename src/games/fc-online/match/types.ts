@@ -1,6 +1,10 @@
 // ─── GET /fconline/v1/match ──────────────────────────────────────────────────
 
-/** 매치 기록 조회 요청 파라미터 */
+/**
+ * 모든 구단주의 매치 번호 목록 조회(`client.fcOnline.getAllMatchList()`)의 요청 파라미터.
+ *
+ * @deprecated 넥슨이 2026년 7월 7일 이 조회의 제공을 종료했다. 개별 계정의 매치 기록은 `getMatchList()` 와 `FcUserMatchRequest` 로 조회한다.
+ */
 export interface FcMatchListRequest {
   /** 매치 종류 번호 (50: 공식경기, 52: 감독모드 등. `getMatchTypeMeta()` 참고) */
   readonly matchtype: number;
@@ -18,7 +22,7 @@ export interface FcMatchListRequest {
 export interface FcMatchDetail {
   /** 매치 식별자 */
   readonly matchId: string;
-  /** 매치 일자 (UTC0) */
+  /** 매치 일자 (UTC0). 포털 예시처럼 끝에 `Z` 가 없으면 `new Date()` 가 현지 시각으로 읽으므로 `Z` 를 붙여 읽는다 */
   readonly matchDate: string;
   /** 매치 종류 번호 (50: 공식경기, 52: 감독모드 등. `getMatchTypeMeta()` 참고) */
   readonly matchType: number;
@@ -28,7 +32,10 @@ export interface FcMatchDetail {
 
 /** 경기에 참여한 구단주 한 명의 기록 */
 export interface FcMatchInfo {
-  /** 계정 식별자 */
+  /**
+   * 계정 식별자. 이 구단주의 정보나 기록을 이어서 조회할 때 `getBasic()`, `getMaxDivision()`, `getMatchList()` 에 넣는다.
+   * 타입이 `string` 이라서 TypeScript 에서는 `info.ouid as OUID` 로 바꿔 넣는다
+   */
   readonly ouid: string;
   /** 유저 닉네임 */
   readonly nickname: string;
@@ -78,7 +85,7 @@ export interface FcMatchDetailInfo {
   readonly offsideCount?: number | undefined;
   /** 경기 평점 */
   readonly averageRating: number;
-  /** 사용한 컨트롤러 타입 (`"keyboard"` | `"pad"` 등) */
+  /** 사용한 컨트롤러 타입. 포털 스펙 표기로 keyboard, pad, etc 중 하나다 */
   readonly controller: string;
 }
 

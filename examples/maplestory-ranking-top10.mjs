@@ -1,4 +1,4 @@
-// 팬사이트의 메이플스토리 종합 랭킹 TOP 10을 만듭니다.
+// 팬사이트의 메이플스토리 종합 랭킹 TOP 10(일반 월드)을 만듭니다.
 // 실행: node --env-file=.env examples/maplestory-ranking-top10.mjs
 // 명령 끝에 YYYY-MM-DD를 넣으면 해당 날짜의 랭킹을 조회합니다.
 // @ts-check
@@ -17,6 +17,7 @@ if (!apiKey) {
     const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const date = toNexonDate(process.argv[2] ?? yesterday, 9 * 60);
     const client = new NexonClient({ apiKey });
+    // 월드를 지정하지 않으면 일반 월드의 순위입니다. 에오스와 핼리오스는 world_type: 1 로 조회합니다.
     const { ranking } = await client.maplestory.ranking.getOverall({ date, page: 1 });
 
     console.log(`🏆 메이플스토리 종합 랭킹 TOP 10 · ${date} (KST)`);

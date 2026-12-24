@@ -12,6 +12,8 @@ import type {
   BaramYeonCharacterTitleEquipment,
 } from './types.js';
 
+// 타입 검사 없이 쓰는 JavaScript 호출이 요청 객체를 통째로 빠뜨려도 TypeError 가 아니라
+// 입력 안내(NexonBadRequestError)를 받도록 검증에서는 `params?.` 로 읽는다.
 const OCID_HINT =
   'client.baramYeon.getOcid(characterName, serverName) 로 얻은 값을 { ocid } 로 전달해주세요.';
 
@@ -42,7 +44,8 @@ export class BaramYeonCharacterClient {
    * 캐릭터 프로필의 서버·직업군·국적·경험치·레벨을 조회한다.
    *
    * @param params - `ocid`는 `getOcid()`로 찾은 캐릭터 식별자
-   * @throws {NexonBadRequestError} ocid가 비어 있거나(요청 전 차단) 유효하지 않을 때
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때 (요청 전 차단) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ocid가 바뀌었을 수 있으니 `getOcid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -61,7 +64,7 @@ export class BaramYeonCharacterClient {
    * ```
    */
   async getBasic(params: BaramYeonOcidRequest): Promise<BaramYeonCharacterBasic> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<BaramYeonCharacterBasic>(
       `${BaramYeonCharacterClient.BASE}/character/basic`,
       { ocid: params.ocid },
@@ -75,7 +78,8 @@ export class BaramYeonCharacterClient {
    * 칭호 타입(`title_type_name`)은 2022년 3월 18일 이후 획득한 칭호에 한해 제공된다.
    *
    * @param params - `ocid`는 `getOcid()`로 찾은 캐릭터 식별자
-   * @throws {NexonBadRequestError} ocid가 비어 있거나(요청 전 차단) 유효하지 않을 때
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때 (요청 전 차단) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ocid가 바뀌었을 수 있으니 `getOcid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -96,7 +100,7 @@ export class BaramYeonCharacterClient {
    * ```
    */
   async getTitle(params: BaramYeonOcidRequest): Promise<BaramYeonCharacterTitle> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<BaramYeonCharacterTitle>(
       `${BaramYeonCharacterClient.BASE}/character/title`,
       { ocid: params.ocid },
@@ -110,7 +114,8 @@ export class BaramYeonCharacterClient {
    * `title_equipment_type` 은 문자열 코드다 (`"1"`: 장착 칭호, `"2"`: 표시 칭호).
    *
    * @param params - `ocid`는 `getOcid()`로 찾은 캐릭터 식별자
-   * @throws {NexonBadRequestError} ocid가 비어 있거나(요청 전 차단) 유효하지 않을 때
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때 (요청 전 차단) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ocid가 바뀌었을 수 있으니 `getOcid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -130,7 +135,7 @@ export class BaramYeonCharacterClient {
    * ```
    */
   async getTitleEquipment(params: BaramYeonOcidRequest): Promise<BaramYeonCharacterTitleEquipment> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<BaramYeonCharacterTitleEquipment>(
       `${BaramYeonCharacterClient.BASE}/character/title-equipment`,
       { ocid: params.ocid },

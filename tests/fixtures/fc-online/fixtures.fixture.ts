@@ -56,7 +56,7 @@ export const fcMatchDetailFixture: FcMatchDetail = {
       nickname: '테스트유저FC',
       division: 800,
       matchDetail: {
-        seasonId: 1,
+        seasonId: 202606,
         matchResult: '승',
         matchEndType: 0,
         systemPause: 0,

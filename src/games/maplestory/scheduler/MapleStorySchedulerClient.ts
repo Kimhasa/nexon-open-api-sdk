@@ -1,6 +1,6 @@
 import { schedulerDate } from '../../_base/maple-date.js';
-import { assertNonEmptyString } from '../../../core/validation/input.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
+import { assertOcid } from '../input.js';
 import { SCHEDULER_CHARACTER_STATE_SHAPE } from '../shapes.js';
 import type { SchedulerCharacterState, SchedulerCharacterStateRequest } from './types.js';
 
@@ -50,11 +50,7 @@ export class MapleStorySchedulerClient {
   async getCharacterState(
     params: SchedulerCharacterStateRequest,
   ): Promise<SchedulerCharacterState> {
-    assertNonEmptyString(
-      params.ocid,
-      'ocid',
-      "client.maplestory.getOcid('캐릭터명') 으로 얻은 값을 전달하세요.",
-    );
+    assertOcid(params);
     return this.http.get<SchedulerCharacterState>(
       `${MapleStorySchedulerClient.BASE}/scheduler/character-state`,
       { ocid: params.ocid, date: schedulerDate(params.date) },

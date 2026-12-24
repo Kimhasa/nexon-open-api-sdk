@@ -17,7 +17,7 @@ export interface RankingBaseRequest {
 export interface OverallRankingRequest extends RankingBaseRequest {
   /** 월드 명 */
   readonly world_name?: WorldName | (string & {}) | undefined;
-  /** 월드 타입 (0: 일반, 1: 에오스/핼리오스). world_name 입력 시 미 반영 */
+  /** 월드 타입 (0: 일반, 1: 에오스/핼리오스). 생략하면 0(일반 월드)이며, world_name 입력 시 미 반영 */
   readonly world_type?: 0 | 1 | undefined;
   /** 직업 및 전직 */
   readonly class?: string | undefined;
@@ -25,7 +25,7 @@ export interface OverallRankingRequest extends RankingBaseRequest {
 
 /** 유니온 랭킹 요청 파라미터 */
 export interface UnionRankingRequest extends RankingBaseRequest {
-  /** 월드 명 */
+  /** 월드 명. 포털 스펙의 유니온 랭킹 월드 목록에는 챌린저스, 챌린저스2, 챌린저스3, 챌린저스4 가 없다 */
   readonly world_name?: WorldName | (string & {}) | undefined;
 }
 
@@ -166,7 +166,7 @@ export interface DojangRankingItem {
   readonly sub_class_name: string;
   /** 캐릭터 레벨 */
   readonly character_level: number;
-  /** 무릉도장 구간 */
+  /** 무릉도장 최고 기록 층수 (포털 표기는 "무릉도장 구간". 일반과 통달 구분은 요청의 `difficulty` 값이다) */
   readonly dojang_floor: number;
   /** 무릉도장 클리어 시간 기록 (초 단위) */
   readonly dojang_time_record: number;

@@ -33,8 +33,9 @@ function toFilterQuery(params: {
   readonly squad_user_count?: number | undefined;
   readonly platform_type?: string | undefined;
 }): LeaderboardFilterQuery {
-  const { leaderboard_type, descendant_id, squad_user_count } = params;
-  const platform_type = params.platform_type ?? 'All';
+  // JavaScript 호출이 조건을 통째로 빠뜨리면 아래 leaderboard_type 검사가 알려 준다.
+  const { leaderboard_type, descendant_id, squad_user_count } = params ?? {};
+  const platform_type = params?.platform_type ?? 'All';
 
   assertOneOf(leaderboard_type, ['Solo', 'Squad'], 'leaderboard_type');
   assertOneOf(platform_type, PLATFORM_TYPES, 'platform_type', "생략하면 'All'입니다.");
@@ -108,6 +109,9 @@ export class FirstDescendantLeaderboardClient {
 
   /**
    * 보이드 요격전 리더보드의 클리어 타임과 참가 멤버를 조회한다.
+   *
+   * 포털 스펙이 안내하는 현재 콘텐츠는 임계점 돌파 라바 시타델이다 (2026-12-24 확인).
+   * 어떤 요격전의 기록인지 고르는 조건은 없고, 대상 콘텐츠는 넥슨이 바꿀 수 있다.
    *
    * @param params - `leaderboard_type` (`'Solo'` | `'Squad'`), 솔로는 도감의 계승자 번호(`descendant_id`)가, 스쿼드는 인원수(`squad_user_count`, 2·3·4명)가 필수,
    *   `platform_type` (기본값 `'All'`), `contents_type` (기본값 `'RiskMode'`)

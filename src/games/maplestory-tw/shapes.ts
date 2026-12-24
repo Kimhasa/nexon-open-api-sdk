@@ -216,7 +216,7 @@ export const CHARACTER_SKILL_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
     character_class: 'string',
-    character_skill_grade: 'string',
+    character_skill_grade: 'any',
     character_skill: 'array',
   },
 };
@@ -224,7 +224,7 @@ export const CHARACTER_SKILL_SHAPE: ShapeDescriptor = {
 export const CHARACTER_LINK_SKILL_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
-    character_class: 'string',
+    character_class: 'any',
     character_link_skill: 'array',
     character_link_skill_preset_1: 'array',
     character_link_skill_preset_2: 'array',
@@ -239,9 +239,9 @@ export const CHARACTER_LINK_SKILL_SHAPE: ShapeDescriptor = {
 export const CHARACTER_VMATRIX_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     date: 'any',
-    character_class: 'string',
+    character_class: 'any',
     character_v_core_equipment: 'array',
-    character_v_matrix_remain_slot_upgrade_point: 'number',
+    character_v_matrix_remain_slot_upgrade_point: 'any',
   },
 };
 
@@ -316,7 +316,7 @@ export const USER_UNION_ARTIFACT_SHAPE: ShapeDescriptor = {
     date: 'any',
     union_artifact_effect: 'array',
     union_artifact_crystal: 'array',
-    union_artifact_remain_ap: 'number',
+    union_artifact_remain_ap: 'any',
   },
 };
 

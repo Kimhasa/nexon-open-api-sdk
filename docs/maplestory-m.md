@@ -27,7 +27,7 @@ try {
 
   console.log(`${basic.character_name} (${basic.world_name})`);
   console.log(`Lv.${basic.character_level} ${basic.character_class}`);
-  console.log(`길드: ${guild.guild_name ?? '없음'}`);
+  console.log(`길드: ${guild.guild_name || '없음'}`);
   // 출력 예시
   // 캐릭터명 (스카니아)
   // Lv.250 나이트로드
@@ -51,16 +51,16 @@ API Key는 게임별로 발급됩니다. PC 메이플스토리용 API Key로 메
 
 [메이플스토리(PC)](./maplestory.md) 문서를 본 적이 있다면 이것만 기억하면 됩니다.
 
-| 항목           | 메이플스토리 (PC)                    | 메이플스토리M                                                   |
-| -------------- | ------------------------------------ | --------------------------------------------------------------- |
-| 캐릭터 찾기    | `getOcid('캐릭터명')`                | `getOcid('월드명', '캐릭터명')` — **월드 이름이 먼저**          |
-| 날짜           | `date`로 과거 날짜 조회 가능         | 캐릭터·유니온·길드는 **날짜가 없음** (현재 데이터). 랭킹만 날짜 |
-| 길드 번호 받기 | `guild.getId('길드명', '월드명')`    | `guild.getId('월드명', '길드명')` — 순서가 반대                 |
-| 유니온 레벨    | `union.getUnion()`                   | `union.get()`                                                   |
-| 심볼           | `character.getSymbolEquipment()`     | `character.getSymbol()` — 아케인·어센틱이 따로 나뉘어 옴        |
-| 스킬           | `character.getSkill()` (차수별)      | `character.getSkillEquipment()` (장착 스킬)                     |
-| M에만 있는 것  | —                                    | 쥬얼, 가입 길드, 유니온 스탯, 전투력·커닝M타워·샤레니안 랭킹    |
-| M에 없는 것    | 강화 기록, 연무장, 스케줄러, 성향 등 | —                                                               |
+| 항목             | 메이플스토리 (PC)                    | 메이플스토리M                                                   |
+| ---------------- | ------------------------------------ | --------------------------------------------------------------- |
+| 캐릭터 찾기      | `getOcid('캐릭터명')`                | `getOcid('월드명', '캐릭터명')` — **월드 이름이 먼저**          |
+| 날짜             | `date`로 과거 날짜 조회 가능         | 캐릭터·유니온·길드는 **날짜가 없음** (현재 데이터). 랭킹만 날짜 |
+| 길드 식별자 받기 | `guild.getId('길드명', '월드명')`    | `guild.getId('월드명', '길드명')` (순서가 반대)                 |
+| 유니온 레벨      | `union.getUnion()`                   | `union.get()`                                                   |
+| 심볼             | `character.getSymbolEquipment()`     | `character.getSymbol()` — 아케인·어센틱이 따로 나뉘어 옴        |
+| 스킬             | `character.getSkill()` (차수별)      | `character.getSkillEquipment()` (장착 스킬)                     |
+| M에만 있는 것    | —                                    | 쥬얼, 가입 길드, 유니온 스탯, 전투력·커닝M타워·샤레니안 랭킹    |
+| M에 없는 것      | 강화 기록, 연무장, 스케줄러, 성향 등 | —                                                               |
 
 ## 게임 용어 ↔ SDK 대응표
 
@@ -155,7 +155,7 @@ API Key는 게임별로 발급됩니다. PC 메이플스토리용 API Key로 메
 - **월드 이름:** 아케인, 크로아, 엘리시움, 루나, 스카니아, 유니온, 제니스, 챌린저스
 - **랭킹 날짜(`date`):** 한국 시간 기준 `'YYYY-MM-DD'` 문자열입니다. 날짜가 빠졌거나 형식 또는 범위가 잘못되면 SDK가 요청 전에 `NexonBadRequestError` (`OPENAPI00004`)로 알려줍니다.
 - **랭킹 범위:** `world_name`(월드 랭킹) 또는 `ocid`(특정 캐릭터의 순위) 중 **하나만** 넣을 수 있습니다. 둘 다 생략하면 전체 월드 랭킹입니다. 한 페이지에 200개씩이며 `page`로 다음 페이지를 봅니다.
-- **샤레니안 랭킹의 `ocid`:** 길드 랭킹이므로 ** 길드 마스터**의 캐릭터 식별자를 넣습니다.
+- **샤레니안 랭킹의 `ocid`:** 길드 랭킹이므로 **길드 마스터**의 캐릭터 식별자를 넣습니다.
 
 ### 주의할 점
 
@@ -188,6 +188,7 @@ for (const s of stat) console.log(`${s.stat_name}: ${s.stat_value}`);
 - `character_class` — 직업 이름
 - `character_date_last_login`, `character_date_last_logout` — 마지막 접속·종료 시각 (UTC)
 - `stat[]` — `{ stat_name, stat_value }` 목록. 원하는 스탯은 이름으로 찾습니다.
+- `character_image`: 캐릭터 외형 이미지 주소입니다. 주소 뒤에 `?action=A00.2&emotion=E00`처럼 쿼리 파라미터를 붙이면 동작(`action` A00~A41), 감정표현(`emotion` E00~E24), 무기 모션(`wmotion` W00~W04), 캔버스 크기(`width`와 `height` 96~1000), 아바타 발 위치(`x`, `y`)를 바꿀 수 있습니다 (넥슨 안내). 이펙트형 장비를 장착했다면 이펙트를 뺀 외형만 이미지에 나옵니다.
 
 ### 장비·스타포스·잠재능력
 
@@ -218,6 +219,7 @@ for (const item of equip.item_equipment) {
 - `item_grade` — 아이템 등급, `item_combat_power` — 장비 전투력 (`number | null`)
 - `starforce_upgrade` — 스타포스 강화 단계 (`string | null`)
 - `item_basic_option`, `item_additional_option`, `item_potential_option`, `item_additional_potential_option` — 기본 옵션, 추가 옵션, 잠재능력, 에디셔널 잠재능력 (각각 `option_name`·`option_value` 목록)
+  - 메이플스토리 장비용 도우미 함수 `summarizeItemOptions()`, `sumItemTotalOptions()`, `getItemStarforce()`에는 메이플스토리M 장비를 넣을 수 없습니다. 옵션이 목록으로 와서 필드 모양이 다르기 때문입니다. 위 예제처럼 목록을 돌며 읽어 주세요.
 - `soul_equipment_flag` — 소울 장착 여부 (`"0"` 미장착, `"1"` 장착)
 - `emblem_info.emblem_level` — 문장 레벨 (`number`). 문장이 없으면 `emblem_info`는 `null`
 - `mastery_info` — 마스터리 레벨과 옵션별 보너스 포인트. 정보가 없으면 `null` 또는 생략
@@ -276,6 +278,8 @@ for (const m of members) {
 
 PC 메이플스토리와 달리 길드원마다 레벨(`character_level`)과 길드 활동량(`guild_activity`)이 함께 옵니다. `guild_building`은 길드 시설물, `guild_ability`는 길드 어빌리티입니다.
 
+그 월드에 없는 길드 이름을 넣으면 `guild.getId()`가 `NexonNotFoundError`를 던집니다. 월드 이름과 길드 이름을 다시 확인해 주세요.
+
 ### 랭킹
 
 ```js
@@ -294,7 +298,7 @@ console.log(mine.ranking[0]?.ranking);
 ```
 
 - `ranking`은 전체 월드 순위, `world_ranking`은 그 캐릭터가 속한 월드 안의 순위입니다.
-- 무릉도장·시간의 근원·유니온·전투력·커닝M타워는 길드에 가입하지 않은 캐릭터의 `guild_name`이 `null`입니다.
+- 레벨, 무릉도장, 시간의 근원, 유니온, 전투력, 커닝M타워 랭킹은 길드에 가입하지 않은 캐릭터의 `guild_name`이 `null`입니다.
 - 샤레니안의 전장·지하수로는 길드 랭킹이라 `guild_name`, `guild_master_name`, `season_score`가 옵니다. 시즌 점수는 전장에서 문자열, 지하수로에서 숫자입니다.
 
 ### 공지

@@ -102,10 +102,9 @@ export class MabinogiAuctionClient {
    * console.log(page.auction_item);
    * ```
    */
-  async listByKeyword({
-    keyword,
-    cursor,
-  }: MabinogiAuctionKeywordSearchRequest): Promise<MabinogiAuctionList> {
+  async listByKeyword(params: MabinogiAuctionKeywordSearchRequest): Promise<MabinogiAuctionList> {
+    // JavaScript 호출이 요청 객체를 통째로 빠뜨려도 아래 검증이 입력을 안내하도록 본문에서 나눈다.
+    const { keyword, cursor } = params ?? {};
     // 서버는 쉼표, 공백 및 특수 문자로 검색어를 구분합니다.
     const keywordCount =
       typeof keyword === 'string'

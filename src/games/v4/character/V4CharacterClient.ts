@@ -8,6 +8,8 @@ import {
 import type { V4OcidRequest } from '../types.js';
 import type { V4CharacterBasic, V4CharacterHonor, V4CharacterHonorEquipment } from './types.js';
 
+// 타입 검사 없이 쓰는 JavaScript 호출이 요청 객체를 통째로 빠뜨려도 TypeError 가 아니라
+// 입력 안내(NexonBadRequestError)를 받도록 검증에서는 `params?.` 로 읽는다.
 const OCID_HINT = 'client.v4.getOcid(characterName) 로 얻은 값을 { ocid } 로 전달해주세요.';
 
 /**
@@ -40,7 +42,8 @@ export class V4CharacterClient {
    * `character_create_type` 은 문자열 코드다 (`"0"`: 일반 캐릭터, `"1"`: 점핑 캐릭터). 값이 없으면 null이다.
    *
    * @param params - `ocid`는 `getOcid()`로 찾은 캐릭터 식별자
-   * @throws {NexonBadRequestError} ocid가 비어 있거나(요청 전 차단) 유효하지 않을 때
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때 (요청 전 차단) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ocid가 바뀌었을 수 있으니 `getOcid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -59,7 +62,7 @@ export class V4CharacterClient {
    * ```
    */
   async getBasic(params: V4OcidRequest): Promise<V4CharacterBasic> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<V4CharacterBasic>(
       `${V4CharacterClient.BASE}/character/basic`,
       { ocid: params.ocid },
@@ -71,7 +74,8 @@ export class V4CharacterClient {
    * 캐릭터가 보유한 명예와 만료 시각을 조회한다.
    *
    * @param params - `ocid`는 `getOcid()`로 찾은 캐릭터 식별자
-   * @throws {NexonBadRequestError} ocid가 비어 있거나(요청 전 차단) 유효하지 않을 때
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때 (요청 전 차단) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ocid가 바뀌었을 수 있으니 `getOcid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -92,7 +96,7 @@ export class V4CharacterClient {
    * ```
    */
   async getHonor(params: V4OcidRequest): Promise<V4CharacterHonor> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<V4CharacterHonor>(
       `${V4CharacterClient.BASE}/character/honor`,
       { ocid: params.ocid },
@@ -104,7 +108,8 @@ export class V4CharacterClient {
    * 캐릭터가 장착한 명예와 만료 시각을 조회한다.
    *
    * @param params - `ocid`는 `getOcid()`로 찾은 캐릭터 식별자
-   * @throws {NexonBadRequestError} ocid가 비어 있거나(요청 전 차단) 유효하지 않을 때
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때 (요청 전 차단) 또는 넥슨이 파라미터 오류(OPENAPI00004)로 응답했을 때
+   * @throws {NexonNotFoundError} 넥슨이 유효하지 않은 식별자(OPENAPI00003)로 응답했을 때. 게임 콘텐츠 변경으로 ocid가 바뀌었을 수 있으니 `getOcid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -123,7 +128,7 @@ export class V4CharacterClient {
    * ```
    */
   async getHonorEquipment(params: V4OcidRequest): Promise<V4CharacterHonorEquipment> {
-    assertNonEmptyString(params.ocid, 'ocid', OCID_HINT);
+    assertNonEmptyString(params?.ocid, 'ocid', OCID_HINT);
     return this.http.get<V4CharacterHonorEquipment>(
       `${V4CharacterClient.BASE}/character/honor-equipment`,
       { ocid: params.ocid },

@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { _resetDeprecationWarnings } from '../../../src/core/deprecation/deprecation.js';
 import { NexonAuthError } from '../../../src/core/errors/NexonAuthError.js';
 import { NexonBadRequestError } from '../../../src/core/errors/NexonBadRequestError.js';
+import { NexonError } from '../../../src/core/errors/NexonError.js';
 import { server } from '../../mocks/server.js';
 import {
   fcSpidMetaFixture,
@@ -120,6 +121,8 @@ describe('FcOnlineClient', () => {
         await expect(client.getAllMatchList(params)).resolves.toEqual(fcAllMatchListFixture);
         await expect(client.getAllMatchList(params)).resolves.toEqual(fcAllMatchListFixture);
         expect(warning).toHaveBeenCalledTimes(1);
+        // 경고만 봐도 어느 메서드를 무엇으로 바꿔야 하는지 알 수 있어야 한다.
+        expect(warning).toHaveBeenCalledWith(expect.stringContaining('getAllMatchList()'));
         expect(warning).toHaveBeenCalledWith(expect.stringContaining('getMatchList()'));
       } finally {
         warning.mockRestore();
@@ -179,6 +182,70 @@ describe('FcOnlineClient', () => {
     expect(onResponseShapeMismatch).not.toHaveBeenCalled();
   });
 
+  describe('getRankerStats 입력 검증', () => {
+    it.each([
+      { name: 'params 를 빠뜨렸을 때', params: undefined, message: 'players는 { id, po } 배열' },
+      {
+        name: 'players 를 빠뜨렸을 때',
+        params: { matchtype: 52 },
+        message: 'players는 { id, po } 배열',
+      },
+      {
+        name: 'players 에 JSON 문자열을 넣었을 때',
+        params: { matchtype: 52, players: '[{"id":100167680,"po":18}]' },
+        message: '배열을 그대로 넣어 주세요',
+      },
+      {
+        name: 'players 가 빈 배열일 때',
+        params: { matchtype: 52, players: [] },
+        message: 'players가 비어 있습니다',
+      },
+      {
+        name: '항목이 객체가 아닐 때',
+        params: { matchtype: 52, players: [{ id: 100167680, po: 18 }, null] },
+        message: 'players[1] 항목이 { id, po } 객체가 아닙니다',
+      },
+      {
+        name: 'id 가 숫자가 아닐 때',
+        params: { matchtype: 52, players: [{ id: '100167680', po: 18 }] },
+        message: 'players[0].id 값이 올바르지 않습니다',
+      },
+      {
+        name: 'po 를 빠뜨렸을 때',
+        params: { matchtype: 52, players: [{ id: 100167680 }] },
+        message: 'players[0].po 값이 올바르지 않습니다',
+      },
+    ])('$name 요청을 보내지 않고 NexonBadRequestError 로 알린다', async ({ params, message }) => {
+      const onRequest = vi.fn();
+      const client = new FcOnlineClient(
+        new HttpClient({ apiKey: TEST_API_KEY, logger: { onRequest } }),
+      );
+      // 타입 없이 쓰는 JavaScript 호출을 흉내 낸다.
+      const error: unknown = await client.getRankerStats(params as never).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NexonBadRequestError);
+      expect(error).toMatchObject({ code: 'OPENAPI00004' });
+      expect((error as NexonBadRequestError).message).toContain(message);
+      expect(onRequest).not.toHaveBeenCalled();
+    });
+
+    it('선수 목록이 너무 길어 HTTP 413 이 오면 기본 NexonError 로 알린다', async () => {
+      server.use(
+        http.get(
+          `${BASE}/ranker-stats`,
+          () => new HttpResponse('Request Entity Too Large', { status: 413 }),
+        ),
+      );
+      const error: unknown = await createClient()
+        .getRankerStats({ matchtype: 52, players: [{ id: 100167680, po: 18 }] })
+        .catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(NexonError);
+      expect((error as NexonError).name).toBe('NexonError');
+      expect((error as NexonError).status).toBe(413);
+    });
+  });
+
   it('rejects an empty match ID before making a request', async () => {
     const onRequest = vi.fn();
     const client = new FcOnlineClient(
@@ -215,9 +282,13 @@ describe('FcOnlineClient', () => {
     });
 
     it('getSeasonIdMeta keeps the legacy endpoint and warns about its replacement', async () => {
+      _resetDeprecationWarnings();
       const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
       try {
         await expect(createClient().getSeasonIdMeta()).resolves.toEqual(fcSeasonIdMetaFixture);
+        expect(warning).toHaveBeenCalledTimes(1);
+        // 경고만 봐도 어느 메서드를 무엇으로 바꿔야 하는지 알 수 있어야 한다.
+        expect(warning).toHaveBeenCalledWith(expect.stringContaining('getSeasonIdMeta()'));
         expect(warning).toHaveBeenCalledWith(expect.stringContaining('getClassMeta()'));
       } finally {
         warning.mockRestore();
@@ -231,6 +302,30 @@ describe('FcOnlineClient', () => {
         ),
       );
       await expect(createClient().getSeasonMeta()).resolves.toEqual(fcSeasonMetaFixture);
+    });
+
+    it('getSeasonMeta 는 seasonId 가 문자열로 와도 숫자로 바꾼다', async () => {
+      server.use(
+        http.get('https://open.api.nexon.com/static/fconline/meta/season.json', () =>
+          HttpResponse.json([
+            { matchtype: 50, seasonId: '202606' },
+            { matchtype: 52, seasonid: 202606 },
+          ]),
+        ),
+      );
+      await expect(createClient().getSeasonMeta()).resolves.toEqual(fcSeasonMetaFixture);
+    });
+
+    it('getSeasonMeta 는 시즌 번호가 없는 행에 숫자를 지어내지 않는다', async () => {
+      server.use(
+        http.get('https://open.api.nexon.com/static/fconline/meta/season.json', () =>
+          HttpResponse.json([{ matchtype: 50 }, { matchtype: 52, seasonid: null }]),
+        ),
+      );
+      const seasons = await createClient().getSeasonMeta();
+
+      expect(seasons).toEqual([{ matchtype: 50 }, { matchtype: 52, seasonid: null }]);
+      expect(seasons.map((season) => season.seasonId)).toEqual([undefined, undefined]);
     });
 
     it('getMatchTypeMeta — 매치 종류 메타데이터를 반환한다', async () => {
