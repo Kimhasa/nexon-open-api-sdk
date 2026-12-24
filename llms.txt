@@ -24,7 +24,7 @@ AI 코딩 도구에서 API 조회 코드를 생성할 때는 `https://open.api.n
 - [서든어택](https://github.com/Kimhasa/nexon-open-api-sdk/blob/main/docs/sudden-attack.md): `client.suddenAttack`
 - [카트라이더 러쉬플러스](https://github.com/Kimhasa/nexon-open-api-sdk/blob/main/docs/kartrider.md): `client.kartrider`
 - [바람의나라](https://github.com/Kimhasa/nexon-open-api-sdk/blob/main/docs/baram.md): `client.baram`
-- [마비노기](https://github.com/Kimhasa/nexon-open-api-sdk/blob/main/docs/mabinogi.md): `client.mabinogi` — 경매장, NPC 상점, 거대한 외침의 뿔피리
+- [마비노기](https://github.com/Kimhasa/nexon-open-api-sdk/blob/main/docs/mabinogi.md): `client.mabinogi` (경매장, NPC 상점, 거대한 외침의 뿔피리, 캐릭터 목록, 던전 보상)
 - [바람의나라: 연](https://github.com/Kimhasa/nexon-open-api-sdk/blob/main/docs/baram-yeon.md): `client.baramYeon`
 - [V4](https://github.com/Kimhasa/nexon-open-api-sdk/blob/main/docs/v4.md): `client.v4`
 - [히트2](https://github.com/Kimhasa/nexon-open-api-sdk/blob/main/docs/hit2.md): `client.hit2`

@@ -28,10 +28,10 @@ export const API_METADATA: Readonly<Record<string, GameApiMetadata>> = {
   maplestory: {
     game: '메이플스토리',
     pathPrefix: 'maplestory',
-    lastVerifiedAt: '2026-11-24',
+    lastVerifiedAt: '2026-12-24',
     sdkVersionAtVerification: '0.2.0',
     endpointCount: 56,
-    note: "Real API E2E with a development key on 2026-11-24 (yarn test:deep): 55 of 56 methods called with 6 public ranking characters (2 with battle-practice replays) and the key owner's account. Responses were compared with the SDK types down to nested fields (0 differences); where live data differs from the portal spec, types follow the live data (specs/drift-baseline.json). Not called: getLegacyOuid (needs a legacy developer-center key).",
+    note: "Real API E2E with a development key on 2026-11-24 (yarn test:deep): 55 of 56 methods called with 6 public ranking characters (2 with battle-practice replays) and the key owner's account. Responses were compared with the SDK types down to nested fields (0 differences); where live data differs from the portal spec, types follow the live data (specs/drift-baseline.json). Not called: getLegacyOuid (needs a legacy developer-center key). On 2026-12-24 the fields that the portal spec gained on 2026-12-17 were added from specs/openapi/maplestory/14.yaml, 15.yaml and 55.yaml (world link pets, pet look slots, HEXA stat IV core, authentic spectrum, union artifact presets), and the union fields that the spec describes as unused since the 2026-12-17 maintenance (union_artifact_point, validity_flag, date_expire) were marked deprecated and nullable (portal spec only, real API not verified).",
   },
   maplestorym: {
     game: '메이플스토리M',
@@ -55,10 +55,8 @@ export const API_METADATA: Readonly<Record<string, GameApiMetadata>> = {
     lastVerifiedAt: '2026-11-24',
     sdkVersionAtVerification: '0.2.0',
     endpointCount: 18,
-    note: "Real API E2E with a development key on 2026-11-24 (yarn test:deep): 13 of 16 HTTP methods called with 3 public ranking managers. Responses were compared with the SDK types down to nested fields (0 differences); where live data differs from the portal spec, types follow the live data (specs/drift-baseline.json). Not called: getTradeList (returns only the key owner's own transfer-market trades), getAllMatchList (service ended), getSeasonIdMeta (deprecated; its static file is checked by yarn test:live). Image URL helpers are checked by yarn test:live.",
+    note: "Real API E2E with a development key on 2026-11-24 (yarn test:deep): 13 of 16 HTTP methods called with 3 public ranking managers. Responses were compared with the SDK types down to nested fields (0 differences); where live data differs from the portal spec, types follow the live data (specs/drift-baseline.json). Not called: getTradeList (returns only the key owner's own transfer-market trades), getAllMatchList (service ended), getSeasonIdMeta (deprecated; its static file is checked by yarn test:live). Image URL helpers are checked by yarn test:live. On 2026-12-10 the portal spec dropped /static/fconline/meta/seasonid.json (specs/openapi/fconline/5.yaml); the file itself still answered with HTTP 200 on 2026-12-24.",
   },
-
-  // ── 아래 자리는 게임 구현 워커가 채운다: 자기 게임의 [slot] 주석 한 줄을 엔트리로 교체 ──
 
   maplestorytw: {
     game: 'MapleStoryTaiwan',

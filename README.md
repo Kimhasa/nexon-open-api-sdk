@@ -120,7 +120,7 @@ const matchIds = await fcOnline.fcOnline.getMatchList({ ouid, matchtype: 50, lim
 <td align="center" valign="top" width="33%"><br><img src="docs/assets/games/first-descendant.png" alt="퍼스트 디센던트" height="64"><h4>퍼스트 디센던트</h4><sub>계승자·무기·모듈 도감, 장착 정보, 리더보드</sub><br><br><a href="docs/first-descendant.md">문서 보기</a><br><br></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/mabinogi.png" alt="마비노기" height="64"><h4>마비노기</h4><sub>경매장 매물·거래 내역, NPC 상점, 거대한 외침의 뿔피리</sub><br><br><a href="docs/mabinogi.md">문서 보기</a><br><br></td>
+<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/mabinogi.png" alt="마비노기" height="64"><h4>마비노기</h4><sub>경매장 매물과 거래 내역, NPC 상점, 거대한 외침의 뿔피리, 캐릭터 목록, 던전 보상</sub><br><br><a href="docs/mabinogi.md">문서 보기</a><br><br></td>
 <td align="center" valign="top" width="33%"><br><img src="docs/assets/games/mabinogi-heroes.png" alt="마비노기 영웅전" height="64"><h4>마비노기 영웅전</h4><sub>캐릭터 장비·능력치, 거래소 기록, 명예의 전당 랭킹</sub><br><br><a href="docs/mabinogi-heroes.md">문서 보기</a><br><br></td>
 <td align="center" valign="top" width="33%"><br><img src="docs/assets/games/sudden-attack.png" alt="서든어택" height="64"><h4>서든어택</h4><sub>계급·티어, 최근 동향, 매치 기록</sub><br><br><a href="docs/sudden-attack.md">문서 보기</a><br><br></td>
 </tr>
@@ -296,7 +296,7 @@ Data based on NEXON Open API
 | [서든어택](docs/sudden-attack.md)<br />`suddenAttack`              | 계급, 티어, 최근 동향, 매치 기록                                       |
 | [카트라이더 러쉬플러스](docs/kartrider.md)<br />`kartrider`        | 라이더 정보, 장착 칭호, 공지·시즌 알림판                               |
 | [바람의나라](docs/baram.md)<br />`baram`                           | 능력치, 장착 아이템, 칭호, 길드                                        |
-| [마비노기](docs/mabinogi.md)<br />`mabinogi`                       | 경매장, NPC 상점, 거대한 외침의 뿔피리                                 |
+| [마비노기](docs/mabinogi.md)<br />`mabinogi`                       | 경매장, NPC 상점, 거대한 외침의 뿔피리, 캐릭터 목록, 던전 보상         |
 | [바람의나라: 연](docs/baram-yeon.md)<br />`baramYeon`              | 기본 정보, 칭호                                                        |
 | [V4](docs/v4.md)<br />`v4`                                         | 기본 정보, 명예                                                        |
 | [히트2](docs/hit2.md)<br />`hit2`                                  | 기본 정보                                                              |
@@ -319,6 +319,12 @@ Data based on NEXON Open API
 | 메이플스토리 이전 API Key의 계정 식별자 조회 (`getLegacyOuid`) | 이전 방식으로 발급된 API Key 필요              |
 | EA SPORTS FC 온라인 전체 매치 기록 (`getAllMatchList`)         | API 제공 종료                                  |
 | EA SPORTS FC 온라인 시즌 ID 목록 (`getSeasonIdMeta`)           | API Key 없이 접근 가능한 정적 파일로 별도 확인 |
+
+2026년 12월에 추가한 아래 항목은 NEXON Open API 포털 스펙을 기준으로 만들었으며, 실서버 응답과는 아직 대조하지 못했습니다.
+
+- 마비노기 캐릭터 목록(`character.getList`)과 던전 보상 조회(`dungeon.listRewards`, `dungeon.listSharedRewards`)
+- 메이플스토리의 새 응답 항목(월드 링크 펫, 펫 외형 슬롯, HEXA 스탯 IV 코어, 어센틱 스펙트럼, 유니온 아티팩트 프리셋)
+- 메이플스토리M의 새 응답 항목(스타포스 추가효과 `starforce_bonus_option`, 월드 공유 펫 여부 `pet_1_world_share` ~ `pet_3_world_share`)
 
 ※ 캐릭터가 보유한 데이터에 따라 이 표본에서 관찰하지 못한 `null` 값이 반환될 수 있습니다. 실제 응답과 타입이 다른 경우 [GitHub 이슈](https://github.com/Kimhasa/nexon-open-api-sdk/issues)로 알려 주세요.
 
