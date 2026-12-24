@@ -1,4 +1,4 @@
-import type { OCID } from '../../_base/maple-base-types.js';
+import type { MabinogiOCID } from '../types.js';
 
 /**
  * 던전 보상 내역 조회 요청.
@@ -7,10 +7,10 @@ import type { OCID } from '../../_base/maple-base-types.js';
  */
 export interface MabinogiDungeonRewardRequest {
   /** 캐릭터 식별자(ocid). `character.getList()` 로 조회한 값 */
-  readonly ocid: OCID;
+  readonly ocid: MabinogiOCID;
   /** 한 번에 가져올 결과 개수 (10~1000) */
   readonly count: number;
-  /** 조회 기준일 (KST, `YYYY-MM-DD`) */
+  /** 조회 기준일 (KST, `YYYY-MM-DD`). 2026-12-10 데이터부터 조회할 수 있다 */
   readonly date?: string | undefined;
   /** 다음 페이지를 열 때 쓰는 `next_cursor` 값 */
   readonly cursor?: string | undefined;
@@ -20,7 +20,7 @@ export interface MabinogiDungeonRewardRequest {
 export interface MabinogiDungeonRewardItem {
   /** 보상 아이템 종류 */
   readonly item_type: string;
-  /** 보상 아이템 이름 */
+  /** 보상 아이템 이름. 새로 추가된 아이템은 일정 기간 동안 `"Unknown"` 으로 조회될 수 있다 */
   readonly item_name: string;
   /** 보상 아이템 수량 */
   readonly item_count: number;
@@ -64,7 +64,7 @@ export interface MabinogiDungeonSharedRewardEntry {
   readonly dungeon_name: string;
   /** 던전 난이도(단계) */
   readonly dungeon_difficulty: string;
-  /** 보상 아이템 이름 */
+  /** 보상 아이템 이름. 새로 추가된 아이템은 일정 기간 동안 `"Unknown"` 으로 조회될 수 있다 */
   readonly item_name: string;
   /** 보상 아이템 수량 */
   readonly item_count: number;

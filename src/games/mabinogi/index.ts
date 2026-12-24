@@ -18,7 +18,7 @@ export type {
   MabinogiDungeonSharedReward,
 } from './dungeon/types.js';
 
-export type { MabinogiServerName, MabinogiItemOption } from './types.js';
+export type { MabinogiOCID, MabinogiServerName, MabinogiItemOption } from './types.js';
 export type {
   MabinogiNpcName,
   MabinogiNpcShopListRequest,

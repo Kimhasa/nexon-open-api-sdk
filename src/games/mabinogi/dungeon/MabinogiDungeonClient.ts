@@ -4,12 +4,24 @@ import {
   invalidInput,
 } from '../../../core/validation/input.js';
 import type { HttpClient } from '../../../core/http/HttpClient.js';
+import { isCalendarDate } from '../../_base/maple-date.js';
 import { DUNGEON_REWARD_SHAPE, DUNGEON_SHARED_REWARD_SHAPE } from '../shapes.js';
 import type {
   MabinogiDungeonReward,
   MabinogiDungeonRewardRequest,
   MabinogiDungeonSharedReward,
 } from './types.js';
+
+// 포털 스펙(59.yaml)의 "2026년 12월 10일 데이터부터 조회 가능"을 따른다.
+// 같은 문장의 "최대 2년"과 미래 날짜는 스펙만으로 경계를 정할 수 없어 막지 않는다.
+const FIRST_REWARD_DATE = '2026-12-10';
+
+// 빈 문자열을 그대로 보내면 `date=` 같은 빈 쿼리가 나가므로 없는 값과 같게 본다.
+function isMissing(value: unknown): boolean {
+  return (
+    value === undefined || value === null || (typeof value === 'string' && value.trim() === '')
+  );
+}
 
 function validate({ ocid, count, date, cursor }: MabinogiDungeonRewardRequest): void {
   assertNonEmptyString(
@@ -18,11 +30,37 @@ function validate({ ocid, count, date, cursor }: MabinogiDungeonRewardRequest): 
     '캐릭터 목록 조회 `character.getList()` 로 얻은 식별자를 넣어 주세요.',
   );
   assertInteger(count, 'count', { min: 10, max: 1000 });
-  if (date === undefined && cursor === undefined) {
+  if (isMissing(date) && isMissing(cursor)) {
     invalidInput(
-      'date 와 cursor 중 하나 이상이 필요합니다.',
+      'date 와 cursor 가 모두 없거나 비어 있습니다. 둘 중 하나 이상이 필요합니다.',
       "조회 기준일 date('2026-12-10' 형식)를 넣거나, 이전 응답의 next_cursor 를 cursor 로 넣어 주세요.",
     );
+  }
+  if (cursor !== undefined) {
+    assertNonEmptyString(
+      cursor,
+      'cursor',
+      '이전 응답의 next_cursor 를 그대로 넣어 주세요. 첫 페이지는 cursor 를 빼고 date 로 조회합니다. next_cursor 가 null 이면 마지막 페이지입니다.',
+    );
+  }
+  if (date !== undefined) {
+    assertNonEmptyString(
+      date,
+      'date',
+      "조회 기준일을 '2026-12-10' 같은 YYYY-MM-DD 형식으로 넣어 주세요. cursor 로 다음 페이지를 조회할 때는 date 를 빼도 됩니다.",
+    );
+    if (!isCalendarDate(date)) {
+      invalidInput(
+        'date 값이 유효한 날짜가 아닙니다.',
+        "실제 달력에 있는 날짜를 '2026-12-10' 같은 YYYY-MM-DD 형식으로 넣어 주세요.",
+      );
+    }
+    if (date < FIRST_REWARD_DATE) {
+      invalidInput(
+        `date 값(${date})이 조회할 수 있는 첫 날짜 ${FIRST_REWARD_DATE}보다 이릅니다.`,
+        `던전 보상은 2026년 12월 10일 데이터부터 조회할 수 있습니다. ${FIRST_REWARD_DATE} 이후 날짜를 넣어 주세요.`,
+      );
+    }
   }
 }
 
@@ -40,7 +78,9 @@ export class MabinogiDungeonClient {
    * 2026년 12월 10일 데이터부터 조회할 수 있고 최대 2년 치만 제공됩니다.
    *
    * @param params - 캐릭터 식별자 `ocid`, 결과 개수 `count`(10~1000), 조회 기준일 `date`(KST) 또는 다음 페이지용 `cursor`
-   * @throws {NexonBadRequestError} `count` 범위를 벗어났거나 `date` 와 `cursor` 가 모두 없을 때
+   * @throws {NexonBadRequestError} `ocid` 가 비어 있거나 `count` 가 10~1000 사이의 정수가 아닐 때 (요청 전 SDK 검증)
+   * @throws {NexonBadRequestError} `date` 와 `cursor` 가 모두 없거나, 넣은 값이 빈 문자열일 때 (요청 전 SDK 검증)
+   * @throws {NexonBadRequestError} `date` 가 실제 달력에 있는 `YYYY-MM-DD` 날짜가 아니거나 2026-12-10보다 이를 때 (요청 전 SDK 검증)
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    *
    * @example
@@ -78,7 +118,9 @@ export class MabinogiDungeonClient {
    * 2026년 12월 10일 데이터부터 조회할 수 있고 최대 2년 치만 제공되며, 최대 30분 뒤에 확인할 수 있습니다.
    *
    * @param params - 캐릭터 식별자 `ocid`, 결과 개수 `count`(10~1000), 조회 기준일 `date`(KST) 또는 다음 페이지용 `cursor`
-   * @throws {NexonBadRequestError} `count` 범위를 벗어났거나 `date` 와 `cursor` 가 모두 없을 때
+   * @throws {NexonBadRequestError} `ocid` 가 비어 있거나 `count` 가 10~1000 사이의 정수가 아닐 때 (요청 전 SDK 검증)
+   * @throws {NexonBadRequestError} `date` 와 `cursor` 가 모두 없거나, 넣은 값이 빈 문자열일 때 (요청 전 SDK 검증)
+   * @throws {NexonBadRequestError} `date` 가 실제 달력에 있는 `YYYY-MM-DD` 날짜가 아니거나 2026-12-10보다 이를 때 (요청 전 SDK 검증)
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    *
    * @example

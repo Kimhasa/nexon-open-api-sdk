@@ -1,9 +1,9 @@
-import type { OCID } from '../../_base/maple-base-types.js';
+import type { MabinogiOCID } from '../types.js';
 
 /** 계정에 속한 캐릭터 한 명. 식별자(`ocid`)는 던전 보상 조회의 요청 값으로 쓴다. */
 export interface MabinogiCharacterSummary {
   /** 캐릭터 식별자(ocid) */
-  readonly ocid: OCID;
+  readonly ocid: MabinogiOCID;
   /** 캐릭터 이름 */
   readonly character_name: string;
   /** 서버 이름 */
