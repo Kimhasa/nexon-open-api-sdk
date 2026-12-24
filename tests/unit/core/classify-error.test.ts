@@ -21,8 +21,8 @@ const makePayload = (
 type ErrorClass = new (...args: never[]) => NexonError;
 
 /**
- * 넥슨 포털 응답코드 표 (https://openapi.nexon.com/ko/guide/request-api/, 2026-11-24 확인).
- * status 는 표의 HTTP 상태, hint 는 힌트에 반드시 들어가야 하는 핵심 단어.
+ * 포털의 응답코드 표를 옮긴 것이다 (https://openapi.nexon.com/ko/guide/request-api/, 2026-11-24 확인).
+ * status 는 표의 HTTP 상태이고, hint 는 안내 문구에 반드시 들어가야 하는 낱말이다.
  */
 const PORTAL_TABLE: ReadonlyArray<{
   code: string;
@@ -54,7 +54,7 @@ const PORTAL_TABLE: ReadonlyArray<{
     meaning: '유효하지 않은 식별자',
     cls: NexonNotFoundError,
     expectedStatus: 400,
-    hint: ['찾을 수 없습니다', '월드·서버', '식별자(ocid·ouid)', '이름으로 다시'],
+    hint: ['찾을 수 없습니다', '월드와 서버', '식별자(ocid, ouid)', '이름으로 다시'],
   },
   {
     code: 'OPENAPI00004',
@@ -134,14 +134,14 @@ describe('classifyError', () => {
       },
     );
 
-    it('어떤 힌트에도 근거 없는 "오전 1시" 가 없다', () => {
+    it('어떤 안내 문구에도 근거 없는 "오전 1시" 가 없다', () => {
       for (const { code, status } of PORTAL_TABLE) {
         expect(classifyError(status, makePayload(code)).message).not.toContain('오전 1시');
       }
     });
   });
 
-  describe('다른 게임용 키 또는 유효하지 않은 API 주소 (OPENAPI00006)', () => {
+  describe('다른 게임용 API Key 또는 유효하지 않은 API 주소 (OPENAPI00006)', () => {
     it.each([
       ['maplestory', '메이플스토리'],
       ['maplestorym', '메이플스토리M'],
@@ -257,7 +257,7 @@ describe('classifyError', () => {
       expect(err.status).toBe(404);
       expect(err.code).toBeUndefined();
       expect(err.nexonMessage).toBeUndefined();
-      // 사람이 읽는 message 에는 대체 문구를 그대로 쓴다
+      // 원문이 없어도 사람이 읽는 message 에는 대체 문구가 있어야 한다
       expect(err.message).toBe('[404] Unknown error');
     });
   });

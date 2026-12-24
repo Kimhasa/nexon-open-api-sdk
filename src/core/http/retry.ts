@@ -1,11 +1,11 @@
 /**
- * 지수 백오프(Exponential Backoff) with jitter 대기 시간 계산.
+ * 다시 시도하기 전에 기다릴 시간을 계산한다 (지수 백오프).
  *
- * 공식: `base * 2^(attempt - 1)` + random jitter (0~base ms)
- * 최대 대기 시간은 30초로 제한한다.
+ * `baseDelayMs * 2^(attempt - 1)` 에 0부터 `baseDelayMs` 까지의 무작위 시간을 더하고 30초를 넘지 않게 한다.
+ * 무작위 시간은 여러 요청이 같은 순간에 다시 몰리지 않게 하려고 더한다.
  *
- * @param attempt - 현재 시도 횟수 (1부터 시작)
- * @param baseDelayMs - 기본 대기 시간 (밀리초)
+ * @param attempt - 몇 번째 재시도인지 (1부터 센다)
+ * @param baseDelayMs - 첫 재시도의 기본 대기 시간 (밀리초)
  */
 export function computeRetryDelay(attempt: number, baseDelayMs: number): number {
   const exponential = baseDelayMs * Math.pow(2, attempt - 1);
@@ -16,9 +16,11 @@ export function computeRetryDelay(attempt: number, baseDelayMs: number): number 
 }
 
 /**
- * 해당 HTTP 상태 코드가 재시도 가능한지 여부를 반환한다.
+ * 자동으로 다시 시도할 HTTP 상태인지 확인한다.
  *
- * 호출량 초과(429)와 서버 오류(500~599)를 재시도한다.
+ * 호출량 초과(429)와 서버 오류(500~599)만 다시 시도한다. 잘못된 입력은 다시 보내도 결과가 같으므로 바로 알린다.
+ * HTTP 400으로 오는 게임 점검 중과 데이터 준비 중도 바로 알린다. 점검은 몇 초 안에 끝나지 않고,
+ * 데이터 준비 중은 날짜를 잘못 넣었을 때도 오기 때문이다.
  */
 export function isRetryableStatus(status: number): boolean {
   return status === 429 || (status >= 500 && status < 600);
@@ -28,7 +30,7 @@ export function isRetryableStatus(status: number): boolean {
  * 재시도를 위해 기다리는 최대 시간 (밀리초).
  *
  * 서버가 이보다 긴 `Retry-After` 를 보내면 기다리지 않고 에러를 던진다. 1시간 뒤 날짜가 오면 조회가 1시간 동안
- * 끝나지 않는 것처럼 보이기 때문이다. 대기 시간은 `NexonRateLimitError.retryAfterMs` 로 알려 준다.
+ * 끝나지 않는 것처럼 보이기 때문이다. 기다릴 시간은 `NexonRateLimitError.retryAfterMs` 로 알려 준다.
  */
 export const MAX_RETRY_AFTER_MS = 60_000;
 
@@ -74,7 +76,7 @@ export function parseRetryAfter(
   return Number.isFinite(time) ? Math.max(0, time - now) : undefined;
 }
 
-/** Promise 기반 sleep 유틸리티. */
+/** 지정한 시간(밀리초)만큼 기다린다. */
 export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }

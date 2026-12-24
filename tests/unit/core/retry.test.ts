@@ -11,7 +11,7 @@ describe('computeRetryDelay', () => {
     const base = 500;
     for (let i = 0; i < 20; i++) {
       const delay = computeRetryDelay(1, base);
-      // exponential: 500 * 2^0 = 500, jitter: 0~500 → range: 500~1000
+      // 지수 지연 500(500 * 2^0)에 지터 0~500을 더해 500~1000이 된다
       expect(delay).toBeGreaterThanOrEqual(base);
       expect(delay).toBeLessThanOrEqual(base * 2);
     }
@@ -22,7 +22,7 @@ describe('computeRetryDelay', () => {
     const delay1Min = base; // 500 * 2^0
     const delay3Min = base * 4; // 500 * 2^2
 
-    // attempt 3 의 exponential 부분(2000)이 attempt 1 의 최대(1000)보다 크다
+    // attempt 3 은 지터를 빼도(2000) attempt 1 의 최댓값(1000)보다 길다
     expect(delay3Min).toBeGreaterThan(delay1Min * 2);
   });
 

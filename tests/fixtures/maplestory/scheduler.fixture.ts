@@ -1,6 +1,6 @@
 import type { SchedulerCharacterState } from '../../../src/games/maplestory/scheduler/types.js';
 
-/** GET /maplestory/v1/scheduler/character-state — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/scheduler/character-state 응답. 포털 스펙 스키마로 합성했다. */
 export const schedulerCharacterStateFixture: SchedulerCharacterState = {
   date: '2026-11-23',
   character_name: '테스트캐릭터',

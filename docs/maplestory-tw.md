@@ -1,12 +1,12 @@
-# MapleStoryTaiwan — nexon-open-api
+# MapleStoryTaiwan
 
-> `client.maplestoryTW` · API 27개 · [넥슨 공식 문서](https://openapi.nexon.com/ko/game/maplestorytw/)
+> `client.maplestoryTW`로 부르는 API 27개, [넥슨 공식 문서](https://openapi.nexon.com/ko/game/maplestorytw/)
 
-대만 서버(楓之谷) 캐릭터의 스탯·장비·스킬·유니온(戰地)·패밀리어(萌獸)와 길드(公會) 정보를 가져옵니다. 대만 서버 유저를 위한 캐릭터 검색 사이트, 길드 디스코드 봇, 패밀리어 옵션 정리 도구 같은 것을 만들 때 씁니다.
+대만 서버(楓之谷) 캐릭터의 스탯, 장비, 스킬, 유니온(戰地)과 길드(公會) 정보를 가져옵니다. 패밀리어(萌獸) 조회는 MapleStoryTaiwan에만 있습니다. 대만 서버 유저를 위한 캐릭터 검색 사이트, 길드 디스코드 봇, 패밀리어 옵션 정리 도구 같은 것을 만들 때 씁니다.
 
 ## 시작하기
 
-캐릭터 이름으로 **캐릭터 식별자(ocid)**를 조회한 다음, 해당 식별자로 캐릭터 정보를 조회합니다. 사용법은 [한국 메이플스토리](./maplestory.md)와 같습니다.
+캐릭터 이름으로 **캐릭터 식별자**(ocid)를 조회한 다음, 해당 식별자로 캐릭터 정보를 조회합니다. 사용법은 [한국 메이플스토리](./maplestory.md)와 같습니다.
 
 ```js
 import { NexonClient, NexonNotFoundError } from 'nexon-open-api';
@@ -41,7 +41,7 @@ try {
 }
 ```
 
-실행: 위 코드를 `index.mjs`로 저장하고, 같은 폴더의 `.env` 파일에 `NEXON_API_KEY=발급받은키`를 적은 뒤 `node --env-file=.env index.mjs`를 실행합니다 (Node.js 20.6 이상). 맨 바깥에서 `await`를 쓰려면 파일 확장자가 `.mjs` 여야 합니다.
+실행: 위 코드를 `index.mjs`로 저장하고, 같은 폴더의 `.env` 파일에 `NEXON_API_KEY=발급받은키`를 적은 뒤 `node --env-file=.env index.mjs`를 실행합니다 (Node.js 20.6 이상). 맨 바깥에서 `await`를 쓰려면 파일 확장자가 `.mjs`여야 합니다.
 
 API Key는 게임별로 발급됩니다. 한국 메이플스토리용 API Key로 MapleStoryTaiwan을 조회할 수 없습니다. API Key 발급과 설치 방법은 [시작 가이드](./getting-started.md)를 참고해 주세요.
 
@@ -49,27 +49,27 @@ API Key는 게임별로 발급됩니다. 한국 메이플스토리용 API Key로
 
 ## 한국 메이플스토리와 다른 점
 
-| 항목             | 한국 메이플스토리      | MapleStoryTaiwan                                                                    |
-| ---------------- | ---------------------- | ----------------------------------------------------------------------------------- |
-| 날짜 기준        | 한국 시간 (KST, UTC+9) | **대만 시간 (TST, UTC+8)**                                                          |
-| 날짜 형식        | `'YYYY-MM-DD'` 문자열  | `'YYYY-MM-DD'` 문자열 또는 `Date` 객체                                              |
-| 데이터 제공 시작 | 2023년 12월 21일       | 캐릭터·길드 **2025년 10월 15일**, 유니온 **10월 14일**, 유니온 챔피언 **12월 18일** |
-| 월드 이름        | 스카니아, 루나 …       | 艾麗亞, 普力特, 琉德, 優依娜, 愛麗西亞, 米特拉, 挑戰者, 殺人鯨, 賽蓮                |
-| 대만에만 있는 것 | —                      | **패밀리어(萌獸)** — `character.getFamiliar()`                                      |
-| 대만에 없는 것   | —                      | 내 캐릭터 목록, 강화 기록, 랭킹, 공지, 연무장, 스케줄러, 기타 능력치, 특수 반지     |
+| 항목               | 한국 메이플스토리                                                                                                                                      | MapleStoryTaiwan                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| 날짜 기준          | 한국 시간 (KST, UTC+9)                                                                                                                                 | **대만 시간 (TST, UTC+8)**                                                            |
+| 날짜 형식          | `'YYYY-MM-DD'` 문자열                                                                                                                                  | `'YYYY-MM-DD'` 문자열 또는 `Date` 객체                                                |
+| 데이터 제공 시작   | 2023년 12월 21일                                                                                                                                       | 캐릭터와 길드 **2025년 10월 15일**, 유니온 **10월 14일**, 유니온 챔피언 **12월 18일** |
+| 월드 이름          | 스카니아, 루나 등                                                                                                                                      | 艾麗亞, 普力特, 琉德, 優依娜, 愛麗西亞, 米特拉, 挑戰者, 殺人鯨, 賽蓮                  |
+| 대만에만 있는 조회 | 없음                                                                                                                                                   | 패밀리어(萌獸) `character.getFamiliar()`                                              |
+| 한국에만 있는 조회 | 계정 식별자(`getOuid()`, `getLegacyOuid()`), 업적(`getAchievement()`), 내 캐릭터 목록, 강화 기록, 랭킹, 공지, 연무장, 스케줄러, 기타 능력치, 특수 반지 | 없음                                                                                  |
 
-메서드 이름은 한국 메이플스토리와 같고, 응답 필드 이름도 대부분 같습니다. 이 문서에 없는 필드 설명은 [메이플스토리 문서](./maplestory.md#카테고리별-사용법)에서 확인할 수 있습니다. 다만 아래에 적은 필드는 대만 서버에서 다르게 오거나 아예 오지 않으니 이 문서의 설명을 따라 주세요.
+메서드 이름은 한국 메이플스토리와 같고, 응답 필드 이름도 대부분 같습니다. 이 문서에 없는 필드 설명은 [메이플스토리 문서](./maplestory.md#카테고리별-사용법)에서 확인할 수 있습니다. 다만 아래에 적은 필드는 대만 서버에서 값이 다르게 오거나 아예 오지 않으니 이 문서의 설명을 따라 주세요.
 
 ### 값의 뜻이나 표기가 다른 필드
 
-| 무엇                                  | 필드                       | 한국 메이플스토리               | MapleStoryTaiwan                                                                 |
-| ------------------------------------- | -------------------------- | ------------------------------- | -------------------------------------------------------------------------------- |
-| 놀라운 장비 강화 주문서를 쓴 장비인지 | `starforce_scroll_flag`    | `"1"` 사용, `"0"` 미사용        | `"true"` 사용, `"false"` 미사용                                                  |
-| 황금 망치를 적용한 장비인지           | `golden_hammer_flag`       | `"1"` 적용, 그 밖의 값은 미적용 | `"true"` 적용, `"false"` 미적용                                                  |
-| 해방 퀘스트 완료 여부                 | `liberation_quest_clear`   | `"0"`, `"1"`, `"2"`, `"3"`      | `"0"` 미완료, `"1"` 제네시스 무기 해방, `"2"` 데스티니 무기 1차 해방             |
-| 유니온 블록 모양                      | `union_block[].block_type` | 전사, 마법사 등 한국어 이름     | 戰士(전사), 法師(마법사), 弓箭手(궁수), 盜賊(도적), 海盜(해적), 混合(하이브리드) |
-| 캐시 장비에 붙은 스킬                 | `skills`, `skill_info`     | `skills` (스킬 이름 목록)       | `skill_info` (`skill_name`, `skill_level`). `skills`는 제거 예정                 |
-| 응답에 들어 있는 날짜와 시간          | `date`, `date_expire` 등   | 한국 시간 (`+09:00`)            | 대만 시간 (`+08:00`)                                                             |
+| 항목                              | 필드                       | 한국 메이플스토리               | MapleStoryTaiwan                                                                 |
+| --------------------------------- | -------------------------- | ------------------------------- | -------------------------------------------------------------------------------- |
+| 놀라운 장비 강화 주문서 사용 여부 | `starforce_scroll_flag`    | `"1"` 사용, `"0"` 미사용        | `"true"` 사용, `"false"` 미사용                                                  |
+| 황금 망치 재련 적용 여부          | `golden_hammer_flag`       | `"1"` 적용, 그 밖의 값은 미적용 | `"true"` 적용, `"false"` 미적용                                                  |
+| 해방 퀘스트 완료 여부             | `liberation_quest_clear`   | `"0"`, `"1"`, `"2"`, `"3"`      | `"0"` 미완료, `"1"` 제네시스 무기 해방, `"2"` 데스티니 무기 1차 해방             |
+| 유니온 블록 모양                  | `union_block[].block_type` | 전사, 마법사 등 한국어 이름     | 戰士(전사), 法師(마법사), 弓箭手(궁수), 盜賊(도적), 海盜(해적), 混合(하이브리드) |
+| 캐시 장비의 스킬                  | `skills`, `skill_info`     | `skills` (스킬 이름 목록)       | `skill_info` (`skill_name`, `skill_level`). `skills`는 제거 예정                 |
+| 응답에 들어 있는 날짜와 시간      | `date`, `date_expire` 등   | 한국 시간 (`+09:00`)            | 대만 시간 (`+08:00`)                                                             |
 
 - 강화 주문서와 황금 망치는 `item.starforce_scroll_flag === 'true'`처럼 비교합니다. 한국 메이플스토리용 코드의 `=== '1'`을 그대로 쓰면 맞지 않습니다. `"true"`와 `"false"`는 넥슨 문서에 적힌 값이고 실제 응답에서는 확인하지 못했으니, 비교하는 코드를 쓰기 전에 받은 값을 한 번 출력해 보세요.
 - 메이플스토리 문서에는 V매트릭스의 `slot_level`, `v_core_skill_1`~`3`, 유니온의 `union_artifact_point`, 아티팩트 크리스탈의 `validity_flag`, `date_expire`를 더 이상 쓰지 않는다는 안내가 있습니다. 한국 메이플스토리에만 해당하며, 넥슨의 MapleStoryTaiwan 문서에는 그런 안내가 없습니다. 대만의 `validity_flag`는 `"0"` 유효, `"1"` 무효입니다.
@@ -92,10 +92,10 @@ API Key는 게임별로 발급됩니다. 한국 메이플스토리용 API Key로
 
 ### 대만에만 있는 필드
 
-- 스탯의 `mentorship_stat`: 사제 시스템(師徒系統) 스탯 정보
-- 장비의 소울웨폰(靈魂武器) 정보: `soul_weapon_grade` 등급, `soul_weapon_level` 레벨, `soul_weapon_option` 각인 속성(烙印屬性), `soul_weapon_power_increase` 공명 효과(共鳴效果). 장착 장비와 프리셋 장비에서 값이 없으면 `null` 입니다.
+- 스탯의 `mentorship_stat`: 사제 시스템(師徒系統) 스탯
+- 장비의 소울웨폰(靈魂武器) 정보: 등급은 `soul_weapon_grade`, 레벨은 `soul_weapon_level`, 각인 속성(烙印屬性)은 `soul_weapon_option`, 공명 효과(共鳴效果)는 `soul_weapon_power_increase`에 있습니다. 장착 장비와 프리셋 장비에서 값이 없으면 `null`입니다.
 - 캐시 장비의 `skill_info`: 스킬 이름과 레벨
-- 펫 잠재능력 `pet_1_potential`~`pet_3_potential`: 읽는 법은 [장비 사용법](#캐릭터-장비스탯스킬)에 있습니다.
+- 펫 잠재능력 `pet_1_potential`~`pet_3_potential`: 읽는 법은 [장비 사용법](#캐릭터-장비-스탯-스킬)에 있습니다.
 
 ## 게임 용어 ↔ SDK 대응표
 
@@ -113,15 +113,15 @@ API Key는 게임별로 발급됩니다. 한국 메이플스토리용 API Key로
 | ------------------------------- | ---------------- | ----------------------------------------------------- | --------------------------------------------------------------------- |
 | 캐릭터 기본 정보                | 基本資訊         | `character.getBasic({ ocid })`                        | `character_level`, `character_class`, `world_name`, `character_image` |
 | 인기도                          | 名聲             | `character.getPopularity({ ocid })`                   | `popularity`                                                          |
-| 스탯 (종합 능력치)              | 綜合能力值       | `character.getStat({ ocid })`                         | `final_stat` (스탯 이름·값 목록)                                      |
+| 스탯 (종합 능력치)              | 綜合能力值       | `character.getStat({ ocid })`                         | `final_stat` (스탯 이름과 값 목록)                                    |
 | 하이퍼 스탯                     | 極限屬性         | `character.getHyperStat({ ocid })`                    | `use_preset_no`, `hyper_stat_preset_1`~`3`                            |
 | 성향                            | 性向             | `character.getPropensity({ ocid })`                   | `charisma_level`, `insight_level` 등 6종                              |
 | 어빌리티                        | 能力             | `character.getAbility({ ocid })`                      | `ability_grade`, `ability_info`                                       |
-| 장착 장비 (스타포스·잠재능력)   | 已裝備道具       | `character.getItemEquipment({ ocid })`                | `item_equipment`, `item_equipment_preset_1`~`3`, `title`              |
+| 장착 장비 (스타포스, 잠재능력)  | 已裝備道具       | `character.getItemEquipment({ ocid })`                | `item_equipment`, `item_equipment_preset_1`~`3`, `title`              |
 | 캐시 장비                       | 已裝備現金道具   | `character.getCashItemEquipment({ ocid })`            | `cash_item_equipment_base`                                            |
-| 심볼                            | 符文             | `character.getSymbolEquipment({ ocid })`              | `symbol` (이름·레벨·`symbol_force`)                                   |
+| 심볼                            | 符文             | `character.getSymbolEquipment({ ocid })`              | `symbol` (심볼 이름, 레벨, `symbol_force`)                            |
 | 세트 효과                       | 套裝效果         | `character.getSetEffect({ ocid })`                    | `set_effect`                                                          |
-| 헤어·성형·피부                  | 髮型、臉型與膚色 | `character.getBeautyEquipment({ ocid })`              | `character_hair`, `character_face`, `character_skin`                  |
+| 헤어, 성형, 피부                | 髮型、臉型與膚色 | `character.getBeautyEquipment({ ocid })`              | `character_hair`, `character_face`, `character_skin`                  |
 | 안드로이드                      | 機器人           | `character.getAndroidEquipment({ ocid })`             | `android_name`, `android_cash_item_equipment`                         |
 | 펫                              | 寵物             | `character.getPetEquipment({ ocid })`                 | `pet_1_name`, `pet_1_equipment`                                       |
 | 스킬 (전직 차수별)              | 技能、超技能     | `character.getSkill({ ocid, character_skill_grade })` | `character_skill`                                                     |
@@ -136,7 +136,7 @@ API Key는 게임별로 발급됩니다. 한국 메이플스토리용 API Key로
 
 | 게임에서 부르는 이름 | 대만 명칭  | SDK 메서드                    | 주요 응답 필드                                            |
 | -------------------- | ---------- | ----------------------------- | --------------------------------------------------------- |
-| 유니온 레벨·등급     | 戰地       | `union.getUnion({ ocid })`    | `union_level`, `union_grade`                              |
+| 유니온 레벨과 등급   | 戰地       | `union.getUnion({ ocid })`    | `union_level`, `union_grade`                              |
 | 유니온 공격대 배치   | 戰地攻擊隊 | `union.getRaider({ ocid })`   | `union_block`, `union_raider_stat`, `union_occupied_stat` |
 | 유니온 아티팩트      | 戰地神器   | `union.getArtifact({ ocid })` | `union_artifact_effect`, `union_artifact_crystal`         |
 | 유니온 챔피언        | 聯盟冠軍   | `union.getChampion({ ocid })` | `union_champion`, `champion_badge_total_info`             |
@@ -150,15 +150,15 @@ API Key는 게임별로 발급됩니다. 한국 메이플스토리용 API Key로
 
 ## 알아두기
 
-- **캐릭터 식별자(ocid).** `getOcid('CharacterName')`으로 받습니다. 넥슨은 게임 콘텐츠가 바뀌면 OCID가 바뀔 수 있다고 안내합니다. 저장한 식별자로 조회가 실패하면 캐릭터 이름으로 다시 조회해 주세요.
-- **길드 식별자(`oguild_id`).** 길드 이름과 월드 이름으로 `guild.getId()`에서 받습니다.
-- **날짜는 대만 시간(UTC+8) 기준입니다.** `date`에 `'2026-11-01'` 같은 날짜 문자열이나 `Date` 객체를 넣을 수 있습니다. SDK는 `Date` 객체를 대만 시간의 달력 날짜로 바꿔 보냅니다.
-- **조회할 수 없는 날짜는 요청 전에 걸러 줍니다.** 캐릭터·길드는 2025-10-15부터, 유니온은 2025-10-14부터, 유니온 챔피언은 2025-12-18부터 어제까지 조회할 수 있습니다. 형식이 잘못되었거나 조회 범위를 벗어난 날짜는 SDK가 요청 전에 `NexonBadRequestError` (`OPENAPI00004`)로 알려줍니다.
+- **캐릭터 식별자(ocid):** `getOcid('CharacterName')`으로 받습니다. 넥슨은 게임 콘텐츠가 바뀌면 ocid가 바뀔 수 있다고 안내합니다. 저장해 둔 식별자로 조회가 실패하면 캐릭터 이름으로 식별자를 다시 받아 주세요.
+- **길드 식별자(oguild_id):** 길드 이름과 월드 이름으로 `guild.getId()`에서 받습니다.
+- **날짜(`date`):** 대만 시간(UTC+8) 기준입니다. `'2026-11-01'` 같은 날짜 문자열이나 `Date` 객체를 넣을 수 있고, `Date` 객체는 SDK가 대만 시간의 달력 날짜로 바꿔 보냅니다.
 - **데이터 반영:** 게임에서 바뀐 내용은 평균 15분 뒤에 조회됩니다. `date`를 생략하면 가장 최근 데이터를 받습니다. 날짜를 넣으면 그날 하루(0시~24시)의 데이터이고, 지난 날짜의 데이터는 다음날 오전 2시(대만 시간)부터 조회됩니다.
-- **응답의 기준일:** 캐릭터·유니온·길드의 최신 데이터에서 `date`는 `null` 일 수 있습니다.
+- **응답의 기준일:** 날짜를 생략하고 받은 캐릭터, 유니온, 길드의 최신 데이터에서는 `date`가 `null`일 수 있습니다.
+- **조회 범위:** 캐릭터와 길드는 2025-10-15부터, 유니온은 2025-10-14부터, 유니온 챔피언은 2025-12-18부터 어제까지 조회할 수 있습니다. 형식이 잘못되었거나 조회 범위를 벗어난 날짜는 SDK가 요청 전에 `NexonBadRequestError` (`OPENAPI00004`)로 알려 줍니다.
 - **월드 이름:** 艾麗亞, 普力特, 琉德, 優依娜, 愛麗西亞, 米特拉, 挑戰者, 殺人鯨, 賽蓮. `guild.getId()`는 이 이름만 받습니다.
-- **스킬 차수(`character_skill_grade`):** `'0'`(0차·제로 공용), `'1'`, `'1.5'`, `'2'`, `'2.5'`, `'3'`, `'4'`(제로 알파/베타 포함), `'5'`, `'6'`, `'hyperpassive'`, `'hyperactive'`
-- **숫자와 참/거짓이 문자열로 올 때가 많습니다.** 스타포스(`starforce`), 스탯 값(`stat_value`), 패밀리어 연결 슬롯의 `active_flag`(`"true"` / `"false"`) 등은 문자열입니다.
+- **스킬 차수(`character_skill_grade`):** `'0'`(0차, 제로 공용), `'1'`, `'1.5'`, `'2'`, `'2.5'`, `'3'`, `'4'`(제로 알파/베타 포함), `'hyperpassive'`(하이퍼 패시브), `'hyperactive'`(하이퍼 액티브), `'5'`(5차), `'6'`(6차)
+- **숫자와 참/거짓이 문자열로 올 때가 많습니다.** 스타포스(`starforce`), 스탯 값(`stat_value`), 패밀리어 연결 슬롯의 활성화 여부(`active_flag: "true"`) 등은 문자열입니다. 계산하려면 `Number()`로 바꾸고, 참/거짓은 `=== 'true'`로 비교해 주세요.
 - **더 이상 권장하지 않는 필드:** 캐시 장비의 `skills`는 넥슨이 앞으로 제거한다고 안내한 필드입니다. 스킬 이름과 레벨은 `skill_info`에서 읽어 주세요.
 - **값이 없으면 `null`로 올 수 있는 필드가 있습니다.** 화면에 그리기 전에 `null`인지 확인해 주세요.
   - 장비, 헤어, 성형의 프리스타일 쿠폰 적용 여부(`freestyle_flag`)
@@ -187,11 +187,11 @@ for (const slot of familiar.familiar_link_slot) {
 }
 ```
 
-- `familiar_info[]` — 패밀리어 한 마리. `familiar_grade` 등급, `familiar_level` 레벨, `skill_name` 배운 스킬, `option[]` 옵션 목록. 등급이나 배운 스킬에 값이 없으면 `null` 입니다.
-- `familiar_info[].slot_id` — 연결된 슬롯 (`"1"`, `"2"`, `"3"`, `"vip"`). 연결되지 않았으면 `"not link"`
-- `familiar_link_slot[]` — 연결 슬롯. `familiar_name`이 `null`이면 빈 슬롯, `active_flag`가 `"true"` 면 활성화된 슬롯
+- `familiar_info[]`: 패밀리어 목록. 등급은 `familiar_grade`, 레벨은 `familiar_level`, 가진 스킬은 `skill_name`, 옵션은 `option[]`에 있습니다. 등급이나 스킬은 값이 없으면 `null`입니다.
+- `familiar_info[].slot_id`: 연결된 슬롯 (`"1"`, `"2"`, `"3"`, `"vip"`). 연결하지 않은 패밀리어는 `"not link"`입니다.
+- `familiar_link_slot[]`: 연결 슬롯 목록. `familiar_name`이 `null`이면 빈 슬롯이고, `active_flag`가 `"true"`면 활성화된 슬롯입니다.
 
-### 캐릭터 장비·스탯·스킬
+### 캐릭터 장비, 스탯, 스킬
 
 ```js
 // 장비 요약
@@ -210,21 +210,22 @@ const skill = await client.maplestoryTW.character.getSkill({ ocid, character_ski
 console.log(skill.character_skill.map((s) => s.skill_name));
 ```
 
-- `item_equipment[]` — `starforce` 스타포스, `potential_option_1`~`3` 잠재능력, `additional_potential_option_1`~`3` 에디셔널 잠재능력, `item_total_option` 최종 옵션. 잠재능력 줄에 값이 없으면 `null` 입니다.
-- `starforce_scroll_flag`가 `"true"`이면 놀라운 장비 강화 주문서를 쓴 장비이고, `golden_hammer_flag`가 `"true"`이면 황금 망치를 적용한 장비입니다 (넥슨 문서 기준). 프리스타일 쿠폰 적용 여부 `freestyle_flag`는 한국 메이플스토리처럼 `"1"` 적용, `"0"` 미적용입니다.
-- 장착한 칭호가 없으면 `title` 값은 `null` 입니다. 훈장 외형 정보가 없으면 `medal_shape` 값도 `null` 일 수 있습니다.
-- 업그레이드 가능 횟수 — `scroll_upgradeable_count` (`string | undefined`). 장착 장비와 프리셋 장비에 쓰입니다.
-- 프리셋 장비 슬롯 — `item_equipment_slot` (`string | undefined`). 프리셋 장비에는 잠재능력 봉인 상태 `potential_option_flag`, `additional_potential_option_flag` (`string | undefined`)도 올 수 있습니다.
-- 에반의 드래곤 장비(`dragon_equipment`)와 메카닉 장비(`mechanic_equipment`)는 슬롯을 `item.item_equipment_slot ?? item.equipment_slot`, 업그레이드 가능 횟수를 `item.scroll_upgradeable_count ?? item.scroll_upgradable_count`로 읽어 주세요. 프리셋 장비에서 두 필드의 이름이 넥슨 문서와 실제 응답에서 서로 달라, 이 장비도 어느 이름으로 올지 확실하지 않습니다.
-- 펫 잠재능력 증가량 — `pet_1_potential`~`pet_3_potential` 원소의 `potential_increase1`, `potential_increase2` (`string | null | undefined`).
-- 펫 잠재능력의 `potential_step`은 단계(`"1"`~`"3"`)이고 `"0"`이면 비활성 상태입니다. 증가량은 종류(`potential_type`)에 따라 나뉘어 옵니다.
+- `item_equipment[]`: 장착 장비 목록. 스타포스는 `starforce`, 잠재능력은 `potential_option_1`~`3`, 에디셔널 잠재능력은 `additional_potential_option_1`~`3`, 최종 옵션은 `item_total_option`에 있습니다. 잠재능력 줄에 값이 없으면 `null`입니다.
+- `starforce_scroll_flag`, `golden_hammer_flag`: 놀라운 장비 강화 주문서를 썼는지, 황금 망치로 재련했는지 여부. 그런 장비면 `"true"`입니다 (넥슨 문서 기준). 한국 메이플스토리의 `"1"`과 다릅니다.
+- `freestyle_flag`: 프리스타일 쿠폰 적용 여부. 한국 메이플스토리처럼 `"1"` 적용, `"0"` 미적용입니다.
+- `title`: 장착한 칭호. 칭호가 없으면 `null`입니다. 훈장 외형 `medal_shape`도 정보가 없으면 `null`일 수 있습니다.
+- `title.date_option_expire`: 칭호 옵션 유효 기간. 만료되면 날짜 대신 `"expired"`가 오고, 무제한이면 `null`입니다. `new Date()`에 넣기 전에 두 경우를 먼저 확인해 주세요.
+- `scroll_upgradeable_count`: 장착 장비와 프리셋 장비의 업그레이드 가능 횟수. 문자열로 오고, 없을 수도 있습니다.
+- `item_equipment_slot`: 프리셋 장비의 슬롯. 프리셋 장비에는 잠재능력 봉인 상태 `potential_option_flag`, `additional_potential_option_flag`도 올 수 있습니다. 세 필드 모두 문자열이고, 없을 수도 있습니다.
+- `dragon_equipment`, `mechanic_equipment`: 에반 드래곤 장비와 메카닉 장비. 프리셋 장비에서 슬롯과 업그레이드 가능 횟수의 필드 이름이 넥슨 문서와 실제 응답에서 서로 달랐기 때문에, 이 장비도 어느 이름으로 올지 확실하지 않습니다. `item.item_equipment_slot ?? item.equipment_slot`, `item.scroll_upgradeable_count ?? item.scroll_upgradable_count`처럼 둘 다 확인해 주세요.
+- `pet_1_potential`~`pet_3_potential`: 펫 잠재능력 목록. `potential_step`은 단계(`"1"`~`"3"`)이고 `"0"`이면 비활성 상태입니다. 증가량은 `potential_increase1`과 `potential_increase2`에 문자열로 오고, 값이 없을 수도 있습니다. 두 값의 뜻은 종류(`potential_type`)에 따라 다릅니다.
   - 공격력/마력: `potential_increase1`이 공격력, `potential_increase2`가 마력
   - 최대 HP/최대 MP: `potential_increase1`이 최대 HP, `potential_increase2`가 최대 MP
-  - 공격력/마력 이외의 종류는 퍼센트(%) 값입니다.
-- HEXA 코어 — `character_hexa_core_equipment` 값이 `null`이면 표시할 코어 정보가 없습니다. HEXA 스탯의 코어 II·III 배열도 각각 `null` 일 수 있습니다.
-- `final_stat[]` — `{ stat_name, stat_value }` 목록. 원하는 스탯은 이름으로 찾습니다.
-- `getBasic()`의 `character_image`는 캐릭터 외형 이미지 주소입니다. 넥슨 안내에 따르면 주소 뒤에 쿼리 파라미터를 붙여 동작·감정표현을 바꿀 수 있습니다.
-- 대만 서버의 외형 이미지는 크기와 캐릭터 위치도 정할 수 있습니다. `width`와 `height`는 이미지의 너비와 높이(96~1000, 기본 96)이고, `x`와 `y`는 이미지 안의 캐릭터 위치입니다. `x`는 0보다 크고 `width`보다 작게, `y`는 0보다 크고 `height`보다 작게 넣습니다.
+  - 공격력/마력이 아닌 종류는 증가량이 퍼센트(%) 값입니다.
+- `final_stat[]`: `{ stat_name, stat_value }` 목록. 원하는 스탯은 이름으로 찾습니다.
+- HEXA 코어는 `character.getHexaMatrix({ ocid })`로 조회합니다. 표시할 코어 정보가 없으면 `character_hexa_core_equipment` 값은 `null`입니다. `character.getHexaMatrixStat({ ocid })`의 HEXA 스탯 II와 III(`character_hexa_stat_core_2`, `character_hexa_stat_core_3`)도 `null`일 수 있습니다.
+- `character.getBasic({ ocid })`의 `character_image`는 캐릭터 외형 이미지 주소입니다. 넥슨 안내에 따르면 주소 뒤에 쿼리 파라미터를 붙여 동작, 감정표현, 무기 모션을 바꿀 수 있습니다.
+- 외형 이미지의 크기와 캐릭터 위치도 정할 수 있습니다. `width`와 `height`는 이미지의 너비와 높이(96~1000, 기본 96)이고, `x`와 `y`는 이미지 안의 캐릭터 위치입니다. `x`는 0보다 크고 `width`보다 작게, `y`는 0보다 크고 `height`보다 작게 넣습니다.
 
 동작, 감정표현, 무기 모션은 `characterImageUrl()`로 바꾸고, 크기와 위치는 주소에 직접 붙입니다.
 
@@ -245,14 +246,14 @@ console.log(profile.toString());
 // 유니온 챔피언은 2025-12-18 데이터부터 있다
 const champion = await client.maplestoryTW.union.getChampion({ ocid, date: '2025-12-18' });
 for (const c of champion.union_champion) {
-  console.log(`${c.champion_name} (${c.champion_class}) — ${c.champion_grade}`);
+  console.log(`${c.champion_name} (${c.champion_class}): ${c.champion_grade}`);
 }
 
 const union = await client.maplestoryTW.union.getUnion({ ocid });
 console.log(`戰地 Lv.${union.union_level} (${union.union_grade})`);
 ```
 
-블록 좌표(`union_block[].block_position`)의 읽는 법은 [메이플스토리 문서의 유니온](./maplestory.md#유니온)과 같습니다. 블록 모양(`block_type`)은 넥슨의 MapleStoryTaiwan 문서에 戰士, 法師, 弓箭手, 盜賊, 海盜, 混合으로 적혀 있습니다. 실제 응답의 표기는 확인하지 못했으니 받은 값을 먼저 출력해 보세요.
+블록 좌표(`union_block[].block_position`)를 읽는 법은 [메이플스토리 문서의 유니온](./maplestory.md#유니온)과 같습니다. 블록 모양(`block_type`)은 넥슨의 MapleStoryTaiwan 문서에 戰士, 法師, 弓箭手, 盜賊, 海盜, 混合으로 적혀 있습니다. 실제 응답의 표기는 확인하지 못했으니 받은 값을 먼저 출력해 보세요.
 
 ### 길드 (公會)
 
@@ -261,11 +262,11 @@ console.log(`戰地 Lv.${union.union_level} (${union.union_grade})`);
 const guildId = await client.maplestoryTW.guild.getId('GuildName', '艾麗亞');
 const guild = await client.maplestoryTW.guild.getBasic({ oguild_id: guildId });
 
-console.log(`${guild.guild_name} Lv.${guild.guild_level} — ${guild.guild_master_name}`);
+console.log(`${guild.guild_name} Lv.${guild.guild_level} (會長: ${guild.guild_master_name})`);
 console.log(guild.guild_member.join(', '));
 ```
 
-`guild_member`는 길드원 캐릭터 이름 목록입니다. 길드원의 레벨·직업은 이름마다 `getOcid()` → `character.getBasic()`을 다시 조회합니다.
+`guild_member`는 길드원 캐릭터 이름 목록입니다. 길드원의 레벨과 직업은 이름마다 `getOcid()` → `character.getBasic()`을 다시 조회해야 합니다.
 
 <details><summary>NEXON Open API 경로</summary>
 

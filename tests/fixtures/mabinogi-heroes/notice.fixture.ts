@@ -7,7 +7,7 @@ import type {
   HeroesPatchNoticeList,
 } from '../../../src/games/mabinogi-heroes/notice/types.js';
 
-// 포털 스펙(specs/openapi/heroes/28.yaml) 스키마로 합성한 값이다. 실 API 응답이 아니다.
+// 포털 스펙(specs/openapi/heroes/28.yaml) 스키마로 합성한 값이다. 실제 응답이 아니다.
 
 export const heroesNoticeListFixture: HeroesNoticeList = {
   notice: [

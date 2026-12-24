@@ -46,14 +46,14 @@ function expectBadRequest(run: () => unknown, ...fragments: string[]): void {
   for (const fragment of fragments) expect(error.message).toContain(fragment);
 }
 
-describe('characterImageUrl — 캐릭터 외형 이미지 주소', () => {
+describe('characterImageUrl: 캐릭터 외형 이미지 주소', () => {
   it('넥슨 안내의 예시 주소를 만든다', () => {
     expect(characterImageUrl(LOOK, { action: 'A00', actionFrame: 2, emotion: 'E00' })).toBe(
       `${LOOK}?action=A00.2&emotion=E00`,
     );
   });
 
-  it('동작·감정표현·무기 모션을 각각 붙인다', () => {
+  it('동작, 감정표현, 무기 모션을 각각 붙인다', () => {
     expect(characterImageUrl(LOOK, { action: 'A06' })).toBe(`${LOOK}?action=A06`);
     expect(characterImageUrl(LOOK, { emotion: 'E06', emotionFrame: 1 })).toBe(
       `${LOOK}?emotion=E06.1`,
@@ -219,7 +219,7 @@ describe('characterImageUrl — 캐릭터 외형 이미지 주소', () => {
   });
 });
 
-// 2026-11-25 실제 응답에서 모은 잠재능력·에디셔널 잠재능력 문구 151종 (게임 공통 문구)
+// 2026-11-25 실제 응답에서 모은 잠재능력과 에디셔널 잠재능력 문구 151종 (게임 공통 문구)
 const REAL_OPTION_TEXTS = `35% 확률로 받은 피해의 50%를 반사
 DEX +1%
 DEX +18
@@ -396,8 +396,8 @@ const REAL_STAT_NAMES = [
   '크리티컬 데미지',
 ];
 
-describe('parseItemOption — 잠재능력 한 줄 읽기', () => {
-  it('옵션명 +값 꼴을 이름·수치·단위로 나눈다', () => {
+describe('parseItemOption: 잠재능력 한 줄 읽기', () => {
+  it('옵션명 +값 꼴을 이름, 수치, 단위로 나눈다', () => {
     expect(parseItemOption('STR +12%')).toEqual({
       kind: 'stat',
       raw: 'STR +12%',
@@ -473,7 +473,7 @@ describe('parseItemOption — 잠재능력 한 줄 읽기', () => {
     }
   });
 
-  it('옵션이 없는 칸(null·undefined·빈 문자열)은 null 이다', () => {
+  it('옵션이 없는 칸(null, undefined, 빈 문자열)은 null 이다', () => {
     expect(parseItemOption(null)).toBeNull();
     expect(parseItemOption(undefined)).toBeNull();
     expect(parseItemOption('')).toBeNull();
@@ -481,7 +481,7 @@ describe('parseItemOption — 잠재능력 한 줄 읽기', () => {
     expect(parseItemOption(12 as unknown as string)).toBeNull();
   });
 
-  it('공백·콜론 변형과 괄호 설명도 받는다', () => {
+  it('공백이나 콜론이 다른 표기와 괄호 설명도 받는다', () => {
     expect(parseItemOption('STR : +12%')).toMatchObject({ name: 'STR', value: 12, unit: '%' });
     expect(parseItemOption('STR: +12%')).toMatchObject({ name: 'STR', value: 12, unit: '%' });
     expect(parseItemOption('STR:12%')).toMatchObject({ name: 'STR', value: 12, unit: '%' });
@@ -525,7 +525,7 @@ describe('parseItemOption — 잠재능력 한 줄 읽기', () => {
         expect(Number.isFinite(option.value)).toBe(true);
         expect(['%', '초', '']).toContain(option.unit);
         names.add(option.name ?? '');
-        // 수치형은 이름·부호·수치·단위를 다시 이으면 원문이 된다
+        // 수치형은 이름, 부호, 수치, 단위를 다시 이으면 원문이 된다
         const sign = (option.value ?? 0) < 0 ? '-' : '+';
         const prefix = option.perLevel ? `캐릭터 기준 ${option.perLevel}레벨 당 ` : '';
         expect(`${prefix}${option.name} ${sign}${Math.abs(option.value ?? 0)}${option.unit}`).toBe(
@@ -548,7 +548,7 @@ describe('parseItemOption — 잠재능력 한 줄 읽기', () => {
   });
 });
 
-describe('summarizeItemOptions — 잠재능력 합산', () => {
+describe('summarizeItemOptions: 잠재능력 합산', () => {
   const items = [
     {
       item_name: '모자',
@@ -589,7 +589,7 @@ describe('summarizeItemOptions — 잠재능력 합산', () => {
     },
   ];
 
-  it('잠재능력과 에디셔널을 따로, 같은 이름·단위끼리 합친다', () => {
+  it('잠재능력과 에디셔널을 나눠, 이름과 단위가 같은 줄끼리 합친다', () => {
     const summary = summarizeItemOptions(items);
 
     expect(summary.potential).toEqual([
@@ -607,7 +607,7 @@ describe('summarizeItemOptions — 잠재능력 합산', () => {
     ]);
   });
 
-  it('합치지 못한 줄은 버리지 않고 원문·출처·장비 이름과 함께 남긴다', () => {
+  it('합치지 못한 줄은 버리지 않고 원문, 출처, 장비 이름과 함께 남긴다', () => {
     expect(summarizeItemOptions(items).leftovers).toEqual([
       {
         raw: '공격 시 7% 확률로 오토스틸',
@@ -657,7 +657,7 @@ describe('summarizeItemOptions — 잠재능력 합산', () => {
   });
 });
 
-describe('sumItemTotalOptions — 장비 옵션 숫자 합산', () => {
+describe('sumItemTotalOptions: 장비 옵션 숫자 합산', () => {
   const option = (overrides: Record<string, string | number>): Record<string, string | number> => ({
     str: '0',
     dex: '0',
@@ -727,7 +727,7 @@ describe('sumItemTotalOptions — 장비 옵션 숫자 합산', () => {
     expect(sum.damage).toBe(1.5);
   });
 
-  it('source 로 추가 옵션·스타포스 옵션 등 다른 묶음을 고른다', () => {
+  it('source 로 추가 옵션이나 스타포스 옵션 같은 다른 묶음을 고른다', () => {
     const items = [
       {
         item_total_option: option({ str: '100' }),
@@ -756,7 +756,7 @@ describe('sumItemTotalOptions — 장비 옵션 숫자 합산', () => {
   });
 });
 
-describe('getItemStarforce — 스타포스 별 개수', () => {
+describe('getItemStarforce: 스타포스 별 개수', () => {
   it('문자열 숫자를 숫자로 바꾼다', () => {
     expect(getItemStarforce({ starforce: '22' })).toBe(22);
     expect(getItemStarforce({ starforce: '0' })).toBe(0);

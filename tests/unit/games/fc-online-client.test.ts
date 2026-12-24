@@ -328,7 +328,7 @@ describe('FcOnlineClient', () => {
       expect(seasons.map((season) => season.seasonId)).toEqual([undefined, undefined]);
     });
 
-    it('getMatchTypeMeta — 매치 종류 메타데이터를 반환한다', async () => {
+    it('getMatchTypeMeta: 매치 종류 메타데이터를 반환한다', async () => {
       const client = createClient();
       const result = await client.getMatchTypeMeta();
 
@@ -339,7 +339,7 @@ describe('FcOnlineClient', () => {
   });
 
   describe('image URL', () => {
-    it('getActionShotUrl — 액션샷 이미지 URL을 조립한다', () => {
+    it('getActionShotUrl: 액션샷 이미지 URL을 조립한다', () => {
       const client = createClient();
       const url = client.getActionShotUrl(272167135);
 
@@ -348,7 +348,7 @@ describe('FcOnlineClient', () => {
       );
     });
 
-    it('getPlayerImageUrl — 선수 이미지 URL을 조립한다', () => {
+    it('getPlayerImageUrl: 선수 이미지 URL을 조립한다', () => {
       const client = createClient();
       const url = client.getPlayerImageUrl(167680);
 

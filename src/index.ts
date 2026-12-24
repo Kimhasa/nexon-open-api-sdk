@@ -1,8 +1,7 @@
-// Main entry point
 export { NexonClient } from './NexonClient.js';
 export type { NexonClientOptions } from './NexonClient.js';
 
-// Errors
+// 에러와 로그용 식별자 가리기
 export {
   NexonError,
   NexonRateLimitError,
@@ -18,7 +17,7 @@ export {
 export type { NexonErrorCode, NexonErrorPayload } from './core/errors/index.js';
 export { maskIdentifier, maskIdentifiers } from './core/http/mask.js';
 
-// Types
+// 날짜 변환과 페이지 타입
 export { toNexonDate } from './games/_base/maple-date.js';
 export type { DateRange } from './games/_base/maple-date.js';
 export type { CursorPage, CursorPageRequest, AutoPaginationOptions } from './core/types/index.js';
@@ -44,7 +43,7 @@ export * from './games/maplestory-tw/index.js';
 // EA SPORTS FC 온라인
 export * from './games/fc-online/index.js';
 
-// 퍼스트 디센던트 (The First Descendant)
+// 퍼스트 디센던트
 export * from './games/first-descendant/index.js';
 
 // 마비노기 영웅전
@@ -74,7 +73,7 @@ export * from './games/hit2/index.js';
 // NEXON Open API 공지
 export * from './games/platform/index.js';
 
-// HttpClient (for advanced usage)
+// 게임 클라이언트를 직접 만들거나 로그를 직접 처리할 때 쓰는 HTTP 클라이언트와 타입
 export { HttpClient } from './core/http/HttpClient.js';
 export type {
   HttpClientConfig,
@@ -88,16 +87,16 @@ export type {
   HttpLogger,
 } from './core/http/http-types.js';
 
-// Metadata
+// 게임별 API 검증 기록
 export { API_METADATA, getApiMetadata } from './core/metadata/api-metadata.js';
 export type { GameApiMetadata } from './core/metadata/api-metadata.js';
 
-// Validation (advanced)
+// 응답 구조 검사 (logger.onResponseShapeMismatch 가 받는 타입)
 export type {
   ShapeDescriptor,
   ShapeMismatch,
   ExpectedType,
 } from './core/validation/response-shape.js';
 
-// Deprecation
+// 사용 중단 경고
 export { emitDeprecation } from './core/deprecation/deprecation.js';

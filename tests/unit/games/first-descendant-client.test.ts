@@ -130,7 +130,7 @@ describe('FirstDescendantClient', () => {
       expect(urls).toEqual([]);
     });
 
-    it('API 키가 거부되면 NexonAuthError를 던진다 (403)', async () => {
+    it('API Key가 거부되면 NexonAuthError를 던진다 (403)', async () => {
       server.use(
         mswHttp.get(`${BASE}/id`, () =>
           HttpResponse.json(
@@ -157,7 +157,7 @@ describe('FirstDescendantClient', () => {
   });
 
   describe('user', () => {
-    it('getBasic — GET /tfd/v1/user/basic?ouid=', async () => {
+    it('getBasic: GET /tfd/v1/user/basic?ouid=', async () => {
       const { client, urls, mismatches } = createClient();
       const result = await client.user.getBasic({ ouid: TFD_TEST_OUID });
 
@@ -167,7 +167,7 @@ describe('FirstDescendantClient', () => {
       expect(mismatches).toEqual([]);
     });
 
-    it('getDescendant — GET /tfd/v1/user/descendant?ouid=', async () => {
+    it('getDescendant: GET /tfd/v1/user/descendant?ouid=', async () => {
       const { client, urls, mismatches } = createClient();
       const result = await client.user.getDescendant({ ouid: TFD_TEST_OUID });
 
@@ -179,7 +179,7 @@ describe('FirstDescendantClient', () => {
       expect(mismatches).toEqual([]);
     });
 
-    it('getWeapon — language_code 기본값은 ko', async () => {
+    it('getWeapon: language_code 기본값은 ko', async () => {
       const { client, urls, mismatches } = createClient();
       const result = await client.user.getWeapon({ ouid: TFD_TEST_OUID });
 
@@ -192,7 +192,7 @@ describe('FirstDescendantClient', () => {
       expect(mismatches).toEqual([]);
     });
 
-    it('getWeapon — language_code를 그대로 전달한다', async () => {
+    it('getWeapon: language_code를 그대로 전달한다', async () => {
       const { client, urls } = createClient();
       await client.user.getWeapon({ ouid: TFD_TEST_OUID, language_code: 'zh-CN' });
 
@@ -201,7 +201,7 @@ describe('FirstDescendantClient', () => {
       ]);
     });
 
-    it('getReactor — GET /tfd/v1/user/reactor?language_code=&ouid=', async () => {
+    it('getReactor: GET /tfd/v1/user/reactor?language_code=&ouid=', async () => {
       const { client, urls, mismatches } = createClient();
       const result = await client.user.getReactor({ ouid: TFD_TEST_OUID, language_code: 'en' });
 
@@ -212,7 +212,7 @@ describe('FirstDescendantClient', () => {
       expect(mismatches).toEqual([]);
     });
 
-    it('getExternalComponent — GET /tfd/v1/user/external-component?language_code=&ouid=', async () => {
+    it('getExternalComponent: GET /tfd/v1/user/external-component?language_code=&ouid=', async () => {
       const { client, urls, mismatches } = createClient();
       const result = await client.user.getExternalComponent({ ouid: TFD_TEST_OUID });
 
@@ -223,7 +223,7 @@ describe('FirstDescendantClient', () => {
       expect(mismatches).toEqual([]);
     });
 
-    it('getArcheTuning — GET /tfd/v1/user/arche-tuning?ouid=&descendant_group_id=', async () => {
+    it('getArcheTuning: GET /tfd/v1/user/arche-tuning?ouid=&descendant_group_id=', async () => {
       const { client, urls, mismatches } = createClient();
       const result = await client.user.getArcheTuning({
         ouid: TFD_TEST_OUID,
@@ -255,7 +255,7 @@ describe('FirstDescendantClient', () => {
     });
 
     it('계정 fixture 의 식별자는 도감 fixture 에서 찾을 수 있다', () => {
-      // getArcheTuning 에는 계승자 번호가 아니라 계승자 그룹 번호를 넘긴다
+      // getArcheTuning 에는 계승자 식별자가 아니라 계승자 그룹 식별자를 넘긴다
       expect(tfdUserArcheTuningFixture.descendant_group_id).not.toBe(
         tfdUserDescendantFixture.descendant_id,
       );
@@ -367,7 +367,7 @@ describe('FirstDescendantClient', () => {
       ).rejects.toBeInstanceOf(NexonBadRequestError);
     });
 
-    it('호출 한도를 넘으면 NexonRateLimitError를 던진다 (429)', async () => {
+    it('호출 허용량을 넘으면 NexonRateLimitError를 던진다 (429)', async () => {
       server.use(
         mswHttp.get(`${BASE}/user/reactor`, () =>
           HttpResponse.json(
@@ -442,7 +442,7 @@ describe('FirstDescendantClient', () => {
     ] as const;
 
     it.each(localized)(
-      '%s — GET /static/tfd/meta/{language_code}/%s.json',
+      '%s: GET /static/tfd/meta/{language_code}/%s.json',
       async (method, file, fixture) => {
         const { client, urls, mismatches } = createClient();
 
@@ -457,7 +457,7 @@ describe('FirstDescendantClient', () => {
       },
     );
 
-    it.each(common)('%s — GET /static/tfd/meta/%s.json', async (method, file, fixture) => {
+    it.each(common)('%s: GET /static/tfd/meta/%s.json', async (method, file, fixture) => {
       const { client, urls, mismatches } = createClient();
       const result = await client.meta[method]();
 
@@ -558,7 +558,7 @@ describe('FirstDescendantClient', () => {
       period: '1',
     } as const;
 
-    it('getModule — GET /tfd/v1/recommendation/module (쿼리 4개)', async () => {
+    it('getModule: GET /tfd/v1/recommendation/module (쿼리 4개)', async () => {
       const { client, urls, mismatches } = createClient();
       const result = await client.recommendation.getModule(request);
 
@@ -567,7 +567,7 @@ describe('FirstDescendantClient', () => {
       expect(mismatches).toEqual([]);
     });
 
-    it('getModule — 기록이 부족하면 빈 추천을 그대로 돌려준다', async () => {
+    it('getModule: 기록이 부족하면 빈 추천을 그대로 돌려준다', async () => {
       server.use(
         mswHttp.get(`${BASE}/recommendation/module`, () =>
           HttpResponse.json(tfdRecommendationModuleEmptyFixture),
@@ -599,8 +599,8 @@ describe('FirstDescendantClient', () => {
       expect(urls).toEqual([]);
     });
 
-    it('서버가 API 키를 거부하면 NexonAuthError를 던진다 (403)', async () => {
-      // 빈 키는 이제 요청 전에 막히므로, 서버가 키를 거부하는 응답을 직접 돌려준다
+    it('서버가 API Key를 거부하면 NexonAuthError를 던진다 (403)', async () => {
+      // 빈 API Key는 요청 전에 막히므로, 서버가 API Key를 거부하는 응답을 직접 돌려준다
       server.use(
         mswHttp.get(`${BASE}/recommendation/module`, () =>
           HttpResponse.json(
@@ -616,7 +616,7 @@ describe('FirstDescendantClient', () => {
   });
 
   describe('leaderboard', () => {
-    it('getVoidInterceptBattle — Solo, 기본값 contents_type=RiskMode · platform_type=All', async () => {
+    it('getVoidInterceptBattle: Solo는 contents_type=RiskMode, platform_type=All 이 기본값이다', async () => {
       const { client, urls, mismatches } = createClient();
       const result = await client.leaderboard.getVoidInterceptBattle({
         leaderboard_type: 'Solo',
@@ -636,7 +636,7 @@ describe('FirstDescendantClient', () => {
       ]);
     });
 
-    it('getVoidInterceptBattle — Squad는 squad_user_count를 보내고 descendant_id는 뺀다', async () => {
+    it('getVoidInterceptBattle: Squad는 squad_user_count를 보내고 descendant_id는 뺀다', async () => {
       const { client, urls } = createClient();
       await client.leaderboard.getVoidInterceptBattle({
         leaderboard_type: 'Squad',
@@ -654,7 +654,7 @@ describe('FirstDescendantClient', () => {
       ]);
     });
 
-    it('getVoidInterceptBattle — leaderboard가 null인 응답을 그대로 돌려준다', async () => {
+    it('getVoidInterceptBattle: leaderboard가 null인 응답을 그대로 돌려준다', async () => {
       server.use(
         mswHttp.get(`${BASE}/leaderboard/void-intercept-battle`, () =>
           HttpResponse.json(tfdLeaderboardVoidInterceptBattleNullFixture),
@@ -671,7 +671,7 @@ describe('FirstDescendantClient', () => {
       expect(mismatches).toEqual([]);
     });
 
-    it('getVoidErosionPurgeChallenge — GET /tfd/v1/leaderboard/void-erosion-purge-challenge', async () => {
+    it('getVoidErosionPurgeChallenge: GET /tfd/v1/leaderboard/void-erosion-purge-challenge', async () => {
       const { client, urls, mismatches } = createClient();
       const result = await client.leaderboard.getVoidErosionPurgeChallenge({
         leaderboard_type: 'Squad',
@@ -711,7 +711,7 @@ describe('FirstDescendantClient', () => {
       ]);
     });
 
-    it('getVoidErosionPurgeChallenge — Solo는 contents_type 없이 보낸다', async () => {
+    it('getVoidErosionPurgeChallenge: Solo는 contents_type 없이 보낸다', async () => {
       const { client, urls } = createClient();
       await client.leaderboard.getVoidErosionPurgeChallenge({
         leaderboard_type: 'Solo',
@@ -800,13 +800,13 @@ describe('FirstDescendantClient', () => {
         expect(squad).toBeInstanceOf(NexonBadRequestError);
         expect((squad as NexonBadRequestError).code).toBe('OPENAPI00004');
         expect((squad as NexonBadRequestError).message).toMatch(
-          /'Squad' 인데 squad_user_count가 없습니다.*2·3·4 중 하나/,
+          /'Squad' 인데 squad_user_count가 없습니다.*2, 3, 4 중 하나/,
         );
       }
       expect(urls).toEqual([]);
     });
 
-    it('호출 한도를 넘으면 NexonRateLimitError를 던진다 (429)', async () => {
+    it('호출 허용량을 넘으면 NexonRateLimitError를 던진다 (429)', async () => {
       server.use(
         mswHttp.get(`${BASE}/leaderboard/void-erosion-purge-challenge`, () =>
           HttpResponse.json(

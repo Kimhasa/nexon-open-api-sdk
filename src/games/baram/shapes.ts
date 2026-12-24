@@ -1,13 +1,20 @@
-import type { ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { ExpectedKeysOf, ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type {
+  BaramCharacterBasic,
+  BaramCharacterGuild,
+  BaramCharacterItemEquipment,
+  BaramCharacterStat,
+  BaramCharacterTitle,
+  BaramCharacterTitleEquipment,
+} from './character/types.js';
 
 /**
- * 바람의나라 응답 shape descriptors.
+ * 바람의나라 응답의 최상위 키와 값의 종류.
  *
- * 각 엔드포인트의 top-level 키와 타입을 정의합니다.
- * `responseValidation: true` 시 런타임에서 응답 shape drift를 감지하는 데 사용됩니다.
+ * `responseValidation: true` 로 켜는 응답 검사가 실제 응답과 비교할 기준으로 쓴다.
  */
 
-// ─── ID ─────────────────────────────────────────────────────────────────────
+// 캐릭터 식별자
 
 export const BARAM_OCID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -15,7 +22,7 @@ export const BARAM_OCID_SHAPE: ShapeDescriptor = {
   },
 };
 
-// ─── Character ──────────────────────────────────────────────────────────────
+// 캐릭터
 
 export const BARAM_CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -27,36 +34,36 @@ export const BARAM_CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
     character_gender: 'string',
     character_exp: 'number',
     character_level: 'number',
-  },
+  } satisfies ExpectedKeysOf<BaramCharacterBasic>,
 };
 
 export const BARAM_CHARACTER_TITLE_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     title: 'array',
-  },
+  } satisfies ExpectedKeysOf<BaramCharacterTitle>,
 };
 
 export const BARAM_CHARACTER_TITLE_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     title_equipment: 'array',
-  },
+  } satisfies ExpectedKeysOf<BaramCharacterTitleEquipment>,
 };
 
 export const BARAM_CHARACTER_ITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     item_equipment: 'array',
-  },
+  } satisfies ExpectedKeysOf<BaramCharacterItemEquipment>,
 };
 
 export const BARAM_CHARACTER_STAT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     stat: 'array',
-  },
+  } satisfies ExpectedKeysOf<BaramCharacterStat>,
 };
 
 export const BARAM_CHARACTER_GUILD_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 문파 미가입 캐릭터에서 null이 올 수 있어 타입은 검사하지 않고 키 존재만 본다
+    // 문파에 가입하지 않은 캐릭터는 null일 수 있어 키가 있는지만 본다
     guild_name: 'any',
-  },
+  } satisfies ExpectedKeysOf<BaramCharacterGuild>,
 };

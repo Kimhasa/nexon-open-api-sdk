@@ -1,6 +1,6 @@
 import type { PlatformNoticeList } from '../../../src/games/platform/notice/types.js';
 
-// 포털 스펙(specs/openapi/platform/19.yaml) 스키마와 example 로 합성한 값.
+// 포털 스펙(specs/openapi/platform/19.yaml) 스키마와 example로 합성한 값이다.
 
 export const platformNoticeListFixture: PlatformNoticeList = {
   notice: [

@@ -5,9 +5,8 @@ import { AbstractGameClient } from './AbstractGameClient.js';
 /**
  * 날짜 기준 조회가 있는 메이플스토리 계열(KMS, SEA, TW)의 공통 추상 기반 클라이언트.
  *
- * `AbstractGameClient`를 상속하고, 날짜를 게임 지역 시각으로 바꾸는 데 필요한
- * `timezoneOffset` 과 `formatDate()` 를 추가한다.
- * 메이플스토리M 은 날짜 변환이 필요 없어 이 클래스가 아니라 `AbstractGameClient` 를 직접 상속한다.
+ * `AbstractGameClient` 에 날짜를 게임 지역 시각으로 바꾸는 `timezoneOffset` 과 `formatDate()` 를 더한다.
+ * 메이플스토리M은 날짜 변환이 필요 없어 이 클래스가 아니라 `AbstractGameClient` 를 직접 상속한다.
  *
  * @example
  * ```ts
@@ -19,14 +18,14 @@ import { AbstractGameClient } from './AbstractGameClient.js';
  */
 export abstract class AbstractMapleBaseClient extends AbstractGameClient {
   /**
-   * 게임 서버의 timezone offset (분 단위).
+   * 게임 지역 시각과 UTC의 차이 (분).
    * - KMS: 540 (UTC+9, KST)
-   * - SEA, TW: 480 (UTC+8, SGT 와 TST)
+   * - SEA, TW: 480 (UTC+8, SGT와 TST)
    */
   protected abstract readonly timezoneOffset: number;
 
   /**
-   * 날짜를 이 게임의 timezone 기준 Nexon API 날짜 형식(YYYY-MM-DD)으로 변환한다.
+   * 날짜를 게임 지역 시각 기준의 `YYYY-MM-DD` 로 바꾼다.
    *
    * @param date - `Date` 객체, `'YYYY-MM-DD'` 문자열, 또는 `'today'`
    */
@@ -35,7 +34,5 @@ export abstract class AbstractMapleBaseClient extends AbstractGameClient {
   }
 }
 
-/**
- * @deprecated `AbstractMapleBaseClient`로 이름이 변경되었습니다.
- */
+/** @deprecated 이름이 `AbstractMapleBaseClient` 로 바뀌었다. */
 export const AbstractMapleStoryBaseClient = AbstractMapleBaseClient;

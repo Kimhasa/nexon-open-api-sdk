@@ -76,10 +76,10 @@ function get(path: string, query: Readonly<Record<string, string>>, fixture: obj
 }
 
 export const mapleStoryMHandlers = [
-  // OCID
+  // 식별자(ocid)
   get('/id', { world_name: '챌린저스', character_name: '테스트캐릭터M' }, mOcidFixture),
 
-  // Character
+  // 캐릭터
   get('/character/basic', ocidQuery, mCharacterBasicFixture),
   get('/character/stat', ocidQuery, mCharacterStatFixture),
   get('/character/hyper-stat', ocidQuery, mCharacterHyperStatFixture),
@@ -98,16 +98,16 @@ export const mapleStoryMHandlers = [
   get('/character/hexamatrix-skill', ocidQuery, mCharacterHexaMatrixSkillFixture),
   get('/character/hexamatrix-stat', ocidQuery, mCharacterHexaMatrixStatFixture),
 
-  // Union
+  // 유니온
   get('/user/union', ocidQuery, mUnionFixture),
   get('/user/union-raider', ocidQuery, mUnionRaiderFixture),
   get('/user/union-stat', ocidQuery, mUnionStatFixture),
 
-  // Guild
+  // 길드
   get('/guild/id', { world_name: '스카니아', guild_name: '테스트길드M' }, mGuildIdFixture),
   get('/guild/basic', { oguild_id: mGuildIdFixture.oguild_id }, mGuildBasicFixture),
 
-  // Ranking
+  // 랭킹
   get('/ranking/level', { date: M_RANKING_DATE }, mLevelRankingFixture),
   get(
     '/ranking/dojang',
@@ -126,7 +126,7 @@ export const mapleStoryMHandlers = [
   ),
   get('/ranking/sharenian-waterway', { date: M_RANKING_DATE }, mSharenianWaterwayRankingFixture),
 
-  // Notice
+  // 공지
   get('/notice', {}, mNoticeListFixture),
   get('/notice/detail', { notice_id: '1001' }, mNoticeDetailFixture),
   get('/notice-patch', {}, mPatchNoticeListFixture),

@@ -74,18 +74,18 @@ import {
 const LANGUAGE_CODE_HINT = '언어 코드는 대소문자를 구분합니다.';
 
 /**
- * 계승자·무기·모듈 등 게임 도감의 이름, 이미지, 능력치를 조회한다.
+ * 계승자, 무기, 모듈 같은 게임 도감의 이름, 이미지, 능력치를 조회하는 클라이언트.
  *
- * 계정 조회에서 받은 ID를 도감의 ID와 연결해 게임 내 이름을 표시한다.
- * 모든 도감은 배열을 반환한다. 일부 도감 파일은 2 MB를 넘으므로 캐시해 재사용한다.
- * 표시 언어를 받는 도감의 기본값은 한국어(`ko`)다.
+ * 장착 정보와 리더보드에는 계승자와 장비가 번호로 오므로, 도감에서 같은 번호를 찾아 이름과 이미지로 바꾼다.
+ * 모든 도감은 항목 전체를 담은 배열로 온다. 2 MB가 넘는 파일도 있으므로 받은 결과를 캐시해 두고 다시 쓴다.
+ * 언어를 고를 수 있는 도감은 언어를 생략하면 한국어(`ko`)로 온다.
  *
  * @example
  * ```ts
  * import { NexonClient } from 'nexon-open-api';
  *
  * const apiKey = process.env['NEXON_API_KEY'];
- * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+ * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
  * const client = new NexonClient({ apiKey });
  *
  * const descendants = await client.firstDescendant.meta.getDescendant('en');
@@ -97,13 +97,15 @@ export class FirstDescendantMetaClient {
 
   constructor(private readonly http: HttpClient) {}
 
-  // ─── 언어별 메타데이터 (/static/tfd/meta/{language_code}/...) ────────────
+  // 언어를 고르는 도감 (/static/tfd/meta/{language_code}/...)
 
   /**
-   * 도감의 획득처 정보를 조회한다.
+   * 소비 아이템 획득처의 번호와 이름을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * 소비 아이템 도감의 `acquisition_detail` 에 담긴 번호를 이름으로 바꿀 때 쓴다.
+   *
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -111,10 +113,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 재료 획득처 검색에 도감의 설명을 표시할 때
+   * // 재료 검색기에서 재료를 얻는 곳을 이름으로 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getAcquisitionDetail('ko');
    * if (entry) console.log(entry.acquisition_detail_id, entry.acquisition_detail_name);
    * ```
@@ -131,10 +133,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 아르케 조율 노드 정보를 조회한다.
+   * 아르케 조율 노드의 이름, 등급, 필요 포인트, 효과를 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -142,10 +144,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 아르케 조율 계산기에서 노드 효과를 표시할 때
+   * // 아르케 조율 계산기에서 노드 효과를 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getArcheTuningNode('ko');
    * if (entry) console.log(entry.node_name, entry.node_effect);
    * ```
@@ -162,10 +164,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 수집형 아이템 정보를 조회한다.
+   * 수집형 아이템의 이름, 스토리, 등급, 분해 보상을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -173,10 +175,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 수집 도감에 아이템 이름과 설명을 표시할 때
+   * // 수집 현황 페이지에 아이템 이름과 설명을 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getCollectibleItem('ko');
    * if (entry) console.log(entry.collectible_item_name, entry.collectible_item_description);
    * ```
@@ -193,10 +195,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 소비 아이템 정보를 조회한다.
+   * 소비 아이템과 연구 재료의 이름, 획득처, 비정형 물질 보상을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -204,10 +206,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 연구 재료 검색에서 소비 아이템을 이름으로 표시할 때
+   * // 연구 재료 검색기에서 재료 번호를 이름으로 바꿀 때
    * const [entry] = await client.firstDescendant.meta.getConsumableMaterial('ko');
    * if (entry) console.log(entry.consumable_material_id, entry.consumable_material_name);
    * ```
@@ -224,10 +226,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 코어 타입 정보를 조회한다.
+   * 코어 타입별로 붙을 수 있는 옵션과 필요한 코어 아이템을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -235,10 +237,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 코어 계산기에서 코어 타입별 옵션을 표시할 때
+   * // 코어 계산기에서 코어 타입별 옵션 후보를 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getCoreType('ko');
    * if (entry) console.log(entry.core_type_id, entry.core_option);
    * ```
@@ -253,10 +255,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 커스터마이징 아이템 정보를 조회한다.
+   * 스킨과 염색 같은 커스터마이징 아이템의 이름, 등급, 이미지를 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -264,10 +266,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 외형 공유 페이지에서 커스터마이징 아이템의 이름을 표시할 때
+   * // 외형 공유 페이지에서 커스터마이징 아이템 번호를 이름으로 바꿀 때
    * const [entry] = await client.firstDescendant.meta.getCustomizingItem('ko');
    * if (entry) console.log(entry.customizing_item_id, entry.customizing_item_name);
    * ```
@@ -284,10 +286,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 계승자 정보를 조회한다.
+   * 계승자의 이름, 이미지, 레벨별 능력치, 스킬을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -295,10 +297,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 빌드 카드의 계승자 번호를 게임 내 이름으로 표시할 때
+   * // 빌드 카드에서 계승자 번호를 게임 속 이름으로 바꿀 때
    * const [entry] = await client.firstDescendant.meta.getDescendant('ko');
    * if (entry) console.log(entry.descendant_id, entry.descendant_name);
    * ```
@@ -313,10 +315,12 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 계승자 그룹 정보를 조회한다.
+   * 계승자 그룹의 번호와 이름을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * 얼티밋 계승자는 원래 계승자와 같은 그룹이다. 그룹 번호는 `user.getArcheTuning()` 에 넣는다.
+   *
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -324,10 +328,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 계승자 그룹 이름으로 아르케 조율 대상을 고를 때
+   * // 아르케 조율 페이지에서 계승자 그룹을 이름으로 고르게 할 때
    * const [entry] = await client.firstDescendant.meta.getDescendantGroup('ko');
    * if (entry) console.log(entry.descendant_group_id, entry.descendant_group_name);
    * ```
@@ -344,10 +348,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 외장 부품 정보를 조회한다.
+   * 외장 부품의 착용 부위, 등급, 레벨별 기본 효과, 세트 효과를 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -355,10 +359,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 외장 부품 세트의 이름과 효과를 표시할 때
+   * // 장비 검색기에서 외장 부품의 세트 효과를 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getExternalComponent('ko');
    * if (entry) console.log(entry.external_component_name, entry.set_option_detail);
    * ```
@@ -375,10 +379,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 조력자 정보를 조회한다.
+   * 조력자의 이름, 등급, 레벨별 부가 효과를 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -386,10 +390,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 조력자 도감에 이름을 표시할 때
+   * // 조력자 도감 페이지에 이름을 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getFellow('ko');
    * if (entry) console.log(entry.fellow_id, entry.fellow_name);
    * ```
@@ -404,10 +408,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 훈장 정보를 조회한다.
+   * 훈장의 단계별 이름, 등급, 이미지를 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -415,10 +419,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 유저 프로필에 훈장 단계별 이름을 표시할 때
+   * // 유저 프로필에 훈장 이름과 이미지를 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getMedal('ko');
    * if (entry) console.log(entry.medal_id, entry.medal_detail);
    * ```
@@ -433,10 +437,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 모듈 정보를 조회한다.
+   * 모듈의 이름, 장착 조건, 강화 단계별 효과를 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -444,10 +448,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 빌드 카드의 장착 모듈 번호를 이름으로 표시할 때
+   * // 빌드 카드에서 장착 모듈 번호를 이름으로 바꿀 때
    * const [entry] = await client.firstDescendant.meta.getModule('ko');
    * if (entry) console.log(entry.module_id, entry.module_name);
    * ```
@@ -462,10 +466,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 변이 세포 정보를 조회한다.
+   * 아르케 조율에 쓰는 변이 세포의 이름, 소켓 타입, 장착 효과를 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -473,10 +477,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 아르케 조율 페이지에서 변이 세포 이름을 표시할 때
+   * // 아르케 조율 페이지에 변이 세포 이름을 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getNodeItem('ko');
    * if (entry) console.log(entry.node_item_id, entry.node_item_name);
    * ```
@@ -491,10 +495,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 변이 세포 소켓 타입 정보를 조회한다.
+   * 변이 세포 소켓 타입의 이름과 이미지를 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -502,10 +506,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 변이 세포 도감에서 장착할 소켓 타입을 표시할 때
+   * // 변이 세포 도감 페이지에서 소켓 타입을 이름으로 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getNodeSocketType('ko');
    * if (entry) console.log(entry.node_item_socket_type, entry.node_item_socket_name);
    * ```
@@ -520,10 +524,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 반응로 정보를 조회한다.
+   * 반응로의 이름, 등급, 레벨별 스킬 위력, 강화 효과를 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -531,10 +535,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 반응로 검색에서 이름과 스킬 위력을 표시할 때
+   * // 반응로 검색기에서 이름과 스킬 위력을 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getReactor('ko');
    * if (entry) console.log(entry.reactor_name, entry.reactor_skill_power);
    * ```
@@ -549,10 +553,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 연구 정보를 조회한다.
+   * 연구의 비용, 걸리는 시간, 재료, 결과 아이템을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -560,10 +564,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 연구 계획표에 필요한 재료를 표시할 때
+   * // 연구 계획표에 필요한 재료를 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getResearch('ko');
    * if (entry) console.log(entry.research_name, entry.research_material);
    * ```
@@ -578,10 +582,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 난이도 보상 정보를 조회한다.
+   * 지역과 전장마다 정해진 회차별 난이도 보상을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -589,10 +593,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 난이도 보상 검색에서 지역과 전장별 보상을 표시할 때
+   * // 파밍 안내 봇이 지역과 전장별 난이도 보상을 알려 줄 때
    * const [entry] = await client.firstDescendant.meta.getReward('ko');
    * if (entry) console.log(entry.map_name, entry.battle_zone);
    * ```
@@ -607,10 +611,12 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 기본 스탯 정보를 조회한다.
+   * 스탯의 번호와 이름을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * 다른 도감에는 스탯이 번호(`stat_id`)로만 오므로 이 도감에서 이름을 찾는다.
+   *
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -618,10 +624,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 빌드 계산기에서 스탯 번호를 표시 이름으로 바꿀 때
+   * // 빌드 계산기에서 스탯 번호를 이름으로 바꿀 때
    * const [entry] = await client.firstDescendant.meta.getStat('ko');
    * if (entry) console.log(entry.stat_id, entry.stat_name);
    * ```
@@ -636,10 +642,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 등급 정보를 조회한다.
+   * 장비와 모듈 등에 붙는 등급의 번호와 이름을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -647,10 +653,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 장비 검색 필터에 알맞은 등급 이름을 표시할 때
+   * // 장비 검색기의 등급 필터를 만들 때
    * const [entry] = await client.firstDescendant.meta.getTier('ko');
    * if (entry) console.log(entry.tier_id, entry.tier_name);
    * ```
@@ -665,10 +671,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 타이틀 정보를 조회한다.
+   * 프로필에 다는 타이틀의 번호와 이름을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -676,10 +682,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 프로필 타이틀 번호를 표시 이름으로 바꿀 때
+   * // 유저 프로필의 타이틀 번호를 이름으로 바꿀 때
    * const [entry] = await client.firstDescendant.meta.getTitle('ko');
    * if (entry) console.log(entry.title_id, entry.title_name);
    * ```
@@ -694,10 +700,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 탈것 정보를 조회한다.
+   * 탈것의 이름, 등급, 레벨별 성능을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -705,10 +711,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 탈것 도감에 모델별 이름을 표시할 때
+   * // 탈것 도감 페이지에 이름을 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getVehicle('ko');
    * if (entry) console.log(entry.vehicle_id, entry.vehicle_name);
    * ```
@@ -723,10 +729,12 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 보이드 요격전 정보를 조회한다.
+   * 보이드 요격전의 번호와 이름을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * 추천 모듈을 조회할 때 넣는 `void_battle_id` 를 여기서 찾는다.
+   *
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -734,10 +742,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 보이드 요격전 공략에 요격전 이름을 표시할 때
+   * // 공략 사이트에서 보이드 요격전을 이름으로 고르게 할 때
    * const [entry] = await client.firstDescendant.meta.getVoidBattle('ko');
    * if (entry) console.log(entry.void_battle_id, entry.void_battle_name);
    * ```
@@ -752,10 +760,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 무기 정보를 조회한다.
+   * 무기의 이름, 등급, 기본 제원, 레벨별 공격력, 고유 능력을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -763,7 +771,7 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 빌드 카드에서 장착 무기 번호를 이름으로 바꿀 때
@@ -781,10 +789,10 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 도감의 무기 유형 정보를 조회한다.
+   * 권총, 돌격소총 같은 무기 유형의 코드값과 이름을 조회한다.
    *
-   * @param languageCode - 도감의 이름과 설명을 받을 언어 코드. 기본값은 한국어('ko')다.
-   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때 (요청 전 SDK 검증)
+   * @param languageCode - 도감의 이름과 설명을 받을 언어 (기본값: `'ko'`)
+   * @throws {NexonBadRequestError} languageCode가 지원 목록에 없을 때. 요청 전에 막는다
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
    * @example
@@ -792,10 +800,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 무기 검색 필터에 무기 유형 이름을 표시할 때
+   * // 무기 검색기의 무기 유형 필터를 만들 때
    * const [entry] = await client.firstDescendant.meta.getWeaponType('ko');
    * if (entry) console.log(entry.weapon_type, entry.weapon_type_name);
    * ```
@@ -809,10 +817,10 @@ export class FirstDescendantMetaClient {
     );
   }
 
-  // ─── 공통 메타데이터 (/static/tfd/meta/...) ──────────────────────────────
+  // 언어와 상관없는 도감 (/static/tfd/meta/...)
 
   /**
-   * 적응도 레벨 정보를 조회한다.
+   * 적응도 레벨별 필요 경험치를 조회한다.
    *
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
@@ -821,10 +829,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 성장 계산기에서 적응도 레벨별 경험치를 표시할 때
+   * // 성장 계산기에서 적응도 레벨별 경험치를 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getAdaptLevel();
    * if (entry) console.log(entry.level, entry.exp_per_level);
    * ```
@@ -838,7 +846,7 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 비정형 물질 오픈 보상 정보를 조회한다.
+   * 비정형 물질을 열었을 때 나올 수 있는 아이템과 확률을 조회한다.
    *
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
@@ -847,10 +855,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 비정형 물질 보상표에서 오픈 보상 후보를 표시할 때
+   * // 비정형 물질 보상표에 나올 수 있는 아이템을 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getAmorphousReward();
    * if (entry) console.log(entry.amorphous_reward_id, entry.open_reward);
    * ```
@@ -864,7 +872,7 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 아르케 조율 보드 정보를 조회한다.
+   * 아르케 조율 보드의 크기와 노드 배치를 조회한다.
    *
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
@@ -873,7 +881,7 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 아르케 조율 보드의 모양과 노드 배치를 그릴 때
@@ -890,7 +898,7 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 아르케 조율 보드 그룹 정보를 조회한다.
+   * 계승자 그룹마다 쓰는 아르케 조율 보드의 번호를 조회한다.
    *
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
@@ -899,7 +907,7 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 계승자 그룹에 맞는 아르케 조율 보드를 찾을 때
@@ -916,7 +924,7 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 코어 슬롯 정보를 조회한다.
+   * 코어 슬롯별로 열 수 있는 장비와 지정된 코어 타입을 조회한다.
    *
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
@@ -925,10 +933,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 장비 계산기에서 슬롯별 장착 가능한 코어 타입을 찾을 때
+   * // 코어 계산기에서 코어 슬롯에 지정된 코어 타입을 찾을 때
    * const [entry] = await client.firstDescendant.meta.getCoreSlot();
    * if (entry) console.log(entry.core_slot_id, entry.available_core_type_id);
    * ```
@@ -942,7 +950,7 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 계승자 레벨별 경험치 정보를 조회한다.
+   * 계승자 레벨별 필요 경험치를 조회한다.
    *
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
@@ -951,10 +959,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 계승자 성장 계산기에서 레벨별 경험치를 표시할 때
+   * // 성장 계산기에서 계승자 레벨별 경험치를 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getDescendantLevelDetail();
    * if (entry) console.log(entry.descendant_level, entry.exp_per_level);
    * ```
@@ -968,7 +976,7 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 조력자 레벨별 경험치 정보를 조회한다.
+   * 조력자 레벨별 필요 경험치를 조회한다.
    *
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
@@ -977,10 +985,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 조력자 성장 계산기에 레벨별 경험치를 표시할 때
+   * // 성장 계산기에서 조력자 레벨별 경험치를 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getFellowLevelDetail();
    * if (entry) console.log(entry.fellow_level, entry.exp_per_level);
    * ```
@@ -994,7 +1002,7 @@ export class FirstDescendantMetaClient {
   }
 
   /**
-   * 마스터리 랭크별 경험치 정보를 조회한다.
+   * 마스터리 랭크별 필요 경험치를 조회한다.
    *
    * @throws {NexonServerError} 넥슨 서버 오류일 때
    *
@@ -1003,10 +1011,10 @@ export class FirstDescendantMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 마스터리 성장 계산기에서 랭크별 경험치를 표시할 때
+   * // 성장 계산기에서 마스터리 랭크별 경험치를 보여 줄 때
    * const [entry] = await client.firstDescendant.meta.getMasteryRankLevelDetail();
    * if (entry) console.log(entry.mastery_level, entry.exp_per_level);
    * ```

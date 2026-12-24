@@ -5,7 +5,7 @@ import type {
   KartriderSeasonNoticeList,
 } from '../../../src/games/kartrider/notice/types.js';
 
-// 포털 스펙(specs/openapi/kartrush/27.yaml) 스키마와 example 로 합성한 값.
+// 포털 스펙(specs/openapi/kartrush/27.yaml) 스키마와 example로 합성한 값이다.
 
 export const kartriderNoticeListFixture: KartriderNoticeList = {
   notice: [

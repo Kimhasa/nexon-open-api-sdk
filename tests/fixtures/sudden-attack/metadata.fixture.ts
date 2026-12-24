@@ -5,7 +5,7 @@ import type {
   SuddenAttackTierMeta,
 } from '../../../src/games/sudden-attack/index.js';
 
-// 키 없이 조회한 공식 /static/suddenattack/meta/ 응답의 일부입니다.
+// API Key 없이 받은 /static/suddenattack/meta/ 의 실제 응답 일부다.
 export const suddenAttackLogoFixture: SuddenAttackLogo = {
   logo_image: 'https://open.api.nexon.com/static/suddenattack/img/473e902819d68aee4fa770977e70bdb9',
 };

@@ -19,20 +19,20 @@ import type {
 } from './types.js';
 
 /**
- * 마비노기 영웅전 캐릭터 API 클라이언트 (V2).
+ * 마비노기 영웅전 캐릭터 클라이언트. `client.mabinogiHeroes.character` 로 쓴다.
  *
- * 모든 메서드는 `ocid` 하나만 받으며 현재 데이터를 반환합니다 (날짜 파라미터 없음).
- * 게임 데이터는 평균 10분 뒤 반영됩니다.
+ * 모든 메서드가 캐릭터 식별자(`ocid`)만 받는다. 날짜를 골라 조회할 수는 없고, 게임 데이터는 평균 10분 후 확인할 수 있다.
  *
  * @example
  * ```ts
  * import { NexonClient } from 'nexon-open-api';
  *
  * const apiKey = process.env['NEXON_API_KEY'];
- * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+ * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
  * const client = new NexonClient({ apiKey });
- * const ocid = await client.mabinogiHeroes.getOcid('캐릭터명');
  *
+ * // 캐릭터 카드에 프로필과 능력치를 함께 표시할 때
+ * const ocid = await client.mabinogiHeroes.getOcid('캐릭터명');
  * const basic = await client.mabinogiHeroes.character.getBasic({ ocid });
  * const stat = await client.mabinogiHeroes.character.getStat({ ocid });
  * ```
@@ -43,13 +43,13 @@ export class MabinogiHeroesCharacterClient {
   constructor(private readonly http: HttpClient) {}
 
   /**
-   * 캐릭터 프로필의 직업·레벨과 타이틀 능력치를 조회한다.
+   * 캐릭터 프로필의 직업, 레벨, 타이틀 능력치, 스킬 각성을 조회한다.
    *
-   * 버프, 아이템 사용 등으로 적용된 효과 때문에 경험치·레벨이 게임 내 데이터와 다를 수 있습니다.
+   * 버프나 아이템 사용 등으로 적용된 효과 때문에 경험치나 레벨이 게임 내 데이터와 다를 수 있다.
    *
-   * @param params.ocid - `getOcid()`로 찾은 영웅의 캐릭터 식별자
-   * @throws {NexonBadRequestError} ocid가 비어 있을 때 (요청 전에 SDK가 throw) 또는 파라미터가 잘못됐을 때
-   * @throws {NexonNotFoundError} ocid에 해당하는 캐릭터가 없을 때
+   * @param params.ocid - `getOcid()` 로 찾은 캐릭터 식별자
+   * @throws {NexonBadRequestError} `ocid` 가 비어 있거나, 넥슨이 파라미터 오류(`OPENAPI00004`)로 응답했을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때. 게임 콘텐츠 변경으로 ocid가 바뀌었을 수 있으니 `getOcid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -58,7 +58,7 @@ export class MabinogiHeroesCharacterClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 길드 모집 게시판에 직업과 레벨을 표시할 때
@@ -78,11 +78,11 @@ export class MabinogiHeroesCharacterClient {
   /**
    * 캐릭터가 보유한 타이틀과 문양을 조회한다.
    *
-   * `title_type` 은 2023년 11월 23일 이후 획득한 타이틀/문양에 한해 조회됩니다.
+   * 타이틀인지 문양인지 알려 주는 `title_type` 은 2023년 11월 23일 이후 획득한 것만 조회할 수 있다.
    *
-   * @param params.ocid - `getOcid()`로 찾은 영웅의 캐릭터 식별자
-   * @throws {NexonBadRequestError} ocid가 비어 있을 때 (요청 전에 SDK가 throw) 또는 파라미터가 잘못됐을 때
-   * @throws {NexonNotFoundError} ocid에 해당하는 캐릭터가 없을 때
+   * @param params.ocid - `getOcid()` 로 찾은 캐릭터 식별자
+   * @throws {NexonBadRequestError} `ocid` 가 비어 있거나, 넥슨이 파라미터 오류(`OPENAPI00004`)로 응답했을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때. 게임 콘텐츠 변경으로 ocid가 바뀌었을 수 있으니 `getOcid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -91,7 +91,7 @@ export class MabinogiHeroesCharacterClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 타이틀 수집 페이지에 보유 타이틀을 표시할 때
@@ -113,11 +113,11 @@ export class MabinogiHeroesCharacterClient {
   /**
    * 캐릭터가 장착한 타이틀과 문양을 조회한다.
    *
-   * `title_type` 은 2023년 11월 23일 이후 장착한 타이틀/문양에 한해 조회됩니다.
+   * 타이틀인지 문양인지 알려 주는 `title_type` 은 2023년 11월 23일 이후 장착한 것만 조회할 수 있다.
    *
-   * @param params.ocid - `getOcid()`로 찾은 영웅의 캐릭터 식별자
-   * @throws {NexonBadRequestError} ocid가 비어 있을 때 (요청 전에 SDK가 throw) 또는 파라미터가 잘못됐을 때
-   * @throws {NexonNotFoundError} ocid에 해당하는 캐릭터가 없을 때
+   * @param params.ocid - `getOcid()` 로 찾은 캐릭터 식별자
+   * @throws {NexonBadRequestError} `ocid` 가 비어 있거나, 넥슨이 파라미터 오류(`OPENAPI00004`)로 응답했을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때. 게임 콘텐츠 변경으로 ocid가 바뀌었을 수 있으니 `getOcid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -126,7 +126,7 @@ export class MabinogiHeroesCharacterClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 프로필 카드에 현재 장착한 타이틀을 붙일 때
@@ -146,13 +146,13 @@ export class MabinogiHeroesCharacterClient {
   }
 
   /**
-   * 장착소지품과 캐시소지품의 장비·프리셋을 조회한다.
+   * 장착소지품과 캐시소지품에 장착한 아이템을 강화, 인챈트, 색상 프리셋과 함께 조회한다.
    *
-   * 인챈트 명의 등급·능력치는 `client.mabinogiHeroes.meta.getEnchant()` 로 조회할 수 있습니다.
+   * 인챈트의 등급과 능력치는 응답에 없다. 접두인지 접미인지와 인챈트 이름을 `client.mabinogiHeroes.meta.getEnchant()` 에 넣어 조회한다.
    *
-   * @param params.ocid - `getOcid()`로 찾은 영웅의 캐릭터 식별자
-   * @throws {NexonBadRequestError} ocid가 비어 있을 때 (요청 전에 SDK가 throw) 또는 파라미터가 잘못됐을 때
-   * @throws {NexonNotFoundError} ocid에 해당하는 캐릭터가 없을 때
+   * @param params.ocid - `getOcid()` 로 찾은 캐릭터 식별자
+   * @throws {NexonBadRequestError} `ocid` 가 비어 있거나, 넥슨이 파라미터 오류(`OPENAPI00004`)로 응답했을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때. 게임 콘텐츠 변경으로 ocid가 바뀌었을 수 있으니 `getOcid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -161,7 +161,7 @@ export class MabinogiHeroesCharacterClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 장비 검색에서 인챈트와 강화 단계를 표시할 때
@@ -185,9 +185,9 @@ export class MabinogiHeroesCharacterClient {
   /**
    * 캐릭터 능력치의 이름과 값을 조회한다.
    *
-   * @param params.ocid - `getOcid()`로 찾은 영웅의 캐릭터 식별자
-   * @throws {NexonBadRequestError} ocid가 비어 있을 때 (요청 전에 SDK가 throw) 또는 파라미터가 잘못됐을 때
-   * @throws {NexonNotFoundError} ocid에 해당하는 캐릭터가 없을 때
+   * @param params.ocid - `getOcid()` 로 찾은 캐릭터 식별자
+   * @throws {NexonBadRequestError} `ocid` 가 비어 있거나, 넥슨이 파라미터 오류(`OPENAPI00004`)로 응답했을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때. 게임 콘텐츠 변경으로 ocid가 바뀌었을 수 있으니 `getOcid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -196,7 +196,7 @@ export class MabinogiHeroesCharacterClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 캐릭터 검색 페이지에 능력치를 표시할 때
@@ -218,9 +218,9 @@ export class MabinogiHeroesCharacterClient {
   /**
    * 캐릭터가 가입했거나 가입 신청한 길드를 조회한다.
    *
-   * @param params.ocid - `getOcid()`로 찾은 영웅의 캐릭터 식별자
-   * @throws {NexonBadRequestError} ocid가 비어 있을 때 (요청 전에 SDK가 throw) 또는 파라미터가 잘못됐을 때
-   * @throws {NexonNotFoundError} ocid에 해당하는 캐릭터가 없을 때
+   * @param params.ocid - `getOcid()` 로 찾은 캐릭터 식별자
+   * @throws {NexonBadRequestError} `ocid` 가 비어 있거나, 넥슨이 파라미터 오류(`OPENAPI00004`)로 응답했을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때. 게임 콘텐츠 변경으로 ocid가 바뀌었을 수 있으니 `getOcid()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -229,7 +229,7 @@ export class MabinogiHeroesCharacterClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 길드 디스코드의 프로필 카드에 길드를 표시할 때
@@ -248,12 +248,13 @@ export class MabinogiHeroesCharacterClient {
 }
 
 function requireOcid(params: HeroesOcidRequest): string {
-  // JS 호출자가 params 자체를 빠뜨려도 TypeError 대신 안내 메시지가 나가도록 optional chaining으로 읽는다
+  // 타입 검사 없이 쓰는 JavaScript 호출이 요청 객체를 통째로 빠뜨려도 TypeError 가 아니라
+  // 입력 안내(NexonBadRequestError)를 받도록 `?.` 로 읽는다.
   const ocid: unknown = (params as HeroesOcidRequest | undefined)?.ocid;
   assertNonEmptyString(
     ocid,
     'ocid',
-    "client.mabinogiHeroes.getOcid('캐릭터명') 으로 받은 값을 { ocid } 로 넘겨주세요.",
+    "client.mabinogiHeroes.getOcid('캐릭터명') 으로 얻은 값을 { ocid } 로 넣어 주세요.",
   );
   return ocid as string;
 }

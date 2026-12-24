@@ -1,12 +1,12 @@
 /**
- * 실제 Nexon API 키로 SDK를 빠르게 검증하는 스크립트.
+ * 메이플스토리의 실제 API를 불러 SDK를 검증한다.
  *
  * 사용법:
- *   1. .env.example 을 복사해서 .env 파일 생성
- *   2. .env 에 NEXON_MAPLESTORY_API_KEY, MAPLESTORY_CHARACTER 값 입력
+ *   1. .env.example을 복사해 .env 파일 생성
+ *   2. .env에 NEXON_MAPLESTORY_API_KEY, MAPLESTORY_CHARACTER 설정
  *   3. yarn test:maplestory 실행
  *
- * 스케줄러와 강화 기록은 API 키를 발급한 계정의 캐릭터만 조회된다.
+ * 스케줄러와 강화 기록은 API Key를 발급받은 계정의 캐릭터만 조회된다.
  * 그래서 스케줄러는 `character.getList()` 의 첫 캐릭터로 확인한다.
  */
 import 'dotenv/config';
@@ -17,15 +17,15 @@ const apiKey = process.env['NEXON_MAPLESTORY_API_KEY'];
 const characterName = process.env['MAPLESTORY_CHARACTER'];
 const guildName = process.env['MAPLESTORY_GUILD'];
 const worldName = process.env['MAPLESTORY_WORLD'] ?? '스카니아';
-// 선택: 구 개발자센터 API 키. 없으면 getLegacyOuid 검증을 건너뛴다.
+// 이전 개발자센터의 API Key가 없으면 getLegacyOuid 검증을 건너뛴다.
 const legacyApiKey = process.env['NEXON_MAPLESTORY_LEGACY_API_KEY'];
 // 강화 기록과 랭킹은 최근 2년만 조회되므로 고정 날짜 대신 어제(KST)를 쓴다.
 const historyDate = toNexonDate(new Date(Date.now() - 24 * 60 * 60 * 1000), 540);
 // 링 익스체인지는 2025-08-21 ~ 2026-03-18 데이터만 있다 (포털 안내)
 const ringExchangeDate = '2026-03-18';
 if (!apiKey || !characterName) {
-  console.error('❌ .env 파일에 NEXON_MAPLESTORY_API_KEY, MAPLESTORY_CHARACTER 를 설정해주세요.');
-  console.error('   .env.example 파일을 참고하세요.');
+  console.error('❌ .env 파일에 NEXON_MAPLESTORY_API_KEY, MAPLESTORY_CHARACTER를 설정해 주세요.');
+  console.error('   .env.example 파일을 참고해 주세요.');
   process.exit(1);
 }
 
@@ -45,7 +45,7 @@ async function test(name: string, fn: () => Promise<void>): Promise<void> {
   }
 }
 
-// ─── 1. Character ────────────────────────────────────────────────────────────
+// 캐릭터
 console.log('\n📋 Character API');
 
 let ocid: OCID | undefined;
@@ -53,7 +53,7 @@ let ocid: OCID | undefined;
 await test('getOcid', async () => {
   const result = await client.maplestory.getOcid(characterName);
   ocid = result;
-  if (!ocid) throw new Error('ocid가 비어있음');
+  if (!ocid) throw new Error('ocid가 비어 있음');
 });
 
 if (ocid) {
@@ -169,7 +169,7 @@ if (ocid) {
     }
   });
 
-  // ─── Scheduler (자신의 계정 캐릭터만 조회 가능) ──────────────────────────────
+  // 스케줄러 (API Key 계정의 캐릭터만 조회 가능)
   console.log('\n📋 Scheduler API');
 
   const ownList = await client.maplestory.character.getList().catch(() => undefined);
@@ -180,10 +180,10 @@ if (ocid) {
       if (!('boss_contents' in r)) throw new Error('boss_contents 없음');
     });
   } else {
-    console.log('  ⏭️  API 키 계정에 캐릭터가 없어 scheduler.getCharacterState 생략');
+    console.log('  ⏭️  API Key 계정에 캐릭터가 없어 scheduler.getCharacterState 생략');
   }
 
-  // ─── Battle Practice (리플레이를 등록한 캐릭터만 조회 가능) ──────────────────
+  // 연무장 (리플레이를 등록한 캐릭터만 조회 가능)
   console.log('\n📋 Battle Practice API');
 
   let replayId: string | undefined;
@@ -225,7 +225,7 @@ if (ocid) {
     console.log('  ⏭️  등록된 연무장 리플레이가 없어 result/skill-timeline/character-info 생략');
   }
 
-  // ─── 2. Union ──────────────────────────────────────────────────────────────
+  // 유니온
   console.log('\n📋 Union API');
 
   await test('union.getUnion', async () => {
@@ -248,7 +248,7 @@ if (ocid) {
   });
 }
 
-// ─── 3. Guild ────────────────────────────────────────────────────────────────
+// 길드
 console.log('\n📋 Guild API');
 
 let guildId: GuildId | undefined;
@@ -256,7 +256,7 @@ let guildId: GuildId | undefined;
 await test('guild.getId', async () => {
   const r = await client.maplestory.guild.getId(guildName ?? characterName, worldName);
   guildId = r;
-  if (!guildId) throw new Error('oguild_id가 비어있음');
+  if (!guildId) throw new Error('oguild_id가 비어 있음');
 });
 
 if (guildId) {
@@ -266,7 +266,7 @@ if (guildId) {
   });
 }
 
-// ─── 4. History ──────────────────────────────────────────────────────────────
+// 강화 기록
 console.log('\n📋 History API');
 
 await test('history.getStarforce', async () => {
@@ -289,12 +289,12 @@ await test('history.getSoulPotential', async () => {
   if (r.count === undefined) throw new Error('count 없음');
 });
 
-// ─── Account ─────────────────────────────────────────────────────────────────
+// 계정
 console.log('\n📋 Account API');
 
 await test('getOuid', async () => {
   const ouid = await client.maplestory.getOuid();
-  if (!ouid) throw new Error('ouid가 비어있음');
+  if (!ouid) throw new Error('ouid가 비어 있음');
 });
 
 await test('getAchievement', async () => {
@@ -310,13 +310,13 @@ await test('character.getList', async () => {
 if (legacyApiKey) {
   await test('getLegacyOuid', async () => {
     const ouid = await client.maplestory.getLegacyOuid(legacyApiKey);
-    if (!ouid) throw new Error('ouid가 비어있음');
+    if (!ouid) throw new Error('ouid가 비어 있음');
   });
 } else {
-  console.log('  ⏭️  NEXON_MAPLESTORY_LEGACY_API_KEY 가 없어 getLegacyOuid 생략');
+  console.log('  ⏭️  NEXON_MAPLESTORY_LEGACY_API_KEY가 없어 getLegacyOuid 생략');
 }
 
-// ─── 5. Ranking ──────────────────────────────────────────────────────────────
+// 랭킹
 console.log('\n📋 Ranking API');
 
 await test('ranking.getOverall', async () => {
@@ -349,7 +349,7 @@ await test('ranking.getAchievement', async () => {
   if (!r.ranking) throw new Error('ranking 없음');
 });
 
-// ─── 6. Notice ───────────────────────────────────────────────────────────────
+// 공지
 console.log('\n📋 Notice API');
 
 let noticeId: number | undefined;
@@ -418,13 +418,13 @@ if (cashshopNoticeId) {
 if (ongoingCashshopNoticeId) {
   await test('notice.getCashshopDetail (상시 판매)', async () => {
     const r = await client.maplestory.notice.getCashshopDetail(ongoingCashshopNoticeId!);
-    if (r.ongoing_flag !== 'true') throw new Error('ongoing_flag 가 true 가 아님');
+    if (r.ongoing_flag !== 'true') throw new Error('ongoing_flag가 true가 아님');
   });
 } else {
   console.log('  ⏭️  상시 판매 캐시샵 공지가 없어 상세 판매 기간 확인 생략');
 }
 
-// ─── Summary ─────────────────────────────────────────────────────────────────
-console.log(`\n${'─'.repeat(50)}`);
+// 결과
+console.log(`\n${'-'.repeat(50)}`);
 console.log(`결과: ✅ ${passed} passed, ❌ ${failed} failed (총 ${passed + failed}개)`);
 process.exit(failed > 0 ? 1 : 0);

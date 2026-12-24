@@ -4,7 +4,7 @@ import type {
   V4CharacterHonorEquipment,
 } from '../../../src/games/v4/character/types.js';
 
-// 포털 스펙(specs/openapi/v4/9.yaml) 스키마와 example 로 합성한 값. 실 캐릭터 데이터가 아니다.
+// 포털 스펙(specs/openapi/v4/9.yaml) 스키마와 example로 합성한 값이다. 실제 캐릭터 데이터가 아니다.
 
 export const v4OcidFixture = {
   ocid: 'test-v4-ocid-0001',

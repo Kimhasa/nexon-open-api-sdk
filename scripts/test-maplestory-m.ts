@@ -1,5 +1,5 @@
 /**
- * 메이플스토리M 실제 API 키로 SDK를 검증하는 스크립트.
+ * 메이플스토리M의 실제 API를 불러 SDK를 검증한다.
  *
  * 사용법:
  *   1. .env 파일에 NEXON_MAPLESTORY_M_API_KEY 값 입력
@@ -12,19 +12,19 @@ import type { OCID, GuildId } from '../src/games/_base/maple-base-types.js';
 
 const apiKey = process.env['NEXON_MAPLESTORY_M_API_KEY'];
 if (!apiKey) {
-  console.error('❌ .env 파일에 NEXON_MAPLESTORY_M_API_KEY 를 설정해주세요.');
+  console.error('❌ .env 파일에 NEXON_MAPLESTORY_M_API_KEY를 설정해 주세요.');
   process.exit(1);
 }
 
 const worldName = process.env['MAPLE_M_WORLD'] ?? '스카니아';
 const characterName = process.env['MAPLE_M_CHARACTER'];
 if (!characterName) {
-  console.error('❌ .env 파일에 MAPLE_M_CHARACTER 를 설정해주세요. (테스트할 캐릭터명)');
+  console.error('❌ .env 파일에 MAPLE_M_CHARACTER(테스트할 캐릭터명)를 설정해 주세요.');
   console.error('   예: MAPLE_M_CHARACTER=내캐릭터');
   process.exit(1);
 }
 
-// 어제 날짜 (KST 기준) — 랭킹 API에 사용
+// 랭킹은 어제(KST) 날짜로 조회한다
 const yesterday = new Date(Date.now() + 9 * 60 * 60 * 1000 - 24 * 60 * 60 * 1000)
   .toISOString()
   .slice(0, 10);
@@ -45,7 +45,7 @@ async function test(name: string, fn: () => Promise<void>): Promise<void> {
   }
 }
 
-// ─── 1. Character ────────────────────────────────────────────────────────────
+// 캐릭터
 console.log('\n📋 Character API');
 
 let ocid: OCID | undefined;
@@ -53,7 +53,7 @@ let ocid: OCID | undefined;
 await test('getOcid', async () => {
   const result = await client.maplestorym.getOcid(worldName, characterName);
   ocid = result;
-  if (!ocid) throw new Error('ocid가 비어있음');
+  if (!ocid) throw new Error('ocid가 비어 있음');
 });
 
 if (ocid) {
@@ -135,7 +135,7 @@ if (ocid) {
     await client.maplestorym.character.getHexaMatrixStat({ ocid: ocid! });
   });
 
-  // ─── 2. Union ──────────────────────────────────────────────────────────────
+  // 유니온
   console.log('\n📋 Union API');
 
   await test('union.get', async () => {
@@ -157,17 +157,17 @@ if (ocid) {
   });
 }
 
-// ─── 3. Guild ────────────────────────────────────────────────────────────────
+// 길드
 console.log('\n📋 Guild API');
 
-// 캐릭터의 길드 정보에서 길드명 가져와서 테스트
+// 길드명을 따로 설정받지 않고 캐릭터가 가입한 길드로 확인한다
 let guildName: string | undefined;
 if (ocid) {
   try {
     const guildInfo = await client.maplestorym.character.getGuild({ ocid: ocid! });
     guildName = guildInfo.guild_name;
   } catch {
-    // 길드 미가입 시 무시
+    // 길드를 조회하지 못하면 아래에서 길드 확인을 생략한다
   }
 }
 
@@ -177,7 +177,7 @@ if (guildName) {
   await test('guild.getId', async () => {
     const r = await client.maplestorym.guild.getId(worldName, guildName!);
     guildId = r;
-    if (!guildId) throw new Error('oguild_id가 비어있음');
+    if (!guildId) throw new Error('oguild_id가 비어 있음');
   });
 
   if (guildId) {
@@ -187,11 +187,11 @@ if (guildName) {
     });
   }
 } else {
-  console.log('  ⏭️  guild.getId (캐릭터 길드 미가입 — 스킵)');
-  console.log('  ⏭️  guild.getBasic (캐릭터 길드 미가입 — 스킵)');
+  console.log('  ⏭️  캐릭터의 길드를 찾지 못해 guild.getId 생략');
+  console.log('  ⏭️  캐릭터의 길드를 찾지 못해 guild.getBasic 생략');
 }
 
-// ─── 4. Ranking ──────────────────────────────────────────────────────────────
+// 랭킹
 console.log(`\n📋 Ranking API (date: ${yesterday})`);
 
 await test('ranking.getLevel', async () => {
@@ -239,7 +239,7 @@ await test('ranking.getSharenianWaterway', async () => {
   if (!r.ranking) throw new Error('ranking 없음');
 });
 
-// ─── 5. Notice ───────────────────────────────────────────────────────────────
+// 공지
 console.log('\n📋 Notice API');
 
 let noticeId: number | undefined;
@@ -287,7 +287,7 @@ if (eventNoticeId) {
   });
 }
 
-// ─── Summary ─────────────────────────────────────────────────────────────────
-console.log(`\n${'─'.repeat(50)}`);
+// 결과
+console.log(`\n${'-'.repeat(50)}`);
 console.log(`결과: ✅ ${passed} passed, ❌ ${failed} failed (총 ${passed + failed}개)`);
 process.exit(failed > 0 ? 1 : 0);

@@ -1,9 +1,9 @@
-// ─── GET /platform/openapi/v1/notice ─────────────────────────────────────────
+// GET /platform/openapi/v1/notice
 
 /**
- * 공지 대상 게임 명 (`game_name` 쿼리 값).
+ * 공지 대상 게임 이름. 한 게임의 공지만 볼 때 `game_name` 에 넣는다.
  *
- * 스펙의 enum 값을 자동완성으로 제공하고, 포털에 게임이 추가될 때를 대비해 임의 문자열도 받습니다.
+ * 포털 스펙에 있는 이름을 자동완성으로 보여 주고, 포털에 게임이 추가될 때를 대비해 다른 문자열도 받는다.
  */
 export type PlatformGameName =
   | '공통'
@@ -20,16 +20,13 @@ export type PlatformGameName =
   | '플랫폼'
   | (string & {});
 
-/** NEXON Open API 공지 조회 요청 파라미터 */
+/** 공지를 볼 게임을 고르는 요청. `client.platform.getNoticeList()` 에 넣는다. */
 export interface PlatformNoticeRequest {
-  /**
-   * 특정 게임의 NEXON Open API 공지만 조회할 때 지정한다.
-   * 생략하거나 빈 문자열이면 전체 공지를 조회한다.
-   */
+  /** 공지를 볼 게임 이름. 생략하거나 빈 문자열이면 전체 공지를 조회한다. */
   readonly game_name?: PlatformGameName | undefined;
 }
 
-/** NEXON Open API 공지 항목 */
+/** NEXON Open API 공지 한 건. 목록에 본문까지 들어 있다. */
 export interface PlatformNoticeItem {
   /** 공지 대상 게임 */
   readonly game_name: string;
@@ -37,16 +34,16 @@ export interface PlatformNoticeItem {
   readonly title: string;
   /** 공지 링크 */
   readonly url: string;
-  /** 글 목록에서 함께 제공하는 NEXON Open API 공지 본문 */
+  /** 공지 본문 */
   readonly contents: string;
-  /** 공지 등록일(시) (UTC0, 예: `"2023-12-14T08:28:35Z"`) */
+  /** 공지 등록 시각 (UTC, 예: `"2023-12-14T08:28:35Z"`) */
   readonly date: string;
-  /** 설정된 공지 태그. 태그가 없는 공지면 null */
+  /** 공지에 설정된 태그. 태그가 없는 공지면 null */
   readonly notice_tag: readonly string[] | null;
 }
 
-/** NEXON Open API 공지 목록 응답 */
+/** NEXON Open API 공지 목록. `client.platform.getNoticeList()` 의 응답이다. */
 export interface PlatformNoticeList {
-  /** 최근 등록된 NEXON Open API 공지 최대 10개 */
+  /** 최근 등록된 공지. 최대 10개다. */
   readonly notice: readonly PlatformNoticeItem[];
 }

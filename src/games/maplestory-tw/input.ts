@@ -1,8 +1,8 @@
 import { assertNonEmptyString } from '../../core/validation/input.js';
 
-const OCID_HINT = "client.maplestoryTW.getOcid('CharacterName') 으로 얻은 값을 전달하세요.";
+const OCID_HINT = "client.maplestoryTW.getOcid('CharacterName') 으로 얻은 값을 넣어 주세요.";
 const GUILD_ID_HINT =
-  "client.maplestoryTW.guild.getId('GuildName', '艾麗亞') 으로 얻은 값을 넣어 주세요.";
+  "client.maplestoryTW.guild.getId('GuildName', '艾麗亞') 로 얻은 값을 넣어 주세요.";
 
 /**
  * 캐릭터 식별자(ocid)가 비어 있지 않은지 요청 전에 확인한다.

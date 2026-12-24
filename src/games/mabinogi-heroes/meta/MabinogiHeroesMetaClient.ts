@@ -4,17 +4,19 @@ import { HEROES_ENCHANT_META_SHAPE } from '../shapes.js';
 import type { HeroesEnchantMeta, HeroesEnchantMetaRequest } from './types.js';
 
 /**
- * 마비노기 영웅전 메타데이터 API 클라이언트 (V2).
+ * 마비노기 영웅전 인챈트 클라이언트. `client.mabinogiHeroes.meta` 로 쓴다.
  *
- * 정적 파일(`/static/...`)이 아니라 API Key가 필요한 일반 API입니다.
+ * 이름은 `meta` 지만 정적 파일(`/static/...`)이 아니라 API Key가 필요한 API를 부른다.
  *
  * @example
  * ```ts
  * import { NexonClient } from 'nexon-open-api';
  *
  * const apiKey = process.env['NEXON_API_KEY'];
- * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+ * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
  * const client = new NexonClient({ apiKey });
+ *
+ * // 인챈트 사전에 접두 인챈트의 등급과 능력치를 표시할 때
  * const enchant = await client.mabinogiHeroes.meta.getEnchant({
  *   enchant_type: '0',
  *   enchant_name: '용맹한',
@@ -27,13 +29,13 @@ export class MabinogiHeroesMetaClient {
   constructor(private readonly http: HttpClient) {}
 
   /**
-   * 접두·접미 인챈트의 적용 부위와 능력치 효과를 조회한다.
+   * 인챈트 이름으로 등급, 적용 부위, 능력치를 조회한다.
    *
-   * 인챈트 명은 `character.getItemEquipment()` 의 `item_option.prefix_enchant_preset_1` 등에서 얻습니다.
+   * 캐릭터가 장착한 아이템의 인챈트 이름은 `character.getItemEquipment()` 응답의 `item_option.prefix_enchant_preset_1` 같은 필드에서 얻는다.
    *
-   * @param params.enchant_type - 접두/접미 타입. `'0'`: 접두 인챈트, `'1'`: 접미 인챈트 (문자열)
+   * @param params.enchant_type - 접두 인챈트면 `'0'`, 접미 인챈트면 `'1'` (숫자가 아닌 문자열)
    * @param params.enchant_name - 장비나 스크롤에 표시되는 인챈트 이름
-   * @throws {NexonBadRequestError} enchant_type이 `'0'`/`'1'` 이 아니거나 enchant_name이 비어 있을 때 (요청 전에 SDK가 throw)
+   * @throws {NexonBadRequestError} `enchant_type` 이 `'0'` 이나 `'1'` 이 아니거나, `enchant_name` 이 비어 있을 때
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -42,7 +44,7 @@ export class MabinogiHeroesMetaClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 장비 계산기에서 선택한 인챈트 효과를 확인할 때
@@ -67,7 +69,7 @@ export class MabinogiHeroesMetaClient {
     assertNonEmptyString(
       request?.enchant_name,
       'enchant_name',
-      "조회할 인챈트 명을 넘겨주세요 (예: { enchant_type: '0', enchant_name: '용맹한' }).",
+      "{ enchant_type: '0', enchant_name: '용맹한' } 처럼 조회할 인챈트 이름을 넣어 주세요.",
     );
     return this.http.get<HeroesEnchantMeta>(
       `${MabinogiHeroesMetaClient.BASE}/meta/enchant`,

@@ -16,7 +16,7 @@ const entries = {
 };
 
 function npm(args: string[], cwd: string, packDestination?: string): string {
-  // On Windows npm is a cmd shim. All command arguments are fixed by this script.
+  // Windows의 npm은 cmd 스크립트라 cmd.exe로 부른다. 인자는 모두 이 스크립트가 정한 값이라 셸을 거쳐도 안전하다.
   const windows = process.platform === 'win32';
   return execFileSync(windows ? 'cmd.exe' : 'npm', windows ? ['/d', '/c', 'npm', ...args] : args, {
     cwd,
@@ -31,7 +31,7 @@ function npm(args: string[], cwd: string, packDestination?: string): string {
 async function main(): Promise<void> {
   assert(
     existsSync(resolve(REPO_ROOT, 'dist/index.js')),
-    'dist/index.js를 찾을 수 없습니다. 먼저 yarn build를 실행하세요.',
+    'dist/index.js를 찾을 수 없습니다. 먼저 yarn build를 실행해 주세요.',
   );
   const directory = mkdtempSync(resolve(tmpdir(), 'nexon-sdk-package-'));
   try {
@@ -142,7 +142,7 @@ async function main(): Promise<void> {
       console.log('PASS ' + file + ' (module ' + module + ', resolution ' + resolution + ')');
     }
   } finally {
-    // directory is the fresh absolute temp path returned by mkdtempSync.
+    // mkdtempSync가 새로 만든 임시 폴더라 통째로 지워도 된다.
     rmSync(directory, { recursive: true, force: true, maxRetries: 3 });
   }
 }

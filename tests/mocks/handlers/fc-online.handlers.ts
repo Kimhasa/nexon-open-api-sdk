@@ -34,7 +34,7 @@ const checkApiKey = (request: Request): ReturnType<typeof HttpResponse.json> | n
 };
 
 export const fcOnlineHandlers = [
-  // OUID
+  // 식별자(ouid)
   http.get(`${BASE}/id`, ({ request }) => {
     const authError = checkApiKey(request);
     if (authError) return authError;
@@ -49,7 +49,7 @@ export const fcOnlineHandlers = [
     return HttpResponse.json(fcOuidFixture);
   }),
 
-  // User Basic
+  // 구단주 기본 정보
   http.get(`${BASE}/user/basic`, ({ request }) => {
     const authError = checkApiKey(request);
     if (authError) return authError;
@@ -64,7 +64,7 @@ export const fcOnlineHandlers = [
     return HttpResponse.json(fcUserBasicFixture);
   }),
 
-  // Max Division
+  // 역대 최고 등급
   http.get(`${BASE}/user/maxdivision`, ({ request }) => {
     const authError = checkApiKey(request);
     if (authError) return authError;
@@ -79,7 +79,7 @@ export const fcOnlineHandlers = [
     return HttpResponse.json(fcMaxDivisionFixture);
   }),
 
-  // User Match List
+  // 구단주의 매치 목록
   http.get(`${BASE}/user/match`, ({ request }) => {
     const authError = checkApiKey(request);
     if (authError) return authError;
@@ -95,7 +95,7 @@ export const fcOnlineHandlers = [
     return HttpResponse.json(fcMatchListFixture);
   }),
 
-  // All Match List
+  // 전체 매치 목록 (제공 종료)
   http.get(`${BASE}/match`, ({ request }) => {
     const authError = checkApiKey(request);
     if (authError) return authError;
@@ -110,7 +110,7 @@ export const fcOnlineHandlers = [
     return HttpResponse.json(fcAllMatchListFixture);
   }),
 
-  // Match Detail
+  // 매치 상세 기록
   http.get(`${BASE}/match-detail`, ({ request }) => {
     const authError = checkApiKey(request);
     if (authError) return authError;
@@ -156,8 +156,7 @@ export const fcOnlineHandlers = [
     return HttpResponse.json(fcRankerFixture);
   }),
 
-  // ─── Metadata (static JSON) ─────────────────────────────────────────────
-
+  // 메타데이터 (정적 JSON)
   http.get(`${STATIC}/matchtype.json`, () => {
     return HttpResponse.json(fcMatchTypeMetaFixture);
   }),

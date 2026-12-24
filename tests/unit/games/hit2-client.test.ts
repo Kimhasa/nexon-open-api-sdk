@@ -50,7 +50,7 @@ describe('Hit2Client', () => {
 
   afterEach(() => {
     server.events.removeListener('request:start', onRequest);
-    // fixture(스펙 합성)가 shapes.ts 와 어긋나면 여기서 잡힌다
+    // 스펙으로 합성한 fixture 가 shapes.ts 와 어긋나면 여기서 드러난다
     expect(shapeMismatches).toEqual([]);
   });
 
@@ -63,7 +63,7 @@ describe('Hit2Client', () => {
   });
 
   describe('getOcid', () => {
-    it('GET /hit2/v1/id?character_name — ocid를 반환한다', async () => {
+    it('GET /hit2/v1/id?character_name: ocid를 반환한다', async () => {
       const ocid = await createClient().getOcid('테스트히트');
 
       expect(ocid).toBe(hit2OcidFixture.ocid);
@@ -82,7 +82,7 @@ describe('Hit2Client', () => {
   });
 
   describe('character', () => {
-    it('getBasic — GET /hit2/v1/character/basic?ocid', async () => {
+    it('getBasic: GET /hit2/v1/character/basic?ocid', async () => {
       const result = await createClient().character.getBasic({ ocid: TEST_OCID });
 
       expect(result).toEqual(hit2CharacterBasicFixture);

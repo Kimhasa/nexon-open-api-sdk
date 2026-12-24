@@ -1,10 +1,11 @@
 /**
- * Smoke-test MapleStory Taiwan against Nexon Open API.
+ * MapleStoryTaiwan의 실제 API를 불러 SDK를 검증한다.
  *
- * Set NEXON_MAPLESTORY_TW_API_KEY and MAPLESTORY_TW_CHARACTER in .env.
- * Set MAPLESTORY_TW_GUILD to include guild checks and MAPLESTORY_TW_WORLD
- * to select a world (defaults to 艾麗亞).
- * Run with `yarn tsx scripts/test-maplestory-tw.ts`.
+ * 사용법:
+ *   1. .env 파일에 NEXON_MAPLESTORY_TW_API_KEY, MAPLESTORY_TW_CHARACTER 설정
+ *      (선택) MAPLESTORY_TW_GUILD: 길드 조회까지 확인할 때 쓸 길드명
+ *      (선택) MAPLESTORY_TW_WORLD: 길드가 있는 월드 (기본값: 艾麗亞)
+ *   2. yarn test:maplestory-tw 실행
  */
 import 'dotenv/config';
 import { ok } from 'node:assert/strict';
@@ -144,5 +145,5 @@ if (guildName && worldName) {
   console.log('SKIP guild checks. Set MAPLESTORY_TW_GUILD to include them.');
 }
 
-console.log(`MapleStory Taiwan E2E: ${passed} passed, ${failed} failed`);
+console.log(`MapleStoryTaiwan E2E: ${passed} passed, ${failed} failed`);
 process.exitCode = failed > 0 ? 1 : 0;

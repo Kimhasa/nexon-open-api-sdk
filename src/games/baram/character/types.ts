@@ -1,97 +1,103 @@
-// ─── GET /baram/v1/character/basic ───────────────────────────────────────────
+// GET /baram/v1/character/basic
 
 /**
- * 기본 정보 조회 응답.
+ * 캐릭터 기본 정보. `client.baram.character.getBasic()` 의 응답이다.
  *
- * 버프, 아이템 사용 등으로 적용된 효과 때문에 경험치·레벨이 게임 내 데이터와 다를 수 있습니다.
+ * 버프나 아이템 사용 등으로 적용된 효과 때문에 경험치나 레벨이 게임 내 데이터와 다를 수 있다.
  */
 export interface BaramCharacterBasic {
-  /** 캐릭터 명 */
+  /** 캐릭터 이름 */
   readonly character_name: string;
-  /** 캐릭터 생성 일(시) (UTC0, 예: `"2023-12-14T08:28:35Z"`) */
+  /** 캐릭터 생성 시각 (UTC, 예: `"2023-12-14T08:28:35Z"`) */
   readonly character_date_create: string;
-  /** 캐릭터 생성 타입 명 */
+  /** 캐릭터 생성 타입 이름 */
   readonly character_create_type_name: string;
-  /** 캐릭터 직업 명 */
+  /** 직업 이름 */
   readonly character_class_name: string;
-  /** 캐릭터 국가 명 */
+  /** 국가 이름 */
   readonly character_nation_name: string;
-  /** 캐릭터 성별 */
+  /** 성별 */
   readonly character_gender: string;
-  /** 캐릭터 경험치 */
+  /** 경험치 */
   readonly character_exp: number;
   /** 캐릭터 레벨 */
   readonly character_level: number;
 }
 
-// ─── GET /baram/v1/character/title ───────────────────────────────────────────
+// GET /baram/v1/character/title
 
-/** 보유 칭호 항목 */
+/** 보유 칭호 한 개 */
 export interface BaramTitle {
-  /** 보유 칭호 이름(넥슨 포털의 필드 설명 기준) */
+  /** 칭호 이름. 필드 이름은 `id` 지만 포털 스펙은 칭호 이름으로 설명한다. */
   readonly title_id: string;
-  /** 칭호 만료 일(시) (UTC0) */
-  readonly date_expire: string | null; // 스펙에 nullable 표시는 없으나 만료 없는 칭호는 null일 수 있어 넓게 잡음 (실 API 미검증)
+  /**
+   * 칭호 만료 시각 (UTC, 예: `"2023-12-14T08:28:35Z"`). 만료가 없는 칭호는 null일 수 있다.
+   * 포털 스펙에는 null 표기가 없고, 실제로 null이 오는지는 확인하지 못했다.
+   */
+  readonly date_expire: string | null;
 }
 
-/** 칭호 보유 정보 조회 응답 */
+/** 캐릭터가 보유한 칭호. `client.baram.character.getTitle()` 의 응답이다. */
 export interface BaramCharacterTitle {
-  /** 칭호 정보 */
+  /** 보유 칭호 목록 */
   readonly title: readonly BaramTitle[];
 }
 
-// ─── GET /baram/v1/character/title-equipment ─────────────────────────────────
+// GET /baram/v1/character/title-equipment
 
-/** 장착 칭호 항목 */
+/** 장착 칭호 한 개 */
 export interface BaramTitleEquipment {
-  /** 장착한 칭호 이름(넥슨 포털의 필드 설명 기준) */
+  /** 장착 칭호 이름. 필드 이름은 `id` 지만 포털 스펙은 칭호 이름으로 설명한다. */
   readonly title_id: string;
-  /** 장착 칭호 만료 일(시) (UTC0) */
-  readonly date_expire: string | null; // 스펙에 nullable 표시는 없으나 만료 없는 칭호는 null일 수 있어 넓게 잡음 (실 API 미검증)
+  /**
+   * 장착 칭호 만료 시각 (UTC). 만료가 없는 칭호는 null일 수 있다.
+   * 포털 스펙에는 null 표기가 없고, 실제로 null이 오는지는 확인하지 못했다.
+   */
+  readonly date_expire: string | null;
 }
 
-/** 장착 칭호 정보 조회 응답 */
+/** 캐릭터가 장착한 칭호. `client.baram.character.getTitleEquipment()` 의 응답이다. */
 export interface BaramCharacterTitleEquipment {
-  /** 장착 칭호 정보 */
+  /** 장착 칭호 목록 */
   readonly title_equipment: readonly BaramTitleEquipment[];
 }
 
-// ─── GET /baram/v1/character/item-equipment ──────────────────────────────────
+// GET /baram/v1/character/item-equipment
 
-/** 장착 아이템 항목 */
+/** 장착 슬롯 하나와 그 자리의 아이템 */
 export interface BaramItemEquipment {
-  /** 장착한 아이템 이름(넥슨 포털의 필드 설명 기준). 아이템을 장착하지 않은 슬롯이면 null */
+  /** 장착 아이템 이름. 필드 이름은 `id` 지만 포털 스펙은 아이템 이름으로 설명한다. 빈 슬롯이면 null */
   readonly item_id: string | null;
-  /** 장착 아이템 페이지 슬롯 명 */
+  /** 장착 슬롯 이름 */
   readonly item_equipment_slot_name: string;
 }
 
-/** 장착 아이템 정보 조회 응답 */
+/** 캐릭터가 장착한 아이템. `client.baram.character.getItemEquipment()` 의 응답이다. */
 export interface BaramCharacterItemEquipment {
-  /** 장착 아이템 정보 */
+  /** 슬롯별 장착 아이템 */
   readonly item_equipment: readonly BaramItemEquipment[];
 }
 
-// ─── GET /baram/v1/character/stat ────────────────────────────────────────────
+// GET /baram/v1/character/stat
 
-/** 능력치 항목 */
+/** 능력치 한 개 */
 export interface BaramStat {
-  /** 능력치 명 */
+  /** 능력치 이름 */
   readonly stat_name: string;
-  /** 캐릭터 능력치 값. 문자열로 제공된다. */
+  /** 능력치 값. 숫자가 아닌 문자열로 온다. */
   readonly stat_value: string;
 }
 
-/** 능력치 정보 조회 응답 */
+/** 캐릭터 능력치. `client.baram.character.getStat()` 의 응답이다. */
 export interface BaramCharacterStat {
-  /** 능력치 정보 */
+  /** 능력치 목록 */
   readonly stat: readonly BaramStat[];
 }
 
-// ─── GET /baram/v1/character/guild ───────────────────────────────────────────
+// GET /baram/v1/character/guild
 
-/** 가입한 길드(문파) 정보 조회 응답 */
+/** 캐릭터가 가입한 문파. `client.baram.character.getGuild()` 의 응답이다. */
 export interface BaramCharacterGuild {
-  /** 가입한 문파 이름. SDK 타입은 null을 허용한다. */
+  /** 가입한 문파 이름. 문파에 가입하지 않은 캐릭터는 null일 수 있다. */
   readonly guild_name: string | null;
 }

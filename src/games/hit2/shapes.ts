@@ -1,13 +1,13 @@
-import type { ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { ExpectedKeysOf, ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { Hit2CharacterBasic } from './character/types.js';
 
 /**
- * 히트2 응답 shape descriptors.
+ * 히트2 응답의 최상위 키와 값의 종류.
  *
- * 각 엔드포인트의 top-level 키와 타입을 정의합니다.
- * `responseValidation: true` 시 런타임에서 응답 shape drift를 감지하는 데 사용됩니다.
+ * `responseValidation: true` 로 켜는 응답 검사가 실제 응답과 비교할 기준으로 쓴다.
  */
 
-// ─── ID ─────────────────────────────────────────────────────────────────────
+// 캐릭터 식별자
 
 export const HIT2_OCID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -15,14 +15,15 @@ export const HIT2_OCID_SHAPE: ShapeDescriptor = {
   },
 };
 
-// ─── Character ──────────────────────────────────────────────────────────────
+// 캐릭터
 
 export const HIT2_CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     server_name: 'string',
     character_name: 'string',
     character_date_create: 'string',
-    // 실제 응답은 date_ 가 붙은 이름으로 온다. 포털 스펙의 이름은 와도, 안 와도 경고하지 않는다 (2026-11-24 실측)
+    // 실제 응답은 `date_` 가 붙은 이름으로 오고 포털 스펙의 이름은 오지 않는다 (2026-11-24 실측).
+    // 두 이름 중 한쪽만 와도 경고하지 않도록 네 키를 모두 선택으로 둔다.
     character_date_last_login: 'optional',
     character_date_last_logout: 'optional',
     character_last_login: 'optional',
@@ -30,5 +31,5 @@ export const HIT2_CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
     character_class_group_name: 'string',
     character_class_name: 'string',
     character_level: 'number',
-  },
+  } satisfies ExpectedKeysOf<Hit2CharacterBasic>,
 };

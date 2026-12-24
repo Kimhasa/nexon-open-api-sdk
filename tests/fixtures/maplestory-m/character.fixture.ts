@@ -378,7 +378,7 @@ export const mCharacterSkillEquipmentFixture: MCharacterSkillEquipment = {
         skill_grade: null,
         add_feature_flag: null,
       },
-      // 스펙에 example 이 없어서 아래 문자열 값은 합성값이다
+      // 스펙에 example이 없어 아래 문자열은 합성한 값이다
       {
         skill_mode: 1,
         equipment_skill_set: 1,

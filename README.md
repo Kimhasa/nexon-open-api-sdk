@@ -68,7 +68,7 @@ nexon-open-api는 [NEXON Open API](https://openapi.nexon.com/)를 TypeScript와 
 
 아래 예제에서는 캐릭터명으로 캐릭터 식별자(ocid)를, 구단주 닉네임으로 계정 식별자(ouid)를 조회합니다. 게임에 따라 월드명이나 서버명을 함께 입력합니다.
 
-`NexonClient`를 가져온 뒤 조회할 게임의 API Key를 해당 환경 변수에 설정하고, 해당 예제를 실행합니다.
+조회할 게임의 API Key를 예제에 적힌 환경 변수에 설정하고, 앞의 예제처럼 `NexonClient`를 가져온 파일에서 실행합니다.
 
 #### 메이플스토리M 캐릭터 식별자 조회
 
@@ -110,29 +110,29 @@ const matchIds = await fcOnline.fcOnline.getMatchList({ ouid, matchtype: 50, lim
 <!-- prettier-ignore-start -->
 <table width="100%" cellspacing="0" cellpadding="8" style="table-layout:fixed;width:100%">
 <tr>
-<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/maplestory.png" alt="메이플스토리" height="64"><h4>메이플스토리</h4><sub>캐릭터 스펙·장비·유니온, 랭킹, 스타포스·큐브 기록</sub><br><br><a href="docs/maplestory.md">문서 보기</a><br><br></td>
-<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/maplestory-m.png" alt="메이플스토리M" height="64"><h4>메이플스토리M</h4><sub>캐릭터 스탯·장착 아이템, 길드, 전투력·무릉도장 랭킹</sub><br><br><a href="docs/maplestory-m.md">문서 보기</a><br><br></td>
+<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/maplestory.png" alt="메이플스토리" height="64"><h4>메이플스토리</h4><sub>캐릭터 능력치와 장비, 유니온, 랭킹, 스타포스와 큐브 기록</sub><br><br><a href="docs/maplestory.md">문서 보기</a><br><br></td>
+<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/maplestory-m.png" alt="메이플스토리M" height="64"><h4>메이플스토리M</h4><sub>캐릭터 스탯과 장착 아이템, 길드, 전투력과 무릉도장 랭킹</sub><br><br><a href="docs/maplestory-m.md">문서 보기</a><br><br></td>
 <td align="center" valign="top" width="33%"><br><img src="docs/assets/games/fc-online.png" alt="EA SPORTS FC 온라인" height="64"><h4>EA SPORTS FC 온라인</h4><sub>공식경기 전적, 역대 최고 등급, 선수 이미지</sub><br><br><a href="docs/fc-online.md">문서 보기</a><br><br></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/maplestory-sea.png" alt="MapleStorySEA" height="64"><h4>MapleStorySEA</h4><sub>캐릭터·유니온·길드</sub><br><br><a href="docs/maplestory-sea.md">문서 보기</a><br><br></td>
-<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/maplestory-taiwan.png" alt="MapleStoryTaiwan" height="64"><h4>MapleStoryTaiwan</h4><sub>캐릭터·유니온·길드</sub><br><br><a href="docs/maplestory-tw.md">문서 보기</a><br><br></td>
-<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/first-descendant.png" alt="퍼스트 디센던트" height="64"><h4>퍼스트 디센던트</h4><sub>계승자·무기·모듈 도감, 장착 정보, 리더보드</sub><br><br><a href="docs/first-descendant.md">문서 보기</a><br><br></td>
+<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/maplestory-sea.png" alt="MapleStorySEA" height="64"><h4>MapleStorySEA</h4><sub>캐릭터, 유니온, 길드</sub><br><br><a href="docs/maplestory-sea.md">문서 보기</a><br><br></td>
+<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/maplestory-taiwan.png" alt="MapleStoryTaiwan" height="64"><h4>MapleStoryTaiwan</h4><sub>캐릭터, 유니온, 길드</sub><br><br><a href="docs/maplestory-tw.md">문서 보기</a><br><br></td>
+<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/first-descendant.png" alt="퍼스트 디센던트" height="64"><h4>퍼스트 디센던트</h4><sub>도감(계승자, 무기, 모듈), 장착 정보, 리더보드</sub><br><br><a href="docs/first-descendant.md">문서 보기</a><br><br></td>
 </tr>
 <tr>
 <td align="center" valign="top" width="33%"><br><img src="docs/assets/games/mabinogi.png" alt="마비노기" height="64"><h4>마비노기</h4><sub>경매장 매물과 거래 내역, NPC 상점, 거대한 외침의 뿔피리, 캐릭터 목록, 던전 보상</sub><br><br><a href="docs/mabinogi.md">문서 보기</a><br><br></td>
-<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/mabinogi-heroes.png" alt="마비노기 영웅전" height="64"><h4>마비노기 영웅전</h4><sub>캐릭터 장비·능력치, 거래소 기록, 명예의 전당 랭킹</sub><br><br><a href="docs/mabinogi-heroes.md">문서 보기</a><br><br></td>
-<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/sudden-attack.png" alt="서든어택" height="64"><h4>서든어택</h4><sub>계급·티어, 최근 동향, 매치 기록</sub><br><br><a href="docs/sudden-attack.md">문서 보기</a><br><br></td>
+<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/mabinogi-heroes.png" alt="마비노기 영웅전" height="64"><h4>마비노기 영웅전</h4><sub>캐릭터 장비와 능력치, 거래소 기록, 명예의 전당 랭킹</sub><br><br><a href="docs/mabinogi-heroes.md">문서 보기</a><br><br></td>
+<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/sudden-attack.png" alt="서든어택" height="64"><h4>서든어택</h4><sub>계급과 티어, 최근 동향, 매치 기록</sub><br><br><a href="docs/sudden-attack.md">문서 보기</a><br><br></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/kartrider-rush-plus.png" alt="카트라이더 러쉬플러스" height="64"><h4>카트라이더 러쉬플러스</h4><sub>라이더 기본 정보·장착 칭호, 시즌 알림판</sub><br><br><a href="docs/kartrider.md">문서 보기</a><br><br></td>
-<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/baram-nara.png" alt="바람의나라" height="64"><h4>바람의나라</h4><sub>캐릭터 능력치·장착 아이템·칭호·길드</sub><br><br><a href="docs/baram.md">문서 보기</a><br><br></td>
-<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/baram-yeon.png" alt="바람의나라: 연" height="64"><h4>바람의나라: 연</h4><sub>캐릭터 기본 정보·칭호</sub><br><br><a href="docs/baram-yeon.md">문서 보기</a><br><br></td>
+<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/kartrider-rush-plus.png" alt="카트라이더 러쉬플러스" height="64"><h4>카트라이더 러쉬플러스</h4><sub>라이더 기본 정보와 장착 칭호, 시즌 알림판</sub><br><br><a href="docs/kartrider.md">문서 보기</a><br><br></td>
+<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/baram-nara.png" alt="바람의나라" height="64"><h4>바람의나라</h4><sub>캐릭터 능력치, 장착 아이템, 칭호, 길드</sub><br><br><a href="docs/baram.md">문서 보기</a><br><br></td>
+<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/baram-yeon.png" alt="바람의나라: 연" height="64"><h4>바람의나라: 연</h4><sub>캐릭터 기본 정보와 칭호</sub><br><br><a href="docs/baram-yeon.md">문서 보기</a><br><br></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/v4.png" alt="V4" height="64"><h4>V4</h4><sub>캐릭터 기본 정보·명예</sub><br><br><a href="docs/v4.md">문서 보기</a><br><br></td>
+<td align="center" valign="top" width="33%"><br><img src="docs/assets/games/v4.png" alt="V4" height="64"><h4>V4</h4><sub>캐릭터 기본 정보와 명예</sub><br><br><a href="docs/v4.md">문서 보기</a><br><br></td>
 <td align="center" valign="top" width="33%"><br><img src="docs/assets/games/hit2.png" alt="히트2" height="64"><h4>히트2</h4><sub>캐릭터 기본 정보</sub><br><br><a href="docs/hit2.md">문서 보기</a><br><br></td>
-<td align="center" valign="top" width="33%"><br><h4>NEXON Open API 공지</h4><sub>점검·API 변경 공지</sub><br><br><a href="docs/platform.md">문서 보기</a><br><br></td>
+<td align="center" valign="top" width="33%"><br><h4>NEXON Open API 공지</h4><sub>점검과 API 변경 공지</sub><br><br><a href="docs/platform.md">문서 보기</a><br><br></td>
 </tr>
 </table>
 <!-- prettier-ignore-end -->
@@ -145,7 +145,7 @@ const matchIds = await fcOnline.fcOnline.getMatchList({ ouid, matchtype: 50, lim
 
 | 활용 사례                           | 조회 항목                                    | 문서 및 예제                                                                                                                            |
 | ----------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 환산 계산기                         | 장비·잠재능력 옵션                           | [레시피](docs/recipes/)                                                                                                                 |
+| 환산 계산기                         | 장비 옵션과 잠재능력                         | [레시피](docs/recipes/)                                                                                                                 |
 | 코디 카드                           | 캐릭터 외형 이미지                           | [레시피](docs/recipes/)                                                                                                                 |
 | 디스코드 봇의 `!정보 캐릭터명` 응답 | 캐릭터 기본 정보, 전투력, 유니온 레벨        | [캐릭터 카드 예제](examples/maplestory-character-card.mjs), [디스코드 봇 사용 안내](docs/getting-started.md#6-디스코드-봇에서-사용하기) |
 | 전적 검색                           | 최근 공식경기 기록                           | [EA SPORTS FC 온라인 전적 예제](examples/fconline-recent-matches.mjs)                                                                   |
@@ -154,10 +154,10 @@ const matchIds = await fcOnline.fcOnline.getMatchList({ ouid, matchtype: 50, lim
 
 ## 라이브러리 기능
 
-- 응답 타입을 제공합니다. 2026년 11월 24일 표본에 대해 문서와 실제 응답의 차이를 확인하고 응답 타입을 보정했습니다.
-- 지원하는 입력값 검사를 수행하고, 이름 조회 시 해당 캐릭터나 계정이 없는 경우를 구분합니다.
-- 별도의 런타임 의존성 없이 하나의 패키지에서 14개 게임별 클라이언트를 제공합니다.
-- TypeScript 타입을 지원하는 편집기에서는 `client.`에서 게임과 조회 항목을 자동완성하고 응답 필드와 게임 용어 설명을 확인할 수 있습니다.
+- 응답 타입이 실제 응답을 따릅니다. 2026년 11월 24일에 공개 캐릭터 42명의 응답을 포털 문서와 대조하고, 서로 다른 부분을 타입에 반영했습니다.
+- 빈 이름이나 허용되지 않는 서버명 같은 입력은 요청을 보내기 전에 알려 주고, 이름으로 조회한 캐릭터나 계정이 없는 경우를 따로 구분합니다.
+- 패키지 하나로 14개 게임을 조회할 수 있으며, 별도의 런타임 의존성이 없습니다.
+- TypeScript 타입을 지원하는 편집기에서 `client.`을 입력하면 게임과 조회 항목이 자동완성되고, 응답 필드의 뜻을 게임 용어로 볼 수 있습니다.
 
 API를 직접 호출하는 코드와의 차이는 [조회 코드 비교](docs/why.md#조회-코드-비교)에서 확인할 수 있습니다. 다른 패키지와의 차이는 [다른 라이브러리와 비교](docs/why.md#다른-라이브러리와-비교)를 참고해 주세요.
 
@@ -167,7 +167,7 @@ AI 코딩 도구에 이 라이브러리의 메서드, 응답 필드, 에러 처�
 
 ## 에러 처리
 
-이 라이브러리가 분류하는 에러는 `NexonError` 또는 그 하위 클래스입니다. 에러 유형에 따라 `message`에서 원인과 확인할 항목을 확인할 수 있습니다.
+조회에 실패하면 `NexonError` 또는 그 하위 클래스의 에러가 발생합니다. 에러의 `message`에는 원인과 확인할 항목이 적혀 있습니다.
 
 - 입력한 이름으로 캐릭터 또는 길드를 찾을 수 없음 (`NexonNotFoundError`)
 
@@ -175,7 +175,7 @@ AI 코딩 도구에 이 라이브러리의 메서드, 응답 필드, 에러 처�
 
 - 유효하지 않은 요청 (`NexonBadRequestError`)
 
-  빈 이름, 조회할 수 없는 날짜, 허용되지 않는 서버명·분류 등이 해당합니다. `err.message`를 확인하고 요청 파라미터를 수정합니다.
+  빈 이름, 조회할 수 없는 날짜, 허용되지 않는 서버명이나 분류 등이 해당합니다. `err.message`를 확인하고 요청 파라미터를 수정합니다.
 
 - 요청한 날짜의 데이터 준비 중 (`NexonDataNotReadyError`)
 
@@ -240,13 +240,13 @@ try {
 - `timeoutMs`는 요청별 응답 대기 시간(밀리초)입니다. 대기 시간을 초과하면 에러가 발생합니다.
 - `maxRetries`는 HTTP 429 또는 5xx 응답에 대한 최대 자동 재시도 횟수입니다.
 - 재시도 대기 시간은 `retryBaseDelayMs`(밀리초)를 기준으로 시도마다 두 배로 늘리고 무작위 시간을 더해 최대 30초까지 적용합니다. 응답에 `Retry-After`가 있으면 해당 값을 우선하고, 60초보다 길면 기다리지 않고 바로 에러를 던집니다. 초 단위 숫자와 HTTP 날짜 형식을 모두 읽으며, 읽을 수 없는 값이면 앞에서 계산한 대기 시간을 사용합니다.
-- `debug: true`이면 기본 디버그 로거가 적용되어 요청·응답·재시도를 콘솔에 출력합니다. 요청 URL과 응답 검증 로그의 URL에서는 식별자(ocid 등)를 가립니다.
+- `debug: true`이면 기본 디버그 로거가 적용되어 요청, 응답, 재시도를 콘솔에 출력합니다. 요청 URL과 응답 검증 로그의 URL에서는 식별자(ocid 등)를 가립니다.
 - `responseValidation: true`이면 응답 구조가 정의된 조회의 최상위 필드를 검사합니다. 불일치는 `debug` 또는 `logger.onResponseShapeMismatch`를 통해 확인할 수 있습니다.
 - `logger`로 요청, 응답, 재시도 등의 로그를 처리할 함수를 지정합니다. `debug: true`와 함께 지정하면 `logger`에 넣은 함수가 해당 로그의 기본 디버그 출력을 대신하고, 넣지 않은 로그는 콘솔에 출력합니다.
 
 ## 서비스 공개 안내
 
-API Key는 서버 또는 봇의 Node.js 환경에서 관리합니다. 브라우저에서 실행하는 코드와 GitHub에 공개되지 않도록 관리해 주세요.
+API Key는 서버 또는 봇의 Node.js 환경에서 관리합니다. 브라우저에서 실행되는 코드에 넣거나 GitHub에 올리지 않도록 주의해 주세요.
 
 NEXON Open API의 호출 허용량은 애플리케이션 타입에 따라 다르며, 호출량은 애플리케이션별로 합산됩니다.
 
@@ -271,7 +271,7 @@ Data based on NEXON Open API
 
 ### 가이드 및 예제
 
-- [시작 가이드](docs/getting-started.md)에서 설치, API Key 발급, 첫 실행, 디스코드 봇, CommonJS·TypeScript 사용 방법을 안내합니다.
+- [시작 가이드](docs/getting-started.md)에서 설치, API Key 발급, 첫 실행, 디스코드 봇, CommonJS와 TypeScript 사용 방법을 안내합니다.
 - [라이브러리 기능 및 비교](docs/why.md)에서 직접 호출하는 코드와의 비교, NEXON Open API AI 에이전트 가이드 대응표, 다른 라이브러리와의 비교를 확인할 수 있습니다.
 - [서비스 공개 체크리스트](docs/service-checklist.md)에서 API Key 관리, 호출 허용량, 캐시, 출처 표기 항목을 확인할 수 있습니다.
 - [레시피](docs/recipes/)에서 환산 계산기용 장비 옵션을 조회하거나 코디 카드를 만드는 방법을 확인할 수 있습니다.
@@ -284,23 +284,23 @@ Data based on NEXON Open API
 
 아래 클라이언트 이름을 `client.` 뒤에 붙여 사용합니다. 게임 이름을 선택하면 문서를 열 수 있습니다.
 
-| 게임과 클라이언트                                                  | 주요 조회 항목                                                         |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| [메이플스토리](docs/maplestory.md)<br />`maplestory`               | 장비·심볼·HEXA 매트릭스, 유니온 공격대, 길드, 랭킹, 스타포스·큐브 기록 |
-| [메이플스토리M](docs/maplestory-m.md)<br />`maplestorym`           | 장착 아이템·쥬얼, 유니온, 길드, 전투력·무릉도장 랭킹                   |
-| [MapleStorySEA](docs/maplestory-sea.md)<br />`maplestorySEA`       | 캐릭터, 유니온, 길드                                                   |
-| [MapleStoryTaiwan](docs/maplestory-tw.md)<br />`maplestoryTW`      | 캐릭터, 유니온, 길드                                                   |
-| [EA SPORTS FC 온라인](docs/fc-online.md)<br />`fcOnline`           | 매치 기록, 역대 최고 등급, 거래 기록, 랭커 선수 스탯, 선수 이미지      |
-| [퍼스트 디센던트](docs/first-descendant.md)<br />`firstDescendant` | 계승자, 무기, 반응로, 외장 부품, 모듈 추천, 보이드 요격전 리더보드     |
-| [마비노기 영웅전](docs/mabinogi-heroes.md)<br />`mabinogiHeroes`   | 장착 아이템, 타이틀·문양, 인챈트, 거래소, 명예의 전당                  |
-| [서든어택](docs/sudden-attack.md)<br />`suddenAttack`              | 계급, 티어, 최근 동향, 매치 기록                                       |
-| [카트라이더 러쉬플러스](docs/kartrider.md)<br />`kartrider`        | 라이더 정보, 장착 칭호, 공지·시즌 알림판                               |
-| [바람의나라](docs/baram.md)<br />`baram`                           | 능력치, 장착 아이템, 칭호, 길드                                        |
-| [마비노기](docs/mabinogi.md)<br />`mabinogi`                       | 경매장, NPC 상점, 거대한 외침의 뿔피리, 캐릭터 목록, 던전 보상         |
-| [바람의나라: 연](docs/baram-yeon.md)<br />`baramYeon`              | 기본 정보, 칭호                                                        |
-| [V4](docs/v4.md)<br />`v4`                                         | 기본 정보, 명예                                                        |
-| [히트2](docs/hit2.md)<br />`hit2`                                  | 기본 정보                                                              |
-| [NEXON Open API 공지](docs/platform.md)<br />`platform`            | 점검·API 변경 공지                                                     |
+| 게임과 클라이언트                                                  | 주요 조회 항목                                                             |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| [메이플스토리](docs/maplestory.md)<br />`maplestory`               | 장비, 심볼, HEXA 매트릭스, 유니온 공격대, 길드, 랭킹, 스타포스와 큐브 기록 |
+| [메이플스토리M](docs/maplestory-m.md)<br />`maplestorym`           | 장착 아이템과 쥬얼, 유니온, 길드, 전투력과 무릉도장 랭킹                   |
+| [MapleStorySEA](docs/maplestory-sea.md)<br />`maplestorySEA`       | 캐릭터, 유니온, 길드                                                       |
+| [MapleStoryTaiwan](docs/maplestory-tw.md)<br />`maplestoryTW`      | 캐릭터, 유니온, 길드                                                       |
+| [EA SPORTS FC 온라인](docs/fc-online.md)<br />`fcOnline`           | 매치 기록, 역대 최고 등급, 거래 기록, 랭커 선수 스탯, 선수 이미지          |
+| [퍼스트 디센던트](docs/first-descendant.md)<br />`firstDescendant` | 계승자, 무기, 반응로, 외장 부품, 모듈 추천, 보이드 요격전 리더보드         |
+| [마비노기 영웅전](docs/mabinogi-heroes.md)<br />`mabinogiHeroes`   | 장착 아이템, 타이틀과 문양, 인챈트, 거래소, 명예의 전당                    |
+| [서든어택](docs/sudden-attack.md)<br />`suddenAttack`              | 계급, 티어, 최근 동향, 매치 기록                                           |
+| [카트라이더 러쉬플러스](docs/kartrider.md)<br />`kartrider`        | 라이더 정보, 장착 칭호, 공지와 시즌 알림판                                 |
+| [바람의나라](docs/baram.md)<br />`baram`                           | 능력치, 장착 아이템, 칭호, 길드                                            |
+| [마비노기](docs/mabinogi.md)<br />`mabinogi`                       | 경매장, NPC 상점, 거대한 외침의 뿔피리, 캐릭터 목록, 던전 보상             |
+| [바람의나라: 연](docs/baram-yeon.md)<br />`baramYeon`              | 기본 정보, 칭호                                                            |
+| [V4](docs/v4.md)<br />`v4`                                         | 기본 정보, 명예                                                            |
+| [히트2](docs/hit2.md)<br />`hit2`                                  | 기본 정보                                                                  |
+| [NEXON Open API 공지](docs/platform.md)<br />`platform`            | 점검과 API 변경 공지                                                       |
 
 `client.maplestorym`의 마지막 `m`은 소문자입니다.
 
@@ -361,7 +361,7 @@ console.log(basic.character_level);
 
 ## 문의 및 제보
 
-라이브러리의 오류나 개선 사항은 [GitHub 이슈](https://github.com/Kimhasa/nexon-open-api-sdk/issues)에 남겨 주세요. 오류를 제보할 때는 API Key와 실제 캐릭터·계정 이름을 제외하고 라이브러리 버전, 재현 방법, 오류 메시지를 함께 적어 주세요.
+라이브러리의 오류나 개선 사항은 [GitHub 이슈](https://github.com/Kimhasa/nexon-open-api-sdk/issues)에 남겨 주세요. 오류를 제보할 때는 API Key와 실제 캐릭터명, 계정 닉네임을 제외하고 라이브러리 버전, 재현 방법, 오류 메시지를 함께 적어 주세요.
 
 개발 환경과 기여 절차는 [기여 가이드](CONTRIBUTING.md)에서 확인할 수 있습니다.
 
@@ -380,4 +380,4 @@ API를 사용하려면 [NEXON Open API 이용약관](https://openapi.nexon.com/k
 
 이 라이브러리의 소스 코드는 [MIT 라이선스](LICENSE)를 따릅니다.
 
-API를 통해 제공되는 데이터의 저작권 등 권리는 넥슨 또는 해당 제3자에게 있습니다. 데이터의 무단 복제·재배포와 넥슨의 승낙 없는 영리 목적 이용은 [NEXON Open API 이용약관](https://openapi.nexon.com/ko/support/terms/)에 따라 제한됩니다.
+API를 통해 제공되는 데이터의 저작권 등 권리는 넥슨 또는 해당 제3자에게 있습니다. 데이터를 무단으로 복제하거나 재배포하는 행위와 넥슨의 승낙 없이 영리 목적으로 이용하는 행위는 [NEXON Open API 이용약관](https://openapi.nexon.com/ko/support/terms/)에 따라 제한됩니다.

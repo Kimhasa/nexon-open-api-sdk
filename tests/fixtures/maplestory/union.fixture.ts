@@ -26,7 +26,7 @@ export const unionAfterArtifactPointRetiredFixture: Union = {
   union_artifact_point: null,
 };
 
-/** GET /maplestory/v1/user/union-raider — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/user/union-raider 응답. 포털 스펙 스키마로 합성했다. */
 export const unionRaiderFixture: UnionRaider = {
   date: '2023-12-21T00:00+09:00',
   union_raider_stat: ['공격력 +10'],
@@ -207,7 +207,7 @@ const unionArtifactPresetFixture: UnionArtifactPreset = {
   union_artifact_remain_ap: 1,
 };
 
-/** GET /maplestory/v1/user/union-artifact — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/user/union-artifact 응답. 포털 스펙 스키마로 합성했다. */
 export const unionArtifactFixture: UnionArtifact = {
   date: '2023-12-21T00:00+09:00',
   union_artifact_effect: [
@@ -268,7 +268,7 @@ export const unionArtifactNoRemainApFixture: UnionArtifact = {
   union_artifact_remain_ap: null,
 };
 
-/** GET /maplestory/v1/user/union-champion — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/user/union-champion 응답. 포털 스펙 스키마로 합성했다. */
 export const unionChampionFixture: UnionChampion = {
   date: '2023-12-21T00:00+09:00',
   union_champion: [

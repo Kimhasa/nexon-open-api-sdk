@@ -8,7 +8,7 @@ import type {
   FcSeasonMeta,
 } from '../../../src/games/fc-online/metadata/types.js';
 
-// Samples from the public static JSON endpoints.
+// API Key 없이 받은 정적 메타데이터의 실제 응답 일부다.
 
 export const fcSpidMetaFixture: FcSpidMeta[] = [
   {
@@ -75,7 +75,7 @@ export const fcClassMetaFixture: FcClassMeta[] = [
   },
 ];
 
-// The live response uses seasonid as a string.
+// 실제 응답은 스펙의 seasonId(정수) 대신 seasonid(문자열)로 온다.
 export const fcSeasonMetaWireFixture = [
   { matchtype: 50, seasonid: '202606' },
   { matchtype: 52, seasonid: '202606' },

@@ -1,6 +1,6 @@
 /**
- * 마비노기 실제 API Key로 SDK를 검증한다.
- * .env에 NEXON_MABINOGI_API_KEY를 설정하고 `yarn tsx scripts/test-mabinogi.ts`를 실행한다.
+ * 마비노기의 실제 API를 불러 SDK를 검증한다.
+ * .env에 NEXON_MABINOGI_API_KEY를 설정하고 `yarn test:mabinogi`를 실행한다.
  *
  * 캐릭터 목록과 던전 보상은 API Key를 발급한 넥슨 계정의 캐릭터만 조회된다.
  * 그 계정에 마비노기 캐릭터가 없으면 던전 보상 확인은 건너뛴다.
@@ -12,7 +12,7 @@ import type { MabinogiOCID } from '../src/index.js';
 
 const apiKey = process.env['NEXON_MABINOGI_API_KEY'];
 if (!apiKey) {
-  console.error('.env에 NEXON_MABINOGI_API_KEY를 설정하세요.');
+  console.error('.env에 NEXON_MABINOGI_API_KEY를 설정해 주세요.');
   process.exit(1);
 }
 
@@ -141,7 +141,7 @@ if (ocid) {
   });
 } else {
   console.log(
-    '  ⏭️  character.getList 로 얻은 캐릭터가 없어 dungeon.listRewards, dungeon.listSharedRewards 생략',
+    '  ⏭️  character.getList로 얻은 캐릭터가 없어 dungeon.listRewards, dungeon.listSharedRewards 생략',
   );
 }
 

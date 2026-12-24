@@ -22,7 +22,7 @@ import type {
   SEACashItemEquipmentItem,
 } from '../../../src/games/maplestory-sea/character/types.js';
 
-// Synthetic responses based on the portal schemas and examples.
+// 포털 스펙의 스키마와 example로 합성한 응답이다.
 
 const equipment = {
   item_equipment_part: 'item equipment part',

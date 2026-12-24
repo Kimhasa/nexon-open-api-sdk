@@ -1,8 +1,8 @@
 /**
- * 넥슨 Open API 포털 스펙 수집 공용 모듈.
+ * NEXON Open API 포털에서 스펙을 수집하는 공용 모듈이다.
  *
- * `specs:fetch`(저장)와 `specs:check`(비교)가 같은 수집 코드를 써야
- * "fetch 직후 check = 변경 0"이 구조적으로 보장되므로 한 곳에 둔다.
+ * `specs:fetch`(저장)와 `specs:check`(비교)가 같은 코드로 수집해야
+ * 저장한 직후의 비교에서 변경이 0건으로 나오므로 한곳에 둔다.
  *
  * 포털 구조:
  * - `GET /ko/game/{slug}/` HTML의 `<script id="__NEXT_DATA__">` JSON
@@ -17,14 +17,14 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseDocument } from 'yaml';
 
-// ─── Paths ───────────────────────────────────────────────────────────
+// 저장소 경로
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(HERE, '..', '..');
 export const SPECS_DIR = resolve(REPO_ROOT, 'specs', 'openapi');
 export const MANIFEST_PATH = resolve(SPECS_DIR, 'index.json');
 
-// ─── Manifest types ──────────────────────────────────────────────────
+// manifest(index.json) 타입
 
 export interface ManifestOperation {
   readonly method: string;
@@ -44,7 +44,7 @@ export interface ManifestCategory {
   readonly fileUrl: string;
   /** 파일명의 `script{YYYYMMDDHHMMSS}`. 포털이 값을 주지 않은 파일은 `00000000000000` */
   readonly timestamp: string | null;
-  /** 저장한 YAML 원문 바이트의 SHA-256. 타임스탬프가 없는 파일의 변경 감지용 */
+  /** 저장한 YAML 원문 바이트의 SHA-256. 타임스탬프가 없는 파일이 바뀌었는지 알아내는 데 쓴다 */
   readonly sha256: string;
   readonly servers: readonly string[];
   readonly operations: readonly ManifestOperation[];
@@ -72,12 +72,12 @@ export interface CollectResult {
   readonly files: ReadonlyMap<string, Buffer>;
 }
 
-/** 수집(네트워크·파싱) 실패. "변경 감지"와 구분하기 위한 전용 에러. */
+/** 네트워크나 파싱 문제로 수집하지 못했을 때 던진다. 포털이 실제로 바뀐 경우와 구분하려고 따로 둔다. */
 export class CollectError extends Error {
   override readonly name = 'CollectError';
 }
 
-// ─── Constants ───────────────────────────────────────────────────────
+// 포털 주소와 요청 설정
 
 export const PORTAL_ORIGIN = 'https://openapi.nexon.com';
 const USER_AGENT = 'nexon-open-api-specs-fetch/1.0';
@@ -97,7 +97,7 @@ export function portalGameUrl(slug: string, categoryId?: number): string {
   return categoryId === undefined ? base : `${base}?id=${categoryId}`;
 }
 
-// ─── Type guards ─────────────────────────────────────────────────────
+// 값 판별
 
 type JsonObject = Record<string, unknown>;
 
@@ -113,7 +113,7 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-// ─── HTTP ────────────────────────────────────────────────────────────
+// HTTP 요청
 
 function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
@@ -143,7 +143,7 @@ export async function fetchBytes(url: string): Promise<Buffer> {
   throw new CollectError(`요청 실패: ${url} (${lastError})`);
 }
 
-// ─── Portal page parsing ─────────────────────────────────────────────
+// 포털 페이지 해석
 
 interface PortalGame {
   readonly slug: string;
@@ -228,7 +228,7 @@ function parseCategories(raw: unknown, url: string): PortalCategory[] {
   });
 }
 
-/** 유효한 게임 페이지가 아니면(= 모르는 slug) null */
+/** 포털이 모르는 slug라 게임 페이지가 열리지 않으면 null을 돌려준다. */
 async function fetchGamePage(slug: string): Promise<PortalPage | null> {
   const url = portalGameUrl(slug);
   const data = parseNextData((await fetchBytes(url)).toString('utf8'), url);
@@ -245,7 +245,7 @@ async function fetchGamePage(slug: string): Promise<PortalPage | null> {
   };
 }
 
-// ─── OpenAPI YAML parsing ────────────────────────────────────────────
+// OpenAPI YAML 해석
 
 interface ParsedSpec {
   readonly servers: string[];
@@ -297,7 +297,7 @@ function parseSpec(bytes: Buffer, label: string): ParsedSpec {
   return { servers, operations };
 }
 
-// ─── Collect ─────────────────────────────────────────────────────────
+// 수집
 
 function languageRank(code: string): number {
   const index = LANGUAGE_PRIORITY.indexOf(code);
@@ -319,8 +319,8 @@ export interface CollectOptions {
 /**
  * 포털의 현재 상태를 통째로 수집한다. 디스크에는 아무것도 쓰지 않는다.
  *
- * @throws {CollectError} 네트워크·파싱 실패, 또는 포털 구조가 예상과 다를 때.
- *   일부만 수집된 결과를 돌려주지 않는다 — 부분 결과는 "삭제"로 오판되기 때문이다.
+ * @throws {CollectError} 네트워크나 파싱 문제가 있거나 포털 구조가 예상과 다를 때.
+ *   일부만 수집한 결과는 나머지가 삭제된 것으로 오판되므로 돌려주지 않는다.
  */
 export async function collectPortal(options: CollectOptions = {}): Promise<CollectResult> {
   const log = options.log ?? ((): void => {});
@@ -338,7 +338,7 @@ export async function collectPortal(options: CollectOptions = {}): Promise<Colle
   if (portalGames === null) {
     throw new CollectError(
       `게임 목록을 얻지 못했습니다. 시도한 slug(${seeds.join(', ')})가 모두 게임 페이지가 아닙니다. ` +
-        `포털 구조가 바뀌었는지 ${PORTAL_ORIGIN}/ko/game/ 에서 확인하세요.`,
+        `포털 구조가 바뀌었는지 ${PORTAL_ORIGIN}/ko/game/ 에서 확인해 주세요.`,
     );
   }
 
@@ -394,7 +394,7 @@ function pickGame(game: PortalGame): Omit<ManifestGame, 'external' | 'categories
   return { slug: game.slug, name: game.name, nameEng: game.nameEng, externalUrl: game.externalUrl };
 }
 
-// ─── Manifest IO ─────────────────────────────────────────────────────
+// manifest 읽기와 쓰기
 
 /** 객체 키를 재귀적으로 정렬한다. 배열 순서는 수집 단계에서 이미 정렬했으므로 건드리지 않는다. */
 function sortKeys(value: unknown): unknown {
@@ -405,7 +405,7 @@ function sortKeys(value: unknown): unknown {
   return sorted;
 }
 
-/** 같은 포털 상태면 항상 같은 바이트가 나오도록 직렬화한다 (수집 시각 등 가변 값 없음). */
+/** 포털 상태가 같으면 항상 같은 바이트가 나오도록 직렬화한다. 수집 시각처럼 매번 바뀌는 값은 넣지 않는다. */
 export function serializeManifest(manifest: Manifest): string {
   return `${JSON.stringify(sortKeys(manifest), null, 2)}\n`;
 }
@@ -422,12 +422,12 @@ export function readManifest(path: string = MANIFEST_PATH): Manifest {
   } catch (error: unknown) {
     throw new Error(
       `manifest를 읽지 못했습니다: ${path} (${errorMessage(error)}). ` +
-        '`yarn specs:fetch`를 실행해 specs/openapi/index.json을 생성하세요.',
+        '`yarn specs:fetch`를 실행해 specs/openapi/index.json을 만들어 주세요.',
     );
   }
   if (!isObject(parsed) || parsed['schemaVersion'] !== 1 || !Array.isArray(parsed['games'])) {
     throw new Error(
-      `manifest 형식이 예상과 다릅니다: ${path}. \`yarn specs:fetch\`로 다시 생성하세요.`,
+      `manifest 형식이 예상과 다릅니다: ${path}. \`yarn specs:fetch\`로 다시 만들어 주세요.`,
     );
   }
   // 스크립트가 직접 쓴 파일이므로 최상위 형태만 확인하고 내부 구조는 신뢰한다

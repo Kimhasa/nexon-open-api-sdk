@@ -1,11 +1,11 @@
 /**
- * `yarn specs:fetch` — 넥슨 Open API 포털의 OpenAPI YAML을 `specs/openapi/`로 내려받는다.
+ * NEXON Open API 포털의 OpenAPI YAML을 `specs/openapi/`로 내려받는다 (`yarn specs:fetch`).
  *
- * - `specs/openapi/{slug}/{categoryId}.yaml` : 포털 원문 바이트 그대로
- * - `specs/openapi/index.json`               : manifest (게임·카테고리·오퍼레이션 목록)
+ * - `specs/openapi/{slug}/{categoryId}.yaml`: 포털 원문 바이트 그대로
+ * - `specs/openapi/index.json`: manifest (게임, 카테고리, 오퍼레이션 목록)
  *
- * 수집이 전부 성공한 뒤에만 디스크를 건드린다. 네트워크·파싱 실패 시 기존 파일은 그대로 두고
- * exit 1로 끝난다. 포털이 변하지 않았으면 재실행해도 git diff가 없다.
+ * 전부 수집한 뒤에만 디스크를 건드린다. 네트워크나 파싱 문제가 생기면 기존 파일을 그대로 두고
+ * exit 1로 끝난다. 포털이 바뀌지 않았으면 다시 실행해도 git diff가 없다.
  */
 
 import {
@@ -55,7 +55,7 @@ function writeIfChanged(path: string, content: Buffer, summary: WriteSummary): v
   summary.written++;
 }
 
-/** 포털에서 사라진 카테고리·게임의 YAML을 지운다. 수집 성공 후에만 호출한다. */
+/** 포털에서 사라진 카테고리와 게임의 YAML을 지운다. 수집에 성공한 뒤에만 호출한다. */
 function removeStale(expected: ReadonlySet<string>, summary: WriteSummary): void {
   if (!existsSync(SPECS_DIR)) return;
   for (const entry of readdirSync(SPECS_DIR, { withFileTypes: true })) {
@@ -72,7 +72,7 @@ function removeStale(expected: ReadonlySet<string>, summary: WriteSummary): void
 }
 
 async function main(): Promise<void> {
-  console.log('넥슨 Open API 포털 스펙 수집 시작');
+  console.log('NEXON Open API 포털 스펙 수집 시작');
   const { manifest, files } = await collectPortal({
     seedSlugs: knownSlugs(),
     log: (message) => console.log(`  ${message}`),
@@ -91,14 +91,14 @@ async function main(): Promise<void> {
   console.log(
     `완료: 게임 ${internal.length}개(+외부 ${manifest.games.length - internal.length}개), ` +
       `YAML ${files.size}개, 오퍼레이션 ${operations}개 ` +
-      `— 변경 ${summary.written}, 동일 ${summary.unchanged}, 삭제 ${summary.removed}`,
+      `(변경 ${summary.written}, 동일 ${summary.unchanged}, 삭제 ${summary.removed})`,
   );
 }
 
 main().catch((error: unknown) => {
   if (error instanceof CollectError) {
     console.error(
-      `수집 실패 — 기존 specs/openapi/ 파일은 건드리지 않았습니다.\n  ${error.message}`,
+      `수집에 실패했습니다. 기존 specs/openapi/ 파일은 건드리지 않았습니다.\n  ${error.message}`,
     );
   } else {
     console.error('예상하지 못한 오류:', error);

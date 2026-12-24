@@ -60,7 +60,7 @@ describe('KartriderClient', () => {
 
   afterEach(() => {
     server.events.removeListener('request:start', onRequest);
-    // fixture(스펙 합성)가 shapes.ts 와 어긋나면 여기서 잡힌다
+    // 스펙으로 합성한 fixture 가 shapes.ts 와 어긋나면 여기서 드러난다
     expect(shapeMismatches).toEqual([]);
   });
 
@@ -75,7 +75,7 @@ describe('KartriderClient', () => {
   });
 
   describe('getOuidInfo', () => {
-    it('GET /kartrush/v1/id?racer_name — 계정 식별자 정보를 반환한다', async () => {
+    it('GET /kartrush/v1/id?racer_name: 계정 식별자 정보를 반환한다', async () => {
       const result = await createClient().getOuidInfo('테스트라이더');
 
       expect(result).toEqual(kartriderOuidLookupFixture);
@@ -98,14 +98,14 @@ describe('KartriderClient', () => {
   });
 
   describe('user', () => {
-    it('getBasic — GET /kartrush/v1/user/basic?ouid', async () => {
+    it('getBasic: GET /kartrush/v1/user/basic?ouid', async () => {
       const result = await createClient().user.getBasic({ ouid: TEST_OUID });
 
       expect(result).toEqual(kartriderUserBasicFixture);
       expectRequest('/kartrush/v1/user/basic', { ouid: TEST_OUID });
     });
 
-    it('getTitleEquipment — GET /kartrush/v1/user/title-equipment?ouid', async () => {
+    it('getTitleEquipment: GET /kartrush/v1/user/title-equipment?ouid', async () => {
       const result = await createClient().user.getTitleEquipment({ ouid: TEST_OUID });
 
       expect(result).toEqual(kartriderUserTitleEquipmentFixture);
@@ -125,42 +125,42 @@ describe('KartriderClient', () => {
   });
 
   describe('notice', () => {
-    it('getList — GET /kartrush/v1/notice', async () => {
+    it('getList: GET /kartrush/v1/notice', async () => {
       const result = await createClient().notice.getList();
 
       expect(result).toEqual(kartriderNoticeListFixture);
       expectRequest('/kartrush/v1/notice');
     });
 
-    it('getDetail — GET /kartrush/v1/notice/detail?notice_id', async () => {
+    it('getDetail: GET /kartrush/v1/notice/detail?notice_id', async () => {
       const result = await createClient().notice.getDetail(1001);
 
       expect(result).toEqual(kartriderNoticeDetailFixture);
       expectRequest('/kartrush/v1/notice/detail', { notice_id: '1001' });
     });
 
-    it('getSeasonList — GET /kartrush/v1/notice-season', async () => {
+    it('getSeasonList: GET /kartrush/v1/notice-season', async () => {
       const result = await createClient().notice.getSeasonList();
 
       expect(result).toEqual(kartriderSeasonNoticeListFixture);
       expectRequest('/kartrush/v1/notice-season');
     });
 
-    it('getSeasonDetail — GET /kartrush/v1/notice-season/detail?notice_id', async () => {
+    it('getSeasonDetail: GET /kartrush/v1/notice-season/detail?notice_id', async () => {
       const result = await createClient().notice.getSeasonDetail(2001);
 
       expect(result).toEqual(kartriderSeasonNoticeDetailFixture);
       expectRequest('/kartrush/v1/notice-season/detail', { notice_id: '2001' });
     });
 
-    it('getEventList — GET /kartrush/v1/notice-event', async () => {
+    it('getEventList: GET /kartrush/v1/notice-event', async () => {
       const result = await createClient().notice.getEventList();
 
       expect(result).toEqual(kartriderEventNoticeListFixture);
       expectRequest('/kartrush/v1/notice-event');
     });
 
-    it('getEventDetail — GET /kartrush/v1/notice-event/detail?notice_id', async () => {
+    it('getEventDetail: GET /kartrush/v1/notice-event/detail?notice_id', async () => {
       const result = await createClient().notice.getEventDetail(3001);
 
       expect(result).toEqual(kartriderEventNoticeDetailFixture);

@@ -1,5 +1,5 @@
 /**
- * MapleStory SEA 실제 API 키로 SDK를 검증하는 스크립트.
+ * MapleStorySEA의 실제 API를 불러 SDK를 검증한다.
  *
  * 사용법:
  *   1. .env 파일에 NEXON_MAPLESTORY_SEA_API_KEY, MAPLESTORY_SEA_CHARACTER 설정
@@ -13,7 +13,7 @@ const apiKey = process.env['NEXON_MAPLESTORY_SEA_API_KEY'];
 const characterName = process.env['MAPLESTORY_SEA_CHARACTER'];
 if (!apiKey || !characterName) {
   console.error(
-    '❌ .env 파일에 NEXON_MAPLESTORY_SEA_API_KEY, MAPLESTORY_SEA_CHARACTER 를 설정해주세요.',
+    '❌ .env 파일에 NEXON_MAPLESTORY_SEA_API_KEY, MAPLESTORY_SEA_CHARACTER를 설정해 주세요.',
   );
   process.exit(1);
 }
@@ -41,7 +41,7 @@ async function test(name: string, fn: () => Promise<void>): Promise<void> {
   }
 }
 
-// ─── 1. OCID ─────────────────────────────────────────────────────────────────
+// 식별자(ocid)
 console.log('\n📋 OCID');
 
 let ocid: OCID | undefined;
@@ -49,11 +49,11 @@ let ocid: OCID | undefined;
 await test('getOcid', async () => {
   const result = await client.maplestorySEA.getOcid(characterName);
   ocid = result;
-  if (!ocid) throw new Error('ocid가 비어있음');
+  if (!ocid) throw new Error('ocid가 비어 있음');
   console.log(`    ocid: ${maskIdentifier(ocid)}`);
 });
 
-// ─── 2. Character ────────────────────────────────────────────────────────────
+// 캐릭터
 if (ocid) {
   console.log('\n📋 Character API');
 
@@ -129,7 +129,7 @@ if (ocid) {
 
   await test('character.getAndroidEquipment', async () => {
     const r = await client.maplestorySEA.character.getAndroidEquipment({ ocid: ocid! });
-    // android_name can be null if no android equipped
+    // 안드로이드를 장착하지 않으면 android_name이 null이라 date로 확인한다
     if (r.date === undefined) throw new Error('date 없음');
   });
 
@@ -173,7 +173,7 @@ if (ocid) {
     if (r.date === undefined) throw new Error('date 없음');
   });
 
-  // ─── 3. Union ────────────────────────────────────────────────────────────────
+  // 유니온
   console.log('\n📋 Union API');
 
   await test('union.getUnion', async () => {
@@ -197,7 +197,7 @@ if (ocid) {
   });
 }
 
-// ─── 4. Guild ──────────────────────────────────────────────────────────────────
+// 길드
 const guildName = process.env['MAPLESTORY_SEA_GUILD'];
 const worldName = process.env['MAPLESTORY_SEA_WORLD'] ?? 'Aquila';
 
@@ -208,7 +208,7 @@ if (guildName) {
 
   await test('guild.getId', async () => {
     guildId = await client.maplestorySEA.guild.getId(guildName, worldName);
-    if (!guildId) throw new Error('guildId가 비어있음');
+    if (!guildId) throw new Error('guildId가 비어 있음');
     console.log(`    guildId: ${maskIdentifier(guildId)}`);
   });
 
@@ -220,12 +220,12 @@ if (guildName) {
     });
   }
 } else {
-  console.log('\n⏭️  Guild API — MAPLESTORY_SEA_GUILD 미설정, 스킵');
+  console.log('\n⏭️  MAPLESTORY_SEA_GUILD가 없어 Guild API 생략');
 }
 
-// ─── Summary ─────────────────────────────────────────────────────────────────
-console.log(`\n${'═'.repeat(60)}`);
-console.log(`  MapleStory SEA E2E: ${passed} passed, ${failed} failed (total ${passed + failed})`);
-console.log(`${'═'.repeat(60)}\n`);
+// 결과
+console.log(`\n${'='.repeat(60)}`);
+console.log(`  MapleStorySEA E2E: ${passed} passed, ${failed} failed (total ${passed + failed})`);
+console.log(`${'='.repeat(60)}\n`);
 
 process.exit(failed > 0 ? 1 : 0);

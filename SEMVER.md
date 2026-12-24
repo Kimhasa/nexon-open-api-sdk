@@ -35,7 +35,7 @@
 
 ### 넥슨이 응답 필드를 추가한 경우
 
-→ **MINOR**: SDK 타입에 optional 필드로 추가. 기존 코드는 영향 없음.
+→ **MINOR**: SDK 타입에 optional 필드로 추가합니다. 기존 코드는 그대로 동작합니다.
 
 ```ts
 // before
@@ -54,19 +54,19 @@ interface CharacterBasic {
 
 ### 넥슨이 응답 필드를 삭제한 경우
 
-→ **MINOR**: 해당 필드를 `@deprecated` + optional로 변경. 런타임 경고는 삭제된 필드가 응답에 아직 올 때만 알리는 용도로, 필요할 때만 추가 (예: 메이플스토리M V코어의 `slot_id`).
-→ **다음 MAJOR**: deprecated 필드를 타입에서 제거.
+→ **MINOR**: 해당 필드에 `@deprecated` 를 붙이고 optional로 바꿉니다. 삭제된 필드가 응답에 아직 올 때는 필요에 따라 런타임 경고를 추가합니다 (예: 메이플스토리M V코어의 `slot_id`).
+→ **다음 MAJOR**: deprecated 필드를 타입에서 제거합니다.
 
 제거를 예고했지만 포털 스펙에 아직 남아 있는 필드(예: MapleStoryTaiwan 캐시 장비 `skills`)는 응답에 계속 오므로 `@deprecated` 만 붙입니다. optional로 바꾸거나 런타임 경고를 넣지 않습니다.
 
 ```ts
-// Phase 1 (MINOR) — deprecated 표시
+// 1단계 (MINOR): deprecated 표시
 interface CharacterBasic {
   /** @deprecated 넥슨 API에서 제거됨 (v0.3.0). 다음 major 버전에서 삭제 예정. */
   removed_field?: string;
 }
 
-// Phase 2 (MAJOR) — 타입에서 삭제
+// 2단계 (MAJOR): 타입에서 삭제
 interface CharacterBasic {
   // removed_field 삭제
 }
@@ -74,21 +74,21 @@ interface CharacterBasic {
 
 ### 넥슨이 필드 타입을 변경한 경우
 
-→ **MAJOR**: SDK 타입 변경이 불가피한 경우.
-→ **MINOR**: 타입을 확장(widening)할 수 있는 경우 (예: `number` → `number | string`).
+→ **MAJOR**: SDK 타입을 바꿀 수밖에 없는 경우입니다.
+→ **MINOR**: 타입을 확장(widening)할 수 있는 경우입니다 (예: `number` → `number | string`).
 
 ### 넥슨이 엔드포인트를 삭제한 경우
 
-→ **MINOR**: 해당 메서드에 `@deprecated` 표시 + 런타임 경고.
-→ **다음 MAJOR**: 메서드 제거.
+→ **MINOR**: 해당 메서드에 `@deprecated` 를 붙이고 런타임 경고를 추가합니다.
+→ **다음 MAJOR**: 메서드를 제거합니다.
 
 ## 검증 주기
 
-- 각 게임의 API는 `getApiMetadata(gameId).lastVerifiedAt`로 마지막 검증 일자 추적
-- `responseValidation: true` 옵션으로 런타임 shape drift 감지 가능
-- `yarn test:{game}`(`scripts/test-*.ts`)과 `yarn test:deep`으로 실제 API 대비 E2E 검증
+- 게임별 마지막 검증 날짜는 `getApiMetadata(gameId)?.lastVerifiedAt` 으로 확인합니다.
+- `responseValidation: true` 옵션을 켜면 응답 구조가 SDK 타입과 달라졌을 때 알 수 있습니다.
+- `yarn test:{game}`(`scripts/test-*.ts`)과 `yarn test:deep` 으로 실제 API 응답을 확인합니다.
 
 ## Pre-1.0 주의사항
 
 `0.x.y` 버전에서는 MINOR 변경이 breaking을 포함할 수 있습니다.
-안정적 API 보장은 `1.0.0` 이후부터 적용됩니다.
+안정적인 API는 `1.0.0` 부터 보장합니다.

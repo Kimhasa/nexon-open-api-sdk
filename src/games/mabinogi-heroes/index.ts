@@ -5,10 +5,8 @@ export { MabinogiHeroesNoticeClient } from './notice/MabinogiHeroesNoticeClient.
 export { MabinogiHeroesMarketplaceClient } from './marketplace/MabinogiHeroesMarketplaceClient.js';
 export { MabinogiHeroesRankingClient } from './ranking/MabinogiHeroesRankingClient.js';
 
-// Common types
 export type { HeroesOCID, HeroesOcidRequest, HeroesStatValue } from './types.js';
 
-// Character types
 export type {
   HeroesSkillAwakening,
   HeroesDressPoint,
@@ -26,14 +24,12 @@ export type {
   HeroesCharacterGuild,
 } from './character/types.js';
 
-// Meta types
 export type {
   HeroesEnchantType,
   HeroesEnchantMetaRequest,
   HeroesEnchantMeta,
 } from './meta/types.js';
 
-// Notice types
 export type {
   HeroesNoticeListItem,
   HeroesNoticeList,
@@ -45,7 +41,6 @@ export type {
   HeroesEventNoticeDetail,
 } from './notice/types.js';
 
-// Marketplace types
 export type {
   HeroesMarketHistoryRequest,
   HeroesBraceletGem,
@@ -58,7 +53,6 @@ export type {
   HeroesGoldMarketSellTop30,
 } from './marketplace/types.js';
 
-// Ranking types
 export type {
   HeroesRankingType,
   HeroesHallOfHonorRankingRequest,

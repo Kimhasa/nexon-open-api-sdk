@@ -2,9 +2,9 @@ import { http, HttpResponse } from 'msw';
 import type { RequestHandler } from 'msw';
 import { platformNoticeListFixture } from '../../fixtures/platform/notice.fixture.js';
 
-/** 넥슨 Open API 플랫폼 MSW 핸들러 */
+/** NEXON Open API 공지 MSW 핸들러 */
 export const platformHandlers: RequestHandler[] = [
-  // 스펙 경로 그대로: `{prefix}/v1` 꼴이 아니라 `/platform/openapi/v1/notice`
+  // 다른 게임과 달리 `{prefix}/v1` 꼴이 아니라 `/platform/openapi/v1/notice` 가 스펙의 경로다
   http.get('https://open.api.nexon.com/platform/openapi/v1/notice', ({ request }) => {
     if (!request.headers.get('x-nxopen-api-key')) {
       return HttpResponse.json(

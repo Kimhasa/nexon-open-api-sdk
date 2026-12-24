@@ -66,7 +66,7 @@ function parseNotice(raw: unknown): Notice {
 }
 
 async function collectNotices(): Promise<Notice[]> {
-  // 공지 페이지의 __NEXT_DATA__에는 분류만 있고 실제 목록은 이 공개 JSON을 사용한다.
+  // 공지 페이지의 __NEXT_DATA__에는 분류만 있어서 실제 목록은 페이지가 쓰는 공개 JSON에서 읽는다.
   const url = new URL('/api/board/notice/threads', PORTAL_ORIGIN);
   url.search = new URLSearchParams({
     paginationType: 'PAGING',
@@ -105,7 +105,7 @@ async function collectNotices(): Promise<Notice[]> {
       url.searchParams.set('blockStartNo', String(blockStartNo));
     }
     if (result['totalPages'] !== totalPages || !result['threads'].length) {
-      throw new Error('수집 중 포털 공지 페이지가 변경되었습니다. 다시 실행하세요.');
+      throw new Error('수집하는 동안 포털 공지 페이지가 바뀌었습니다. 다시 실행해 주세요.');
     }
     for (const raw of result['threads']) {
       const notice = parseNotice(raw);
@@ -130,7 +130,7 @@ async function main(): Promise<void> {
   const lines = ['## 넥슨 포털 공지', ''];
   for (const notice of recent) {
     const date = new Date(notice.publishedAt * 1000).toISOString().slice(0, 10);
-    lines.push(`- ${date} · ${markdownCode(notice.title)} · [공지 보기](${LIST_URL}${notice.id}/)`);
+    lines.push(`- ${date}: ${markdownCode(notice.title)} ([공지 보기](${LIST_URL}${notice.id}/))`);
   }
   if (!recent.length)
     lines.push(before ? '새 공지가 없습니다.' : '현재 공지 목록을 기준으로 기록했습니다.');

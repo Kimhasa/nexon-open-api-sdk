@@ -1,28 +1,31 @@
 /**
- * 게임별 API 검증 메타데이터.
+ * 게임별 API 검증 기록.
  *
- * SDK 타입을 NEXON Open API(실응답 또는 포털 스펙)와 마지막으로 대조한 시점을 기록합니다.
- * 대조 방식(실 API E2E인지, 포털 스펙 기준인지)은 `note`에 적습니다.
+ * SDK 타입을 NEXON Open API의 실제 응답이나 포털 스펙과 마지막으로 대조한 때를 적는다.
+ * 어느 쪽과 대조했는지는 `note` 에 적는다.
  */
 export interface GameApiMetadata {
-  /** 게임 이름 */
+  /** 포털에 표시된 게임 이름 */
   readonly game: string;
-  /** API URL path prefix */
+  /** API 주소에서 게임을 나타내는 부분 (예: `/maplestory/v1/id` 의 `maplestory`) */
   readonly pathPrefix: string;
-  /** SDK 타입을 NEXON Open API(실응답 또는 포털 스펙)와 마지막으로 대조한 날짜 (YYYY-MM-DD) */
+  /** SDK 타입을 실제 응답이나 포털 스펙과 마지막으로 대조한 날짜 (YYYY-MM-DD) */
   readonly lastVerifiedAt: string;
-  /** 그 대조 결과가 처음 포함된 SDK 릴리즈 버전 (npm에 게시된 버전) */
+  /** 그 대조 결과가 처음 들어간 SDK 버전 (npm에 게시된 버전) */
   readonly sdkVersionAtVerification: string;
-  /** SDK가 지원하는 API 수 = 게임 클라이언트의 public API 메서드 수 (메서드 1개 = API 경로 1개) */
+  /**
+   * SDK가 지원하는 API 수. 게임 클라이언트의 공개 API 메서드 수와 같다.
+   * EA SPORTS FC 온라인은 요청 없이 이미지 주소만 만드는 메서드 2개도 센다.
+   */
   readonly endpointCount: number;
-  /** 검증 방식·범위에 대한 비고 */
+  /** 검증 방식과 범위 (영어로 적는다) */
   readonly note?: string | undefined;
 }
 
 /**
- * 게임별 API 메타데이터 레지스트리.
+ * 게임별 API 검증 기록 모음.
  *
- * 새 게임 추가 시 이 객체에 엔트리를 추가합니다. 키는 API path prefix와 같습니다.
+ * 키는 `pathPrefix` 와 같다. SDK에 게임을 추가할 때 여기에도 항목을 추가한다.
  */
 export const API_METADATA: Readonly<Record<string, GameApiMetadata>> = {
   maplestory: {
@@ -159,10 +162,10 @@ export const API_METADATA: Readonly<Record<string, GameApiMetadata>> = {
 };
 
 /**
- * 특정 게임의 API 메타데이터를 조회한다.
+ * 한 게임의 API 검증 기록을 조회한다. 넥슨 API를 호출하지 않는다.
  *
- * @param gameId - 게임 식별자 = API path prefix (예: `'maplestory'`, `'fconline'`)
- * @returns 해당 게임의 메타데이터, 없으면 `undefined`
+ * @param gameId - API 주소에서 게임을 나타내는 부분 (예: `'maplestory'`, `'fconline'`, 퍼스트 디센던트는 `'tfd'`)
+ * @returns 그 게임의 검증 기록. 없는 게임이면 `undefined`
  *
  * @example
  * ```ts

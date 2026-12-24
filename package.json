@@ -1,7 +1,7 @@
 {
   "name": "nexon-open-api",
   "version": "0.2.0",
-  "description": "Type-safe SDK for every game on the Nexon Open API portal (14 games + notices) — zero dependencies, CJS + ESM",
+  "description": "Type-safe SDK for every game on the NEXON Open API portal (14 games + notices). Zero dependencies, CJS + ESM.",
   "author": "Kimhasa",
   "license": "MIT",
   "keywords": [
@@ -218,6 +218,7 @@
     "examples:check": "yarn build && tsc -p tsconfig.examples.json",
     "docs:llms": "node --import tsx scripts/build-llms.ts",
     "docs:llms:check": "node --import tsx scripts/build-llms.ts --check",
+    "prose:check": "node --import tsx scripts/check-prose.ts",
     "check:exports": "attw --pack . --profile node16",
     "lint": "eslint src tests scripts",
     "lint:fix": "eslint src tests scripts --fix",

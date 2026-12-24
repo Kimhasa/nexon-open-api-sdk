@@ -16,23 +16,24 @@ import { V4Client } from './games/v4/V4Client.js';
 import { Hit2Client } from './games/hit2/Hit2Client.js';
 import { PlatformClient } from './games/platform/PlatformClient.js';
 
-/**
- * NexonClient 생성 옵션.
- */
+/** `new NexonClient({ ... })` 에 넣는 설정. `apiKey` 만 필수다. */
 export type NexonClientOptions = HttpClientConfig;
 
 /**
- * NEXON Open API를 사용하는 이 라이브러리의 진입점.
+ * 게임별 조회를 시작하는 클라이언트. `client.maplestory` 처럼 게임을 골라 조회한다.
  *
- * 각 게임 클라이언트는 처음 접근 시 lazy하게 생성됩니다.
+ * API Key는 게임마다 따로 발급되므로, 여러 게임을 조회하려면 게임마다 그 게임의 API Key로 클라이언트를 만든다.
+ * 게임 클라이언트는 처음 쓸 때 만들어지므로 쓰지 않는 게임은 비용이 들지 않는다.
  *
  * @example
  * ```ts
  * import { NexonClient } from 'nexon-open-api';
  *
+ * // 디스코드 봇의 !정보 캐릭터명 에 답할 때
  * const client = new NexonClient({ apiKey: 'YOUR_API_KEY' });
  * const ocid = await client.maplestory.getOcid('캐릭터명');
  * const basic = await client.maplestory.character.getBasic({ ocid });
+ * console.log(`${basic.character_name} Lv.${basic.character_level}`);
  * ```
  */
 export class NexonClient {
@@ -54,14 +55,18 @@ export class NexonClient {
   private _hit2: Hit2Client | undefined;
   private _platform: PlatformClient | undefined;
 
+  /**
+   * @param options - API Key와 타임아웃, 재시도, 로그 설정
+   * @throws {NexonBadRequestError} `apiKey` 가 없거나 공백뿐일 때 (`OPENAPI00004`)
+   */
   constructor(options: NexonClientOptions) {
-    // apiKey 검증은 HttpClient 생성자가 한다 (sub-path로 직접 만들 때와 같은 안내가 나오도록)
+    // sub-path로 게임 클라이언트를 직접 만들 때와 같은 안내가 나오도록 apiKey 검증은 HttpClient 생성자가 한다
     this.http = new HttpClient(options);
   }
 
   /**
-   * 메이플스토리 KMS (한국) 클라이언트.
-   * Timezone: UTC+9 (KST)
+   * 메이플스토리(KMS)의 캐릭터, 유니온, 길드, 랭킹, 강화 기록, 연무장, 스케줄러, 공지를 조회한다.
+   * 날짜는 한국 시간(UTC+9) 기준이다.
    *
    * @example
    * ```ts
@@ -77,7 +82,7 @@ export class NexonClient {
   }
 
   /**
-   * EA SPORTS FC 온라인 클라이언트.
+   * EA SPORTS FC 온라인의 구단주 정보, 매치 기록, 랭커 통계, 메타데이터를 조회한다.
    *
    * @example
    * ```ts
@@ -91,8 +96,14 @@ export class NexonClient {
   }
 
   /**
-   * 메이플스토리M 클라이언트.
-   * Timezone: UTC+9 (KST)
+   * 메이플스토리M의 캐릭터, 유니온, 길드, 랭킹, 공지를 조회한다.
+   * 날짜는 한국 시간(UTC+9) 기준이다.
+   *
+   * @example
+   * ```ts
+   * const ocid = await client.maplestorym.getOcid('스카니아', '캐릭터명');
+   * const basic = await client.maplestorym.character.getBasic({ ocid });
+   * ```
    */
   get maplestorym(): MapleStoryMClient {
     this._maplestorym ??= new MapleStoryMClient(this.http);
@@ -100,8 +111,8 @@ export class NexonClient {
   }
 
   /**
-   * MapleStorySEA 클라이언트.
-   * Timezone: UTC+8 (SGT)
+   * MapleStorySEA의 캐릭터, 유니온, 길드를 조회한다.
+   * 날짜는 싱가포르 시간(UTC+8) 기준이다.
    *
    * @example
    * ```ts
@@ -115,8 +126,14 @@ export class NexonClient {
   }
 
   /**
-   * MapleStoryTaiwan 클라이언트.
-   * Timezone: UTC+8 (TST)
+   * MapleStoryTaiwan의 캐릭터, 유니온, 길드를 조회한다.
+   * 날짜는 대만 시간(UTC+8) 기준이다.
+   *
+   * @example
+   * ```ts
+   * const ocid = await client.maplestoryTW.getOcid('CharacterName');
+   * const basic = await client.maplestoryTW.character.getBasic({ ocid });
+   * ```
    */
   get maplestoryTW(): MapleStoryTWClient {
     this._maplestoryTW ??= new MapleStoryTWClient(this.http);
@@ -124,7 +141,7 @@ export class NexonClient {
   }
 
   /**
-   * 퍼스트 디센던트 (The First Descendant) 클라이언트.
+   * 퍼스트 디센던트(The First Descendant)의 계정 정보, 도감, 추천 모듈, 순위를 조회한다.
    *
    * @example
    * ```ts
@@ -139,7 +156,7 @@ export class NexonClient {
   }
 
   /**
-   * 마비노기 영웅전 클라이언트.
+   * 마비노기 영웅전의 캐릭터, 인챈트, 게시판 공지, 거래소, 랭킹을 조회한다.
    *
    * @example
    * ```ts
@@ -155,7 +172,7 @@ export class NexonClient {
   }
 
   /**
-   * 서든어택 클라이언트.
+   * 서든어택의 유저 정보, 매치 기록, 계급과 티어 이미지를 조회한다.
    *
    * @example
    * ```ts
@@ -169,7 +186,7 @@ export class NexonClient {
   }
 
   /**
-   * 카트라이더 러쉬플러스 클라이언트.
+   * 카트라이더 러쉬플러스의 라이더 정보와 게시판 공지를 조회한다.
    *
    * @example
    * ```ts
@@ -183,7 +200,7 @@ export class NexonClient {
   }
 
   /**
-   * 바람의나라 클라이언트.
+   * 바람의나라의 캐릭터 정보(칭호, 장비, 능력치, 문파)를 조회한다.
    *
    * @example
    * ```ts
@@ -197,7 +214,7 @@ export class NexonClient {
   }
 
   /**
-   * 마비노기 클라이언트.
+   * 마비노기의 내 캐릭터 목록, 던전 보상, NPC 상점, 경매장, 거대한 외침의 뿔피리 내역을 조회한다.
    *
    * @example
    * ```ts
@@ -211,7 +228,7 @@ export class NexonClient {
   }
 
   /**
-   * 바람의나라: 연 클라이언트.
+   * 바람의나라: 연의 캐릭터 정보와 칭호를 조회한다.
    *
    * @example
    * ```ts
@@ -225,7 +242,7 @@ export class NexonClient {
   }
 
   /**
-   * V4 클라이언트.
+   * V4의 캐릭터 정보와 명예를 조회한다.
    *
    * @example
    * ```ts
@@ -239,7 +256,7 @@ export class NexonClient {
   }
 
   /**
-   * 히트2 클라이언트.
+   * 히트2의 캐릭터 정보(서버, 직업, 레벨, 접속 시각)를 조회한다.
    *
    * @example
    * ```ts
@@ -253,7 +270,7 @@ export class NexonClient {
   }
 
   /**
-   * NEXON Open API 공지 클라이언트.
+   * NEXON Open API 자체의 공지(점검, API 변경 안내 등)를 조회한다.
    *
    * @example
    * ```ts

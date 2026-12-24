@@ -1,16 +1,16 @@
-import type { ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { ExpectedKeysOf, ShapeDescriptor } from '../../core/validation/response-shape.js';
+import type { PlatformNoticeList } from './notice/types.js';
 
 /**
- * NEXON Open API 공지 응답 shape descriptors.
+ * NEXON Open API 공지 응답의 최상위 키와 값의 종류.
  *
- * 각 엔드포인트의 top-level 키와 타입을 정의합니다.
- * `responseValidation: true` 시 런타임에서 응답 shape drift를 감지하는 데 사용됩니다.
+ * `responseValidation: true` 로 켜는 응답 검사가 실제 응답과 비교할 기준으로 쓴다.
  */
 
-// ─── Notice ─────────────────────────────────────────────────────────────────
+// 공지
 
 export const PLATFORM_NOTICE_LIST_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     notice: 'array',
-  },
+  } satisfies ExpectedKeysOf<PlatformNoticeList>,
 };

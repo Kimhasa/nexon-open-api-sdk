@@ -1,4 +1,4 @@
-// 전적 검색 봇에서 최근 EA SPORTS FC 온라인 공식경기 5판의 승·무·패와 스코어를 보여 줍니다.
+// 전적 검색 봇에서 EA SPORTS FC 온라인의 최근 공식경기 5판을 승무패와 스코어로 보여 준다.
 // 실행: node --env-file=.env examples/fconline-recent-matches.mjs "닉네임"
 // @ts-check
 
@@ -26,7 +26,7 @@ async function main() {
   ]);
   const matchNames = new Map(matchTypes.map(({ matchtype, desc }) => [matchtype, desc]));
 
-  console.log(`⚽ ${nickname} · 최근 ${matchNames.get(matchtype) ?? '공식경기'}`);
+  console.log(`⚽ ${nickname}의 최근 ${matchNames.get(matchtype) ?? '공식경기'}`);
   if (matchIds.length === 0) {
     console.log('최근 경기 기록이 없어요.');
     return;
@@ -40,17 +40,17 @@ async function main() {
     const result = me?.matchDetail?.matchResult;
     if (result === '승' || result === '무' || result === '패') results[result] += 1;
 
-    // 경기 종료 화면에 표시되는 골 수를 내 스코어부터 적습니다.
-    // 상대가 일찍 종료하면 상대 기록이 비어 있을 수 있습니다.
+    // goalTotalDisplay는 경기 종료 화면에 표시되는 골 수다. 내 스코어를 앞에 쓴다.
+    // 상대가 경기를 일찍 끝내면 상대 기록이 비어 있을 수 있다.
     const myGoals = me?.shoot?.goalTotalDisplay ?? '?';
     const opponentGoals = opponent?.shoot?.goalTotalDisplay ?? '?';
     const matchName = matchNames.get(match.matchType) ?? `매치 종류 ${match.matchType}`;
     console.log(
-      `• ${matchName} · ${result ?? '결과 미확인'} ${myGoals}:${opponentGoals} · 상대 ${opponent?.nickname ?? '정보 없음'}`,
+      `• ${matchName}: ${result ?? '결과 미확인'} ${myGoals}:${opponentGoals} (상대 ${opponent?.nickname ?? '정보 없음'})`,
     );
   }
-  console.log(`결과가 확인된 경기 · ${results.승}승 ${results.무}무 ${results.패}패`);
-  // 출력 예시: • 공식경기 · 승 3:1 · 상대 닉네임
+  console.log(`결과가 확인된 경기: ${results.승}승 ${results.무}무 ${results.패}패`);
+  // 출력 예시: • 공식경기: 승 3:1 (상대 닉네임)
 }
 
 try {

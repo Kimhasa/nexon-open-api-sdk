@@ -1,18 +1,12 @@
 /**
- * 브랜드 타입 유틸리티.
+ * 뜻이 다른 값을 타입으로 구분하는 도구.
  *
- * 동일한 `string` 타입이지만 의미가 다른 식별자들을 컴파일 타임에 구분하여
- * 잘못된 인자 전달 실수를 방지합니다.
+ * 캐릭터 식별자와 길드 식별자는 둘 다 `string` 이라 서로 바꿔 넣기 쉽다.
+ * 이름표(`B`)를 붙여 두면 바꿔 넣었을 때 컴파일 오류가 난다.
  *
- * 게임별 브랜드 타입(OCID, GuildId, OUID 등)은 각 게임 모듈에서 정의합니다.
+ * 게임별 식별자 타입(OCID, GuildId, OUID 등)은 각 게임 폴더에서 정의한다.
  * @internal
  */
 
 declare const __brand: unique symbol;
 export type Brand<T, B extends string> = T & { readonly [__brand]: B };
-
-/**
- * 브랜드 타입을 원시 타입으로 벗겨내는 유틸리티 타입.
- * @internal
- */
-export type Unbrand<T> = T extends Brand<infer U, string> ? U : T;

@@ -55,7 +55,7 @@ const TEST_OCID = heroesOcidFixture.ocid as HeroesOCID;
 
 interface Harness {
   readonly client: MabinogiHeroesClient;
-  /** SDK가 실제로 보낸 요청 URL (쿼리 포함) */
+  /** SDK가 실제로 보낸 요청 URL. 쿼리도 들어 있다 */
   readonly requests: URL[];
   /** responseValidation 이 보고한 shape 불일치 */
   readonly mismatches: ShapeMismatch[];
@@ -133,7 +133,7 @@ describe('MabinogiHeroesClient', () => {
       await expect(client.getOcid('없는영웅')).rejects.toThrow(NexonNotFoundError);
     });
 
-    it('API 키가 거부되면 NexonAuthError (403 / OPENAPI00002)', async () => {
+    it('API Key가 거부되면 NexonAuthError (403 / OPENAPI00002)', async () => {
       server.use(http.get(`${V2}/id`, () => nexonError('OPENAPI00002', 403)));
       const { client } = createHarness();
 
@@ -142,7 +142,7 @@ describe('MabinogiHeroesClient', () => {
   });
 
   describe('character', () => {
-    it('getBasic — GET /heroes/v2/character/basic', async () => {
+    it('getBasic: GET /heroes/v2/character/basic', async () => {
       const harness = createHarness();
       const result = await harness.client.character.getBasic({ ocid: TEST_OCID });
 
@@ -150,7 +150,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V2}/character/basic`, { ocid: TEST_OCID });
     });
 
-    it('getTitle — GET /heroes/v2/character/title', async () => {
+    it('getTitle: GET /heroes/v2/character/title', async () => {
       const harness = createHarness();
       const result = await harness.client.character.getTitle({ ocid: TEST_OCID });
 
@@ -159,7 +159,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V2}/character/title`, { ocid: TEST_OCID });
     });
 
-    it('getTitleEquipment — GET /heroes/v2/character/title-equipment', async () => {
+    it('getTitleEquipment: GET /heroes/v2/character/title-equipment', async () => {
       const harness = createHarness();
       const result = await harness.client.character.getTitleEquipment({ ocid: TEST_OCID });
 
@@ -167,7 +167,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V2}/character/title-equipment`, { ocid: TEST_OCID });
     });
 
-    it('getItemEquipment — GET /heroes/v2/character/item-equipment', async () => {
+    it('getItemEquipment: GET /heroes/v2/character/item-equipment', async () => {
       const harness = createHarness();
       const result = await harness.client.character.getItemEquipment({ ocid: TEST_OCID });
 
@@ -177,7 +177,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V2}/character/item-equipment`, { ocid: TEST_OCID });
     });
 
-    it('getStat — GET /heroes/v2/character/stat', async () => {
+    it('getStat: GET /heroes/v2/character/stat', async () => {
       const harness = createHarness();
       const result = await harness.client.character.getStat({ ocid: TEST_OCID });
 
@@ -185,7 +185,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V2}/character/stat`, { ocid: TEST_OCID });
     });
 
-    it('getGuild — GET /heroes/v2/character/guild', async () => {
+    it('getGuild: GET /heroes/v2/character/guild', async () => {
       const harness = createHarness();
       const result = await harness.client.character.getGuild({ ocid: TEST_OCID });
 
@@ -193,7 +193,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V2}/character/guild`, { ocid: TEST_OCID });
     });
 
-    it('getGuild — 길드가 없어 guild_name이 null이어도 shape 불일치가 아니다', async () => {
+    it('getGuild: 길드가 없어 guild_name이 null이어도 shape 불일치가 아니다', async () => {
       server.use(
         http.get(`${V2}/character/guild`, () => HttpResponse.json(heroesCharacterNoGuildFixture)),
       );
@@ -223,7 +223,7 @@ describe('MabinogiHeroesClient', () => {
       expect(harness.requests).toHaveLength(0);
     });
 
-    it('호출 한도를 넘기면 NexonRateLimitError (429 / OPENAPI00007)', async () => {
+    it('호출 허용량을 넘기면 NexonRateLimitError (429 / OPENAPI00007)', async () => {
       server.use(http.get(`${V2}/character/basic`, () => nexonError('OPENAPI00007', 429)));
       const { client } = createHarness({ maxRetries: 0 });
 
@@ -234,7 +234,7 @@ describe('MabinogiHeroesClient', () => {
   });
 
   describe('meta', () => {
-    it('getEnchant — GET /heroes/v2/meta/enchant', async () => {
+    it('getEnchant: GET /heroes/v2/meta/enchant', async () => {
       const harness = createHarness();
       const result = await harness.client.meta.getEnchant({
         enchant_type: '0',
@@ -268,7 +268,7 @@ describe('MabinogiHeroesClient', () => {
   });
 
   describe('notice', () => {
-    it('getList — GET /heroes/v1/notice', async () => {
+    it('getList: GET /heroes/v1/notice', async () => {
       const harness = createHarness();
       const result = await harness.client.notice.getList();
 
@@ -276,7 +276,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V1}/notice`);
     });
 
-    it('getDetail — GET /heroes/v1/notice/detail', async () => {
+    it('getDetail: GET /heroes/v1/notice/detail', async () => {
       const harness = createHarness();
       const result = await harness.client.notice.getDetail(2001);
 
@@ -284,7 +284,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V1}/notice/detail`, { notice_id: '2001' });
     });
 
-    it('getPatchList — GET /heroes/v1/notice-patch', async () => {
+    it('getPatchList: GET /heroes/v1/notice-patch', async () => {
       const harness = createHarness();
       const result = await harness.client.notice.getPatchList();
 
@@ -292,7 +292,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V1}/notice-patch`);
     });
 
-    it('getPatchDetail — GET /heroes/v1/notice-patch/detail', async () => {
+    it('getPatchDetail: GET /heroes/v1/notice-patch/detail', async () => {
       const harness = createHarness();
       const result = await harness.client.notice.getPatchDetail(3001);
 
@@ -300,7 +300,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V1}/notice-patch/detail`, { notice_id: '3001' });
     });
 
-    it('getEventList — GET /heroes/v1/notice-event', async () => {
+    it('getEventList: GET /heroes/v1/notice-event', async () => {
       const harness = createHarness();
       const result = await harness.client.notice.getEventList();
 
@@ -309,7 +309,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V1}/notice-event`);
     });
 
-    it('getEventDetail — GET /heroes/v1/notice-event/detail', async () => {
+    it('getEventDetail: GET /heroes/v1/notice-event/detail', async () => {
       const harness = createHarness();
       const result = await harness.client.notice.getEventDetail(4001);
 
@@ -332,7 +332,7 @@ describe('MabinogiHeroesClient', () => {
   });
 
   describe('marketplace', () => {
-    it('listHistory — GET /heroes/v2/marketplace/market-history (첫 페이지, cursor 생략)', async () => {
+    it('listHistory: GET /heroes/v2/marketplace/market-history (첫 페이지, cursor 생략)', async () => {
       const harness = createHarness();
       const result = await harness.client.marketplace.listHistory({ item_name: '인챈트 스크롤' });
 
@@ -341,7 +341,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V2}/marketplace/market-history`, { item_name: '인챈트 스크롤' });
     });
 
-    it('listHistory — next_cursor를 cursor로 넘겨 다음 페이지를 조회한다', async () => {
+    it('listHistory: next_cursor를 cursor로 넘겨 다음 페이지를 조회한다', async () => {
       const harness = createHarness();
       const { marketplace } = harness.client;
       const first = await marketplace.listHistory({ item_name: '테스트 팔찌' });
@@ -358,7 +358,7 @@ describe('MabinogiHeroesClient', () => {
       });
     });
 
-    it('listHistory — 빈 item_name은 요청 없이 NexonBadRequestError', async () => {
+    it('listHistory: 빈 item_name은 요청 없이 NexonBadRequestError', async () => {
       const harness = createHarness();
 
       await expect(harness.client.marketplace.listHistory({ item_name: '' })).rejects.toThrow(
@@ -370,7 +370,7 @@ describe('MabinogiHeroesClient', () => {
       expect(harness.requests).toHaveLength(0);
     });
 
-    it('listHistory — 서버가 cursor를 거부하면 NexonBadRequestError (400 / OPENAPI00004)', async () => {
+    it('listHistory: 서버가 cursor를 거부하면 NexonBadRequestError (400 / OPENAPI00004)', async () => {
       const { client } = createHarness();
 
       await expect(
@@ -378,7 +378,7 @@ describe('MabinogiHeroesClient', () => {
       ).rejects.toThrow(NexonBadRequestError);
     });
 
-    it('getGoldBuyTop30 — GET /heroes/v2/marketplace/gold-market-buy-top-30', async () => {
+    it('getGoldBuyTop30: GET /heroes/v2/marketplace/gold-market-buy-top-30', async () => {
       const harness = createHarness();
       const result = await harness.client.marketplace.getGoldBuyTop30();
 
@@ -387,7 +387,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V2}/marketplace/gold-market-buy-top-30`);
     });
 
-    it('getGoldSellTop30 — GET /heroes/v2/marketplace/gold-market-sell-top-30', async () => {
+    it('getGoldSellTop30: GET /heroes/v2/marketplace/gold-market-sell-top-30', async () => {
       const harness = createHarness();
       const result = await harness.client.marketplace.getGoldSellTop30();
 
@@ -398,7 +398,7 @@ describe('MabinogiHeroesClient', () => {
   });
 
   describe('ranking', () => {
-    it('getHallOfHonor — GET /heroes/v2/ranking/hall-of-honor ({ ranking: [...] } 응답에서 배열을 꺼낸다)', async () => {
+    it('getHallOfHonor: GET /heroes/v2/ranking/hall-of-honor ({ ranking: [...] } 응답에서 배열을 꺼낸다)', async () => {
       const harness = createHarness();
       const result = await harness.client.ranking.getHallOfHonor({ ranking_type: '0' });
 
@@ -409,7 +409,7 @@ describe('MabinogiHeroesClient', () => {
       expectRequest(harness, `${V2}/ranking/hall-of-honor`, { ranking_type: '0' });
     });
 
-    it('getRealTime — GET /heroes/v2/ranking/real-time ({ ranking: [...] } 응답에서 배열을 꺼낸다)', async () => {
+    it('getRealTime: GET /heroes/v2/ranking/real-time ({ ranking: [...] } 응답에서 배열을 꺼낸다)', async () => {
       const harness = createHarness();
       const result = await harness.client.ranking.getRealTime({ ranking_type: '1', page_no: 2 });
 

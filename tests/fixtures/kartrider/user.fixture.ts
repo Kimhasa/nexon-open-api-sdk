@@ -5,7 +5,7 @@ import type {
   KartriderUserTitleEquipment,
 } from '../../../src/games/kartrider/user/types.js';
 
-// 포털 스펙(specs/openapi/kartrush/8.yaml) 스키마와 example 로 합성한 값. 실 계정 데이터가 아니다.
+// 포털 스펙(specs/openapi/kartrush/8.yaml) 스키마와 example로 합성한 값이다. 실제 계정 데이터가 아니다.
 
 export const kartriderOuidLookupFixture: KartriderOuidLookup = {
   ouid_info: [

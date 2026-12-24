@@ -2,19 +2,19 @@ import { NexonServerError } from './NexonServerError.js';
 import type { NexonErrorCode } from './error-codes.js';
 
 /**
- * 점검 중이라 조회할 수 없음.
+ * 점검 중이라 조회할 수 없을 때 던지는 에러.
  *
  * - `OPENAPI00010`: 게임 점검 중
  * - `OPENAPI00011`: NEXON Open API 점검 중
  *
- * 게임이 정기·임시 점검에 들어가면 그 게임의 API도 응답하지 않습니다.
- * 코드를 고칠 일은 없고, 점검이 끝난 뒤 다시 조회하면 됩니다.
- * NEXON Open API의 점검 공지는 `client.platform.getNoticeList()` 로 확인할 수 있습니다.
+ * 게임이 정기 점검이나 임시 점검에 들어가면 그 게임의 API도 조회할 수 없다.
+ * 코드를 고칠 일은 없고, 점검이 끝난 뒤 다시 조회하면 된다.
+ * NEXON Open API의 점검 공지는 `client.platform.getNoticeList()` 로 확인할 수 있다.
  *
- * `status` 에는 서버가 준 HTTP 상태가 그대로 담깁니다.
+ * `status` 에는 서버가 준 HTTP 상태를 그대로 담는다.
  *
- * {@link NexonServerError} 를 상속하므로 기존의 `instanceof NexonServerError` 처리에도 걸립니다.
- * 점검만 따로 안내하려면 `NexonMaintenanceError` 를 **먼저** 검사하세요.
+ * {@link NexonServerError} 를 상속하므로 `instanceof NexonServerError` 로도 걸린다.
+ * 점검만 따로 안내하려면 `NexonMaintenanceError` 를 **먼저** 검사한다.
  *
  * @example
  * ```ts

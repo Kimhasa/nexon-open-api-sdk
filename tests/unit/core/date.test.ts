@@ -150,7 +150,7 @@ describe('메이플스토리 조회 날짜', () => {
   it.each(['2026-11-25', '2026-11-26'])('스냅숏은 %s 날짜를 거부한다', (date) => {
     const options = { firstDate: '2023-12-21', timezoneOffset: 540, apiLabel: '캐릭터' };
     expect(() => snapshotDate(date, options)).toThrow(NexonBadRequestError);
-    expect(() => snapshotDate(date, options)).toThrow(/date를 생략하세요/);
+    expect(() => snapshotDate(date, options)).toThrow(/date를 생략해 주세요/);
   });
 
   it.each(['2026-2-01', '2026-02-29', '2026-11-23T00:00:00Z', '2026-11-23\n'])(
@@ -167,7 +167,7 @@ describe('메이플스토리 조회 날짜', () => {
     expect(() => assertRankingDate('2024-11-25', '2023-12-22')).not.toThrow();
     expect(() => assertRankingDate('2026-11-25', '2023-12-22')).not.toThrow();
     expect(() => assertRankingDate('2026-11-26', '2023-12-22')).toThrow(
-      '랭킹 조회의 date 값 "2026-11-26"은 조회할 수 없는 날짜입니다. 2024-11-25부터 2026-11-25까지의 날짜를 입력하세요.',
+      '랭킹 조회의 date 값 "2026-11-26"은 조회할 수 없는 날짜입니다. 2024-11-25부터 2026-11-25까지의 날짜를 입력해 주세요.',
     );
   });
 

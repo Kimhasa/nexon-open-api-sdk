@@ -1,7 +1,8 @@
 import { invalidInput } from '../../core/validation/input.js';
 import type { NexonDate } from './maple-base-types.js';
 
-const DATE_HINT = "실제로 존재하는 'YYYY-MM-DD' 날짜, 유효한 Date 객체 또는 'today'를 입력하세요.";
+const DATE_HINT =
+  "실제로 존재하는 'YYYY-MM-DD' 날짜, 유효한 Date 객체 또는 'today'를 입력해 주세요.";
 export const KST_OFFSET_MINUTES = 540;
 export const UTC_PLUS_8_OFFSET_MINUTES = 480;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -10,11 +11,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const DATE_ONLY_PATTERN = /^(\d{4})[-/.]\s*(\d{1,2})[-/.]\s*(\d{1,2})\.?$/;
 
 /**
- * 날짜를 NEXON Open API 형식(YYYY-MM-DD)으로 변환한다.
+ * 날짜를 게임 지역 시각 기준의 NEXON Open API 형식(YYYY-MM-DD)으로 바꾼다.
  *
- * `timezoneOffset`을 기준으로 변환하므로 지역별 날짜 기준이 정확합니다.
- * - KMS / M: UTC+9 (540분) → `timezoneOffset: 540`
- * - SEA / TW: UTC+8 (480분) → `timezoneOffset: 480`
+ * 게임마다 날짜 기준이 다르므로 `timezoneOffset` 에 게임 지역 시각과 UTC의 차이를 분으로 넣는다.
+ * - 메이플스토리(KMS), 메이플스토리M: 540 (UTC+9)
+ * - MapleStorySEA, MapleStoryTaiwan: 480 (UTC+8)
  *
  * 문자열은 두 가지로 나누어 읽는다.
  * - 연, 월, 일 순서의 숫자를 `-`, `/`, `.` 로 나눈 날짜(`'2024-01-15'`, `'2024/1/15'`, `'2024. 1. 15.'`)는 달력 날짜로 보고
@@ -23,8 +24,8 @@ const DATE_ONLY_PATTERN = /^(\d{4})[-/.]\s*(\d{1,2})[-/.]\s*(\d{1,2})\.?$/;
  *   표기가 없으면(`'2024-01-15T00:00:00'`) 실행 기기의 시간대로 해석되어 기기마다 결과가 달라질 수 있다.
  *
  * @param date - `Date` 객체, 날짜 문자열 또는 `'today'`
- * @param timezoneOffset - 게임 지역 시각의 UTC 기준 차이 (분). 한국 시각은 540, UTC+8 은 480
- * @throws {NexonBadRequestError} 날짜를 파싱할 수 없거나 달력에 없는 날짜일 때
+ * @param timezoneOffset - 게임 지역 시각과 UTC의 차이 (분). 한국 시간은 540, 싱가포르 시간과 대만 시간은 480
+ * @throws {NexonBadRequestError} 날짜로 읽을 수 없는 값이거나 달력에 없는 날짜일 때
  *
  * @example
  * ```ts
@@ -56,7 +57,7 @@ export function toNexonDate(
       return calendarDate as NexonDate;
     }
 
-    // Date의 ISO 파서가 일부 잘못된 날짜를 다음 달로 넘겨 처리하므로 원래 날짜를 검사합니다.
+    // Date.parse 가 달력에 없는 날짜를 다음 달로 넘겨 읽기도 하므로 원래 날짜를 따로 검사한다
     const calendarDay = /^\s*(\d{4}-\d{2}-\d{2})(?!\d)/.exec(date)?.[1];
     if (calendarDay !== undefined && !isCalendarDate(calendarDay)) {
       invalidInput(`date 값 "${calendarDay}"은 달력에 없는 날짜입니다.`, DATE_HINT);
@@ -102,7 +103,7 @@ function requireCalendarDate(date: unknown, apiLabel: string): asserts date is s
   if (typeof date !== 'string' || !isCalendarDate(date)) {
     invalidInput(
       `${apiLabel} 조회의 date가 빠졌거나 유효한 날짜가 아닙니다.`,
-      '실제 달력에 있는 날짜를 YYYY-MM-DD 형식으로 입력하세요.',
+      '실제 달력에 있는 날짜를 YYYY-MM-DD 형식으로 입력해 주세요.',
     );
   }
 }
@@ -137,7 +138,7 @@ export function snapshotDate(
         : `${apiLabel} 조회의 date가 유효한 날짜가 아닙니다.`,
       english
         ? 'Enter a valid calendar date in YYYY-MM-DD format.'
-        : '실제 달력에 있는 날짜를 YYYY-MM-DD 형식으로 입력하세요.',
+        : '실제 달력에 있는 날짜를 YYYY-MM-DD 형식으로 입력해 주세요.',
     );
   }
   if (day >= today) {
@@ -147,7 +148,7 @@ export function snapshotDate(
         : `${apiLabel} 조회에는 오늘이나 미래 날짜를 넣을 수 없습니다.`,
       english
         ? "Omit date for the latest data, or use yesterday or an earlier available date. The previous day's data opens at 2 AM local time."
-        : '최신 데이터가 필요하면 date를 생략하세요. 지난 날짜는 어제까지, 전일 데이터는 다음날 오전 2시부터 조회됩니다.',
+        : '최신 데이터가 필요하면 date를 생략해 주세요. 지난 날짜는 어제까지 넣을 수 있고, 그날의 데이터는 다음날 오전 2시부터 조회됩니다.',
     );
   }
   if (day < firstDate) {
@@ -157,7 +158,7 @@ export function snapshotDate(
         : `${apiLabel} 정보는 ${firstDate}부터 있습니다. 그 전 날짜에는 넥슨이 빈 응답(조회 값이 모두 null)을 줍니다.`,
       english
         ? `Enter ${firstDate} or a later available date.`
-        : `${firstDate}부터 조회 가능한 날짜를 입력하세요.`,
+        : `${firstDate}부터 조회할 수 있는 날짜를 입력해 주세요.`,
     );
   }
   if (lastDate !== undefined && day > lastDate) {
@@ -167,7 +168,7 @@ export function snapshotDate(
         : `${apiLabel} 정보는 ${lastDate}까지만 있습니다.`,
       english
         ? `Enter a date from ${firstDate} through ${lastDate}.`
-        : `${firstDate}부터 ${lastDate} 사이의 날짜를 입력하세요.`,
+        : `${firstDate}부터 ${lastDate} 사이의 날짜를 입력해 주세요.`,
     );
   }
   return day;
@@ -177,7 +178,7 @@ function twoYearsBefore(day: string): string {
   const date = new Date(`${day}T00:00:00Z`);
   const month = date.getUTCMonth();
   date.setUTCFullYear(date.getUTCFullYear() - 2);
-  if (date.getUTCMonth() !== month) date.setUTCDate(0); // 2월 29일은 평년의 2월 말일로 맞춥니다.
+  if (date.getUTCMonth() !== month) date.setUTCDate(0); // 2월 29일의 2년 전은 2월 말일로 맞춘다
   return date.toISOString().slice(0, 10);
 }
 
@@ -188,7 +189,7 @@ function assertRecentDate(date: string, apiLabel: string, firstDate?: string): v
   if (date < earliest || date > today) {
     invalidInput(
       `${apiLabel} 조회의 date 값 "${date}"은 조회할 수 없는 날짜입니다.`,
-      `${earliest}부터 ${today}까지의 날짜를 입력하세요.`,
+      `${earliest}부터 ${today}까지의 날짜를 입력해 주세요.`,
     );
   }
 }
@@ -207,7 +208,7 @@ export function historyDate(
     if (typeof cursor !== 'string' || cursor.trim() === '') {
       invalidInput(
         '강화 기록 조회에는 date 또는 cursor가 필요합니다.',
-        '첫 페이지는 YYYY-MM-DD 날짜를, 다음 페이지는 이전 응답의 next_cursor를 넣으세요.',
+        '첫 페이지는 YYYY-MM-DD 날짜를, 다음 페이지는 이전 응답의 next_cursor를 넣어 주세요.',
       );
     }
     return undefined;
@@ -226,15 +227,14 @@ export function schedulerDate(date: string | undefined): string | undefined {
   if (date < earliest || date > today) {
     invalidInput(
       `스케줄러 조회의 date 값 "${date}"은 조회할 수 없는 날짜입니다.`,
-      `${earliest}부터 ${today}까지의 날짜를 입력하거나, 오늘 수행 현황을 보려면 date를 생략하세요.`,
+      `${earliest}부터 ${today}까지의 날짜를 입력하거나, 오늘 수행 현황을 보려면 date를 생략해 주세요.`,
     );
   }
   return date;
 }
 
 /**
- * NEXON Open API 날짜 범위.
- * 시작일과 종료일 모두 포함(inclusive)합니다.
+ * 조회할 날짜 범위. 시작일과 종료일을 모두 포함한다.
  */
 export interface DateRange {
   /** 조회 시작일 */

@@ -1,4 +1,4 @@
-// require를 쓰는 기존 봇에서 메이플스토리 캐릭터의 월드와 레벨을 조회합니다.
+// require를 쓰는 기존 봇에서 메이플스토리 캐릭터의 월드와 레벨을 보여 준다.
 // 실행: node --env-file=.env examples/commonjs.cjs "캐릭터명"
 // @ts-check
 
@@ -20,8 +20,8 @@ async function main() {
   const client = new NexonClient({ apiKey });
   const ocid = await client.maplestory.getOcid(characterName);
   const basic = await client.maplestory.character.getBasic({ ocid });
-  console.log(`🍁 ${basic.character_name} · ${basic.world_name} · Lv.${basic.character_level}`);
-  // 출력 예시: 🍁 캐릭터명 · 스카니아 · Lv.275
+  console.log(`🍁 ${basic.character_name} (${basic.world_name}) Lv.${basic.character_level}`);
+  // 출력 예시: 🍁 캐릭터명 (스카니아) Lv.275
 }
 
 main().catch(() => {

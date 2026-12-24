@@ -1,10 +1,10 @@
 import { assertInteger, assertNonEmptyString } from '../../core/validation/input.js';
 
-const OCID_HINT = "client.maplestory.getOcid('캐릭터명') 으로 얻은 값을 전달하세요.";
+const OCID_HINT = "client.maplestory.getOcid('캐릭터명') 으로 얻은 값을 넣어 주세요.";
 const GUILD_ID_HINT =
   "client.maplestory.guild.getId('길드명', '월드명') 으로 얻은 값을 넣어 주세요.";
 const REPLAY_ID_HINT =
-  'client.maplestory.battlePractice.getReplayId({ ocid }) 의 replay_list[].replay_id 를 전달하세요.';
+  'client.maplestory.battlePractice.getReplayId({ ocid }) 의 replay_list[].replay_id 를 넣어 주세요.';
 const NOTICE_ID_HINT = '해당 공지 목록 응답의 notice_id 를 숫자 그대로 넣어 주세요.';
 
 /**

@@ -8,7 +8,7 @@ import type {
   TfdUserWeapon,
 } from '../../../src/games/first-descendant/user/types.js';
 
-// 계정 API는 API 키가 있어야 실응답을 볼 수 있다. 아래 값은 스펙 스키마로 합성한 가상 데이터다.
+// 계정 API는 API Key가 있어야 실제 응답을 볼 수 있다. 아래 값은 스펙 스키마로 합성한 가상 데이터다.
 // 도감을 가리키는 식별자(칭호, 훈장, 커스터마이징 아이템, 무기와 외장 부품의 코어 슬롯, 반응로, 아르케 조율)는
 // 도감 fixture(meta.fixture.ts)의 실데이터 값과 이어지게 맞췄다.
 

@@ -7,7 +7,7 @@ import type {
   HeroesCharacterTitleEquipment,
 } from '../../../src/games/mabinogi-heroes/character/types.js';
 
-// 포털 스펙(specs/openapi/heroes/29.yaml) 스키마로 합성한 값이다. 실 API 응답이 아니다.
+// 포털 스펙(specs/openapi/heroes/29.yaml) 스키마로 합성한 값이다. 실제 응답이 아니다.
 
 export const heroesCharacterBasicFixture: HeroesCharacterBasic = {
   character_name: '테스트영웅',

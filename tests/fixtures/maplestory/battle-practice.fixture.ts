@@ -5,7 +5,7 @@ import type {
   BattlePracticeSkillTimeline,
 } from '../../../src/games/maplestory/battle-practice/types.js';
 
-/** GET /maplestory/v1/battle-practice/replay-id — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/battle-practice/replay-id 응답. 포털 스펙 스키마로 합성했다. */
 export const battlePracticeReplayIdFixture: BattlePracticeReplayId = {
   replay_list: [
     {
@@ -16,7 +16,7 @@ export const battlePracticeReplayIdFixture: BattlePracticeReplayId = {
   ],
 };
 
-/** GET /maplestory/v1/battle-practice/result — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/battle-practice/result 응답. 포털 스펙 스키마로 합성했다. */
 export const battlePracticeResultFixture: BattlePracticeResult = {
   register_date: '2026-11-23T00:00+09:00',
   total_play_time: 1,
@@ -39,7 +39,7 @@ export const battlePracticeResultFixture: BattlePracticeResult = {
   ],
 };
 
-/** GET /maplestory/v1/battle-practice/skill-timeline — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/battle-practice/skill-timeline 응답. 포털 스펙 스키마로 합성했다. */
 export const battlePracticeSkillTimelineFixture: BattlePracticeSkillTimeline = {
   page_no: 1,
   total_page_no: 1,
@@ -62,7 +62,7 @@ export const battlePracticeSkillTimelineFixture: BattlePracticeSkillTimeline = {
   ],
 };
 
-/** GET /maplestory/v1/battle-practice/character-info — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/battle-practice/character-info 응답. 포털 스펙 스키마로 합성했다. */
 export const battlePracticeCharacterInfoFixture: BattlePracticeCharacterInfo = {
   basic_object: {
     character_name: '테스트캐릭터',

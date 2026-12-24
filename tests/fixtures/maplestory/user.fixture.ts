@@ -2,7 +2,7 @@ import type { CharacterList } from '../../../src/games/maplestory/character/type
 import type { Achievement } from '../../../src/games/maplestory/user-types.js';
 import type { OCID } from '../../../src/games/_base/maple-base-types.js';
 
-/** GET /maplestory/v1/character/list — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/list 응답. 포털 스펙 스키마로 합성했다. */
 export const characterListFixture: CharacterList = {
   account_list: [
     {
@@ -20,7 +20,7 @@ export const characterListFixture: CharacterList = {
   ],
 };
 
-/** GET /maplestory/v1/user/achievement — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/user/achievement 응답. 포털 스펙 스키마로 합성했다. */
 export const achievementFixture: Achievement = {
   account_list: [
     {
@@ -35,12 +35,12 @@ export const achievementFixture: Achievement = {
   ],
 };
 
-/** GET /maplestory/legacy/ouid — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/legacy/ouid 응답. 포털 스펙 스키마로 합성했다. */
 export const legacyOuidFixture = {
   ouid: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6',
 };
 
-/** GET /maplestory/v1/ouid — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/ouid 응답. 포털 스펙 스키마로 합성했다. */
 export const ouidFixture = {
   ouid: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6',
 };

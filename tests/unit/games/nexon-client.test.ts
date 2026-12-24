@@ -36,7 +36,7 @@ const GAME_GETTERS = [
 ] as const;
 
 describe('NexonClient', () => {
-  it('API 키 없이 생성하면 에러를 던진다', () => {
+  it('API Key 없이 생성하면 에러를 던진다', () => {
     expect(() => new NexonClient({ apiKey: '' })).toThrow('API Key가 비어 있습니다');
     expect(() => new NexonClient({ apiKey: '' })).toThrow(Error);
   });
@@ -61,7 +61,7 @@ describe('NexonClient', () => {
     expect((caught as NexonBadRequestError).message).toContain('https://openapi.nexon.com/');
   });
 
-  it('유효한 API 키로 생성할 수 있다', () => {
+  it('유효한 API Key로 생성할 수 있다', () => {
     const client = new NexonClient({ apiKey: 'test-key' });
     expect(client).toBeInstanceOf(NexonClient);
   });
