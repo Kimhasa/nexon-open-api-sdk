@@ -1,6 +1,10 @@
+import type { OCID } from '../../../src/games/_base/maple-base-types.js';
 import type {
   MabinogiAuctionHistory,
   MabinogiAuctionList,
+  MabinogiCharacterList,
+  MabinogiDungeonReward,
+  MabinogiDungeonSharedReward,
   MabinogiHornBugleWorldHistory,
   MabinogiItemOption,
   MabinogiNpcShopList,
@@ -100,6 +104,52 @@ export const mabinogiHornBugleWorldFixture: MabinogiHornBugleWorldHistory = {
       character_name: '합성테스트캐릭터',
       message: '뿔피리 테스트 메시지',
       date_send: '2024-09-01T08:28:350Z',
+    },
+  ],
+};
+
+export const mabinogiCharacterListFixture: MabinogiCharacterList = {
+  account_list: [
+    {
+      account_id: 'test-account-id',
+      character_list: [
+        {
+          ocid: 'test-ocid-0001' as OCID,
+          character_name: '합성테스트캐릭터',
+          world_name: '류트',
+        },
+      ],
+    },
+  ],
+};
+
+export const mabinogiDungeonRewardFixture: MabinogiDungeonReward = {
+  count: 1,
+  next_cursor: 'test-dungeon-reward-next',
+  dungeon_reward_history: [
+    {
+      character_name: '합성테스트캐릭터',
+      world_name: '류트',
+      date_create: '2026-12-10T12:34:56.000+09:00',
+      dungeon_name: '테스트 던전',
+      dungeon_difficulty: '1단계',
+      reward_info: [{ item_type: '재료', item_name: '테스트 재료', item_count: 3 }],
+    },
+  ],
+};
+
+export const mabinogiDungeonSharedRewardFixture: MabinogiDungeonSharedReward = {
+  count: 1,
+  next_cursor: null,
+  dungeon_shared_reward_history: [
+    {
+      character_name: '합성테스트캐릭터',
+      world_name: '류트',
+      date_create: '2026-12-10T12:34:56.000+09:00',
+      dungeon_name: '테스트 던전',
+      dungeon_difficulty: '1단계',
+      item_name: '테스트 장비',
+      item_count: 1,
     },
   ],
 };

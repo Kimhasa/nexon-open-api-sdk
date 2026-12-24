@@ -134,6 +134,30 @@ export interface UnionArtifactCrystal {
   readonly crystal_option_name_3: string;
 }
 
+/** 아티팩트 프리셋의 크리스탈 */
+export interface UnionArtifactPresetCrystal {
+  /** 아티팩트 크리스탈 명 */
+  readonly name: string;
+  /** 아티팩트 크리스탈 등급 */
+  readonly level: number;
+  /** 아티팩트 크리스탈 첫 번째 옵션 명 */
+  readonly crystal_option_name_1: string;
+  /** 아티팩트 크리스탈 두 번째 옵션 명 */
+  readonly crystal_option_name_2: string;
+  /** 아티팩트 크리스탈 세 번째 옵션 명 */
+  readonly crystal_option_name_3: string;
+}
+
+/** 아티팩트 프리셋 한 개의 정보 */
+export interface UnionArtifactPreset {
+  /** 아티팩트 효과 정보 */
+  readonly union_artifact_effect: readonly UnionArtifactEffect[];
+  /** 아티팩트 크리스탈 정보 */
+  readonly union_artifact_crystal: readonly UnionArtifactPresetCrystal[];
+  /** 잔여 아티팩트 AP */
+  readonly union_artifact_remain_ap: number;
+}
+
 /** 유니온 아티팩트 정보 */
 export interface UnionArtifact {
   /** 조회 기준일 (KST, YYYY-MM-DDT00:00+09:00). `date` 를 생략해 가장 최근 데이터를 조회하면 null */
@@ -144,6 +168,14 @@ export interface UnionArtifact {
   readonly union_artifact_crystal: readonly UnionArtifactCrystal[];
   /** 잔여 아티팩트 AP */
   readonly union_artifact_remain_ap: number;
+  /** 적용 중인 프리셋 번호 */
+  readonly use_preset_no?: number | null | undefined;
+  /** 아티팩트 프리셋 1번 정보 */
+  readonly union_artifact_preset_1?: UnionArtifactPreset | null | undefined;
+  /** 아티팩트 프리셋 2번 정보 */
+  readonly union_artifact_preset_2?: UnionArtifactPreset | null | undefined;
+  /** 아티팩트 프리셋 3번 정보 */
+  readonly union_artifact_preset_3?: UnionArtifactPreset | null | undefined;
 }
 
 // ─── GET /maplestory/v1/user/union-champion ──────────────────────────────────

@@ -117,10 +117,10 @@ export const API_METADATA: Readonly<Record<string, GameApiMetadata>> = {
   mabinogi: {
     game: '마비노기',
     pathPrefix: 'mabinogi',
-    lastVerifiedAt: '2026-11-24',
+    lastVerifiedAt: '2026-12-24',
     sdkVersionAtVerification: '0.2.0',
-    endpointCount: 5,
-    note: 'Real API E2E with a development key on 2026-11-24 (yarn test:deep): all 5 methods called (auction, NPC shop, horn bugle). Responses were compared with the SDK types down to nested fields (0 differences); where live data differs from the portal spec, types follow the live data (specs/drift-baseline.json).',
+    endpointCount: 8,
+    note: 'Real API E2E with a development key on 2026-11-24 (yarn test:deep): the 5 methods then existing were called (auction, NPC shop, horn bugle) and compared with the SDK types down to nested fields (0 differences); where live data differs from the portal spec, types follow the live data (specs/drift-baseline.json). On 2026-12-24 character.getList, dungeon.listRewards and dungeon.listSharedRewards were added from specs/openapi/mabinogi/59.yaml (portal spec only, real API not verified).',
   },
 
   baramy: {

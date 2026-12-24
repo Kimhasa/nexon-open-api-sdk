@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NexonClient, NexonBadRequestError } from '../../../src/index.js';
+import type { OCID } from '../../../src/index.js';
 import type {
   MabinogiAuctionItemCategory,
   MabinogiClient,
@@ -10,6 +11,9 @@ import type {
 import {
   mabinogiAuctionHistoryFixture,
   mabinogiAuctionListFixture,
+  mabinogiCharacterListFixture,
+  mabinogiDungeonRewardFixture,
+  mabinogiDungeonSharedRewardFixture,
   mabinogiHornBugleWorldFixture,
   mabinogiNpcShopFixture,
 } from '../../fixtures/mabinogi/fixtures.fixture.js';
@@ -103,6 +107,36 @@ describe('MabinogiClient', () => {
       mabinogiHornBugleWorldFixture,
     );
     expectRequest('horn-bugle-world/history', { server_name: '울프' });
+  });
+
+  it('내 계정의 캐릭터 목록을 조회한다', async () => {
+    await expect(game.character.getList()).resolves.toEqual(mabinogiCharacterListFixture);
+    expectRequest('character/list');
+  });
+
+  it('던전 개인 보상과 공용 상자 분배 보상을 한 페이지씩 조회한다', async () => {
+    const ocid = 'test-ocid-0001' as OCID;
+    await expect(
+      game.dungeon.listRewards({ ocid, count: 100, date: '2026-12-10' }),
+    ).resolves.toEqual(mabinogiDungeonRewardFixture);
+    expectRequest('history/dungeon-reward', { ocid, count: '100', date: '2026-12-10' });
+
+    await expect(
+      game.dungeon.listSharedRewards({ ocid, count: 10, cursor: 'next+cursor=' }),
+    ).resolves.toEqual(mabinogiDungeonSharedRewardFixture);
+    expectRequest('history/dungeon-shared-reward', { ocid, count: '10', cursor: 'next+cursor=' });
+  });
+
+  it('던전 보상 입력을 요청 전에 검증한다', async () => {
+    const ocid = 'test-ocid-0001' as OCID;
+    await expect(game.dungeon.listRewards({ ocid, count: 100 })).rejects.toThrow(/cursor/);
+    await expect(
+      game.dungeon.listSharedRewards({ ocid, count: 9, date: '2026-12-10' }),
+    ).rejects.toThrow(/count/);
+    await expect(
+      game.dungeon.listRewards({ ocid: '' as OCID, count: 100, date: '2026-12-10' }),
+    ).rejects.toThrow(/ocid/);
+    expect(onRequest).not.toHaveBeenCalled();
   });
 
   it('400 응답을 NexonBadRequestError로 분류한다', async () => {

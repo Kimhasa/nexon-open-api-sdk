@@ -2,6 +2,9 @@ import { http, HttpResponse } from 'msw';
 import {
   mabinogiAuctionHistoryFixture,
   mabinogiAuctionListFixture,
+  mabinogiCharacterListFixture,
+  mabinogiDungeonRewardFixture,
+  mabinogiDungeonSharedRewardFixture,
   mabinogiHornBugleWorldFixture,
   mabinogiNpcShopFixture,
 } from '../../fixtures/mabinogi/fixtures.fixture.js';
@@ -20,6 +23,11 @@ export const mabinogiHandlers = [
   }),
   http.get(`${BASE}/auction/history`, () => HttpResponse.json(mabinogiAuctionHistoryFixture)),
   http.get(`${BASE}/auction/keyword-search`, () => HttpResponse.json(mabinogiAuctionListFixture)),
+  http.get(`${BASE}/character/list`, () => HttpResponse.json(mabinogiCharacterListFixture)),
+  http.get(`${BASE}/history/dungeon-reward`, () => HttpResponse.json(mabinogiDungeonRewardFixture)),
+  http.get(`${BASE}/history/dungeon-shared-reward`, () =>
+    HttpResponse.json(mabinogiDungeonSharedRewardFixture),
+  ),
   http.get(`${BASE}/horn-bugle-world/history`, () =>
     HttpResponse.json(mabinogiHornBugleWorldFixture),
   ),

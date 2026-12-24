@@ -13,6 +13,16 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
 
 ### Added
 
+- **마비노기** 포털 스펙 변경(2026-12-24) 반영 (API 5개 → 8개). 포털 스펙 기준이며 실 API는 아직 확인하지 않았다.
+  - 내 캐릭터 목록 `character.getList()`
+  - 던전 개인 보상 획득 내역 `dungeon.listRewards()`
+  - 던전 공용 상자 분배 보상 획득 내역 `dungeon.listSharedRewards()`
+- **메이플스토리** 포털 스펙 변경(2026-12-24) 반영. 모두 optional 필드라 기존 코드는 그대로 동작한다. 포털 스펙 기준이며 실 API는 아직 확인하지 않았다.
+  - 장착 펫 `character.getPetEquipment()` — 월드 링크 펫 `world_link_pet_1_*` ~ `world_link_pet_3_*`, `world_link_pet_equipment_preset`, `world_link_petite_luna_pet_skill`, 펫 외형 슬롯 `pet_look_slot_activate_flag`, `pet_look_apply_flag`, `pet_1_look` ~ `pet_3_look`
+  - HEXA 스탯 `character.getHexaMatrixStat()` — HEXA 스탯 IV 코어 `character_hexa_stat_core_4`, `preset_hexa_stat_core_4`
+  - 장착 심볼 `character.getSymbolEquipment()` — 어센틱 스펙트럼 `symbol_authentic_spectrum`
+  - 유니온 아티팩트 `union.getArtifact()` — 적용 중인 프리셋 번호 `use_preset_no`, 프리셋 정보 `union_artifact_preset_1` ~ `_3`
+  - 연무장 `battlePractice.getCharacterInfo()` — 월드 링크 펫 `world_link_pet_*`, `world_link_petite_luna_pet_skill`, HEXA 스탯 IV 코어 `character_hexa_stat_core_4`
 - **메이플스토리M** 포털 스펙 변경(2026-12-03) 반영. 모두 optional 필드라 기존 코드는 그대로 동작한다.
   - 장착 장비 `character.getItemEquipment()` — 스타포스 추가효과 `starforce_bonus_option` (장비 프리셋 포함)
   - 장착 펫 `character.getPetEquipment()` — 월드 공유 펫 여부 `pet_1_world_share` ~ `pet_3_world_share`

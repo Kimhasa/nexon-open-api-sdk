@@ -2,6 +2,21 @@ export { MabinogiClient } from './MabinogiClient.js';
 export { MabinogiAuctionClient } from './auction/MabinogiAuctionClient.js';
 export { MabinogiHornBugleWorldClient } from './horn-bugle-world/MabinogiHornBugleWorldClient.js';
 export { MabinogiNpcShopClient } from './npc-shop/MabinogiNpcShopClient.js';
+export { MabinogiCharacterClient } from './character/MabinogiCharacterClient.js';
+export { MabinogiDungeonClient } from './dungeon/MabinogiDungeonClient.js';
+export type {
+  MabinogiCharacterSummary,
+  MabinogiCharacterAccount,
+  MabinogiCharacterList,
+} from './character/types.js';
+export type {
+  MabinogiDungeonRewardRequest,
+  MabinogiDungeonRewardItem,
+  MabinogiDungeonRewardEntry,
+  MabinogiDungeonReward,
+  MabinogiDungeonSharedRewardEntry,
+  MabinogiDungeonSharedReward,
+} from './dungeon/types.js';
 
 export type { MabinogiServerName, MabinogiItemOption } from './types.js';
 export type {

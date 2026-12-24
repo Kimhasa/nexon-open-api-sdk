@@ -318,7 +318,10 @@ console.log(skill.character_skill.map((s) => `${s.skill_name} Lv.${s.skill_level
 
 - `getSkill()`은 차수를 하나씩 조회합니다. 5차 스킬은 `'5'`, 6차 스킬은 `'6'` 입니다.
 - `getLinkSkill()`의 `character_link_skill`은 이 캐릭터가 **장착한** 링크 스킬, `character_owned_link_skill`은 이 캐릭터가 **다른 캐릭터에게 주는** 링크 스킬입니다.
-- `getHexaMatrixStat()`의 `character_hexa_stat_core`, `_2`, `_3`은 각각 HEXA 스탯 I, II, III 입니다. `main_stat_name`·`main_stat_level`이 메인 스탯입니다.
+- `getHexaMatrixStat()`의 `character_hexa_stat_core`, `_2`, `_3`, `_4`는 각각 HEXA 스탯 I, II, III, IV 입니다. `main_stat_name`·`main_stat_level`이 메인 스탯입니다. 프리셋은 `preset_hexa_stat_core` ~ `_4` 입니다.
+- `getSymbolEquipment()`의 `symbol[].symbol_authentic_spectrum`은 프라임 어센틱 심볼의 어센틱 스펙트럼(`stat_name`·`stat_level`·`stat_value`)입니다.
+- `getPetEquipment()`에는 월드 링크 펫(`world_link_pet_1_*` ~ `world_link_pet_3_*`, 링크가 없거나 챌린저스 외 월드·이벤트 기간 외면 `null`)과 펫 외형 슬롯(`pet_look_slot_activate_flag`, `pet_look_apply_flag`, `pet_1_look` ~ `pet_3_look`)이 있습니다. 연무장 `getCharacterInfo()`의 `pet_object`에도 월드 링크 펫이 들어 있습니다.
+- 유니온 아티팩트 `union.getArtifact()`는 적용 중인 프리셋 번호 `use_preset_no`와 프리셋별 정보 `union_artifact_preset_1` ~ `_3`을 함께 줍니다.
 - 심볼은 `getSymbolEquipment()`의 `symbol[]`에 아케인심볼과 어센틱심볼이 함께 들어 있습니다. `symbol_force`는 심볼로 오르는 포스(아케인포스 등)입니다.
 
 ### 유니온

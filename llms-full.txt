@@ -347,6 +347,9 @@ try {
 
 문서: https://github.com/Kimhasa/nexon-open-api-sdk/blob/main/docs/mabinogi.md
 
+- `client.mabinogi.character.getList(): Promise<MabinogiCharacterList>` — 내 넥슨 계정에 연결된 마비노기 계정별 캐릭터 목록을 조회한다.
+- `client.mabinogi.dungeon.listRewards(params: MabinogiDungeonRewardRequest): Promise<MabinogiDungeonReward>` — 던전을 이용하고 개인 보상으로 얻은 아이템 내역을 한 페이지 조회한다.
+- `client.mabinogi.dungeon.listSharedRewards(params: MabinogiDungeonRewardRequest): Promise<MabinogiDungeonSharedReward>` — 던전 공용 상자 분배로 얻은 보상 아이템 내역을 한 페이지 조회한다.
 - `client.mabinogi.npcShop.getList({ npc_name, server_name, channel, }: MabinogiNpcShopListRequest): Promise<MabinogiNpcShopList>` — 서버와 채널을 골라 NPC 상점의 탭별 판매 목록을 조회한다.
 - `client.mabinogi.auction.listItems({ auction_item_category, item_name, cursor, }: MabinogiAuctionFilters = {}): Promise<MabinogiAuctionList>` — 경매장에서 판매 중인 매물을 한 페이지 조회한다.
 - `client.mabinogi.auction.listHistory({ auction_item_category, item_name, cursor, }: MabinogiAuctionFilters = {}): Promise<MabinogiAuctionHistory>` — 경매장에서 최근 1시간 동안 거래된 아이템 내역을 한 페이지 조회한다.
@@ -400,4 +403,4 @@ try {
 - `summarizeItemOptions(items: readonly MaplePotentialItem[]): MapleItemOptionSummary` — 장착 장비 전체의 잠재능력과 에디셔널 잠재능력을 같은 옵션끼리 합산한다 — "STR% 총합", "보스 데미지 총합" 을 한 번에 구한다.
 - `toNexonDate(date: Date | NexonDate | 'today' | string, timezoneOffset: number): NexonDate` — 날짜를 NEXON Open API 형식(YYYY-MM-DD)으로 변환한다.
 
-(공개 메서드 266개, 도우미 함수 11개. 더 이상 권장하지 않는 메서드는 뺐다. 이 파일은 `scripts/build-llms.ts` 가 소스에서 만든다.)
+(공개 메서드 269개, 도우미 함수 11개. 더 이상 권장하지 않는 메서드는 뺐다. 이 파일은 `scripts/build-llms.ts` 가 소스에서 만든다.)

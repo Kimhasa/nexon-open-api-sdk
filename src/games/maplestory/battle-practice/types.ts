@@ -502,6 +502,62 @@ export interface BattlePracticePet {
   readonly world_share_pet_3_date_expire?: string | null | undefined;
   /** 루나 쁘띠 펫 스킬 정보. 일반 캐릭터 조회에는 있지만 2026-11-24 연무장 리플레이 실제 응답에는 없었다 */
   readonly petite_luna_pet_skill?: readonly PetiteLunaPetSkill[] | undefined;
+  /** 월드 링크 펫1 명 (링크가 없거나 챌린저스 외 월드, 이벤트 기간 외면 null) */
+  readonly world_link_pet_1_name?: string | null | undefined;
+  /** 월드 링크 펫1 닉네임 */
+  readonly world_link_pet_1_nickname?: string | null | undefined;
+  /** 월드 링크 펫1 아이콘 */
+  readonly world_link_pet_1_icon?: string | null | undefined;
+  /** 월드 링크 펫1 설명 */
+  readonly world_link_pet_1_description?: string | null | undefined;
+  /** 월드 링크 펫1 원더 펫 종류 */
+  readonly world_link_pet_1_pet_type?: string | null | undefined;
+  /** 월드 링크 펫1 장착 정보 */
+  readonly world_link_pet_1_equipment?: PetEquipmentItem | null | undefined;
+  /** 월드 링크 펫1 버프 자동스킬 정보 */
+  readonly world_link_pet_1_auto_skill?: PetAutoSkill | null | undefined;
+  /** 월드 링크 펫1 펫 보유 스킬 */
+  readonly world_link_pet_1_skill?: readonly string[] | null | undefined;
+  /** 월드 링크 펫1 마법의 시간 (KST, 분은 일괄 0) */
+  readonly world_link_pet_1_date_expire?: string | null | undefined;
+  /** 월드 링크 펫2 명 (링크가 없거나 챌린저스 외 월드, 이벤트 기간 외면 null) */
+  readonly world_link_pet_2_name?: string | null | undefined;
+  /** 월드 링크 펫2 닉네임 */
+  readonly world_link_pet_2_nickname?: string | null | undefined;
+  /** 월드 링크 펫2 아이콘 */
+  readonly world_link_pet_2_icon?: string | null | undefined;
+  /** 월드 링크 펫2 설명 */
+  readonly world_link_pet_2_description?: string | null | undefined;
+  /** 월드 링크 펫2 원더 펫 종류 */
+  readonly world_link_pet_2_pet_type?: string | null | undefined;
+  /** 월드 링크 펫2 장착 정보 */
+  readonly world_link_pet_2_equipment?: PetEquipmentItem | null | undefined;
+  /** 월드 링크 펫2 버프 자동스킬 정보 */
+  readonly world_link_pet_2_auto_skill?: PetAutoSkill | null | undefined;
+  /** 월드 링크 펫2 펫 보유 스킬 */
+  readonly world_link_pet_2_skill?: readonly string[] | null | undefined;
+  /** 월드 링크 펫2 마법의 시간 (KST, 분은 일괄 0) */
+  readonly world_link_pet_2_date_expire?: string | null | undefined;
+  /** 월드 링크 펫3 명 (링크가 없거나 챌린저스 외 월드, 이벤트 기간 외면 null) */
+  readonly world_link_pet_3_name?: string | null | undefined;
+  /** 월드 링크 펫3 닉네임 */
+  readonly world_link_pet_3_nickname?: string | null | undefined;
+  /** 월드 링크 펫3 아이콘 */
+  readonly world_link_pet_3_icon?: string | null | undefined;
+  /** 월드 링크 펫3 설명 */
+  readonly world_link_pet_3_description?: string | null | undefined;
+  /** 월드 링크 펫3 원더 펫 종류 */
+  readonly world_link_pet_3_pet_type?: string | null | undefined;
+  /** 월드 링크 펫3 장착 정보 */
+  readonly world_link_pet_3_equipment?: PetEquipmentItem | null | undefined;
+  /** 월드 링크 펫3 버프 자동스킬 정보 */
+  readonly world_link_pet_3_auto_skill?: PetAutoSkill | null | undefined;
+  /** 월드 링크 펫3 펫 보유 스킬 */
+  readonly world_link_pet_3_skill?: readonly string[] | null | undefined;
+  /** 월드 링크 펫3 마법의 시간 (KST, 분은 일괄 0) */
+  readonly world_link_pet_3_date_expire?: string | null | undefined;
+  /** 월드 링크 루나 쁘띠 펫 스킬 정보 */
+  readonly world_link_petite_luna_pet_skill?: readonly PetiteLunaPetSkill[] | null | undefined;
 }
 
 /** 연무장 HEXA 코어 개별 정보 */
@@ -531,6 +587,8 @@ export interface BattlePracticeHexaMatrix {
     readonly character_hexa_stat_core_2: readonly HexaStatCore[];
     /** HEXA 스탯 III 코어 정보 */
     readonly character_hexa_stat_core_3: readonly HexaStatCore[];
+    /** HEXA 스탯 IV 코어 정보 */
+    readonly character_hexa_stat_core_4?: readonly HexaStatCore[] | null | undefined;
   };
 }
 
