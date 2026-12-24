@@ -36,7 +36,7 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
   - 장착 장비 `character.getItemEquipment()` — 스타포스 추가효과 `starforce_bonus_option` (장비 프리셋 포함)
   - 장착 펫 `character.getPetEquipment()` — 월드 공유 펫 여부 `pet_1_world_share` ~ `pet_3_world_share`
 - **루트 진입점** `nexon-open-api` 가 게임별 진입점의 공개 이름을 모두 다시 내보낸다. 이전에는 이름을 따로 나열해 일부가 루트에서 빠져 있었다. 기존 이름은 그대로다
-  - 메이플스토리: sub-client 클래스 8개(`MapleStoryCharacterClient`, `MapleStoryUnionClient` 등), 요청 타입 `OcidRequest`, `OcidDateRequest`, `GuildIdRequest`, `GuildIdDateRequest`, 새로 공개한 타입 `ClassItemEquipment`(에반 드래곤 장비, 메카닉 장비), `AndroidCashItemColoringPrism`, `EquippedLinkSkillInfo`. 새로 공개한 타입은 `nexon-open-api/maplestory` 에서도 가져올 수 있다
+  - 메이플스토리: sub-client 클래스 8개(`MapleStoryCharacterClient`, `MapleStoryUnionClient` 등), 요청 타입 `OcidRequest`, `OcidDateRequest`, `GuildIdRequest`, `GuildIdDateRequest`, 응답 타입 `ClassItemExceptionalOption`, `BattlePracticeSkillInfo`, 새로 공개한 타입 `ClassItemEquipment`(에반 드래곤 장비, 메카닉 장비), `AndroidCashItemColoringPrism`, `EquippedLinkSkillInfo`. 새로 공개한 타입은 `nexon-open-api/maplestory` 에서도 가져올 수 있다
   - 메이플스토리M: sub-client 클래스 5개와 응답에 중첩된 타입 23개(`MGuildMember`, `MSkillInfo`, `MHexaStatCore`, `MUnionBattleMap` 등)
   - MapleStorySEA: sub-client 클래스 3개, 새 타입 `SEASkillGrade`, `SEAWorldName`, `SEAClassItemExceptionalOption`
   - HTTP 로그 정보 타입 `HttpRequestInfo`, `HttpResponseInfo`, `HttpRetryInfo`. 직접 만든 `logger` 함수의 인자 타입으로 쓴다
@@ -80,7 +80,7 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
   - 유니온 아티팩트 `union_artifact_remain_ap`, 연무장 `special_ring_reserve_level`
   - 캐시샵 공지 본문 `date_sale_start`, `date_sale_end`. 상시 판매 공지의 목록 응답에서 `null` 을 확인해 본문 타입에도 반영했다
 - **MapleStorySEA** 응답 타입 보정. 이 값을 `string` 으로 바로 쓰던 코드는 컴파일 오류가 날 수 있다. 실 API로 직접 확인하지 못했고, 공개된 다른 라이브러리의 응답 기록을 근거로 했다
-  - 에반 드래곤 장비와 메카닉 장비 `SEAClassItemEquipment`: 장비 설명, 성별, 소울, 프리스타일 여부가 프리셋 장비처럼 `null` 을 허용한다. `equipment_slot` 과 `scroll_upgradable_count` 는 필수에서 선택으로 바뀌고, 선택 필드 `item_equipment_slot` 과 `scroll_upgradeable_count` 가 추가된다
+  - 에반 드래곤 장비와 메카닉 장비 `SEAClassItemEquipment`: 장비 설명, 성별, 소울, 프리스타일 여부와 `@deprecated` 잠재능력 필드 8개가 프리셋 장비처럼 `null` 을 허용한다. `equipment_slot` 과 `scroll_upgradable_count` 는 필수에서 선택으로 바뀌고, 선택 필드 `item_equipment_slot` 과 `scroll_upgradeable_count` 가 추가된다
   - 훈장 외형 설명 `SEAMedalShape.medal_shape_changed_description`
   - 펫 장비 `SEAPetEquipmentInfo` 의 `item_name`, `item_icon`, `item_description`, `item_shape`, `item_shape_icon` (펫은 있고 펫 장비가 없는 경우)
 - **MapleStorySEA** `SEAGuildIdResponse.oguild_id` 가 `GuildId | null` 이다. 없는 길드에 넥슨이 `null` 을 주기 때문이다. `guild.getId()` 는 지금처럼 `GuildId` 를 돌려주고, 없는 길드는 `NexonNotFoundError` 로 알린다
@@ -88,14 +88,14 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
   - `null` 허용: 장비와 헤어와 성형의 `freestyle_flag`, 안드로이드 프리셋 `android_description`, 펫 자동 스킬 `skill_1`, `skill_1_icon`, `skill_2`, `skill_2_icon`, 스킬 `character_skill_grade`, 링크 스킬과 V매트릭스의 `character_class`, `character_v_matrix_remain_slot_upgrade_point`, 유니온 아티팩트 `union_artifact_remain_ap`
   - 드래곤 장비와 메카닉 장비 `TWClassItemEquipment`: `item_description`, `item_gender`, `soul_name`, `soul_option` 이 `null` 을 허용한다. `equipment_slot` 과 `scroll_upgradable_count` 는 필수에서 선택으로 바뀌고, 선택 필드 `item_equipment_slot` 과 `scroll_upgradeable_count` 가 추가된다
 - **동작 변경 (EA SPORTS FC 온라인)** `getRankerStats()` 가 `players` 를 요청 전에 확인한다. `{ id, po }` 배열이 아니거나 `id` 와 `po` 가 정수가 아니면 `NexonBadRequestError` 를 던진다. JSON 문자열로 바꾸지 말고 배열을 그대로 넣고, `id: '100167680'` 같은 숫자 문자열은 숫자로 바꿔야 한다. 50명 초과는 막지 않는다
-- **동작 변경** `toNexonDate()` 가 날짜만 있는 문자열을 실행 기기의 시간대와 관계없이 달력 날짜로 읽는다. `2024/01/15`, `2024.01.15`, `2024-1-15` 와 앞뒤에 공백이 붙은 날짜가 모두 `2024-01-15` 가 된다. 이전에는 기기의 시간대가 게임의 시간대보다 앞서면 하루 전 날짜가 나왔다. 이런 문자열이 달력에 없는 날짜(`2024/02/30`)면 다음 달로 넘기지 않고 `NexonBadRequestError` 를 던진다
+- **동작 변경** `toNexonDate()` 가 날짜만 있는 문자열을 실행 기기의 시간대와 관계없이 달력 날짜로 읽는다. `2024/01/15`, `2024.01.15`, `2024. 1. 15.`, `2024-1-15` 와 앞뒤에 공백이 붙은 날짜가 모두 `2024-01-15` 가 된다. 이전에는 기기의 시간대가 게임의 시간대보다 앞서면 하루 전 날짜가 나왔다. 이런 문자열이 달력에 없는 날짜(`2024/02/30`)면 다음 달로 넘기지 않고 `NexonBadRequestError` 를 던진다
 - **동작 변경** `debug: true` 와 `logger` 를 함께 주면 `logger` 에 넣은 함수가 해당 로그의 기본 디버그 출력을 대신하고, 넣지 않은 로그는 기본 디버그 출력을 쓴다. 이전에는 `debug: true` 이면 `logger` 가 통째로 무시되었다
 - 에러의 `nexonMessage` 는 넥슨이 원문 메시지를 주지 않았으면 항상 `undefined` 다. 이전에는 `OPENAPI00004` 와 응답코드 표에 없는 응답에서 대체 문구 `'Unknown error'` 가 들어갔다. `message` 의 표기는 그대로다
 - 에러 안내 문구 보강 (에러 종류와 코드는 그대로)
   - 메이플스토리 `character.getRingExchangeSkillEquipment()` 에 2026-03-19 이후 날짜를 넣으면 제공 기간과 `character.getRingReserveSkillEquipment()` 를 안내한다
   - MapleStorySEA 의 `ocid` 와 `oguild_id` 가 비었을 때 값을 얻는 방법을 안내한다
   - MapleStoryTaiwan 의 식별자와 캐릭터 이름, 길드 이름 안내를 영어에서 한국어로 바꿨다
-  - 조회 범위를 벗어난 날짜에는 넣은 날짜와 조회할 수 있는 기간을 함께 안내한다
+  - 메이플스토리 랭킹, 강화 기록, 스케줄러 조회에서 범위를 벗어난 날짜를 안내하는 문장을 다듬었다. 안내하는 날짜와 기간은 그대로다
 - 응답 구조 검사(`responseValidation`)
   - 메이플스토리의 어빌리티 프리셋, 추가 헤어와 성형과 피부, 안드로이드 정보, 외형 모드, 유니온 공격대 프리셋 1~5번 키가 응답에서 빠지면 알린다
   - 퍼스트 디센던트 `leaderboard.getVoidErosionPurgeChallenge()` 의 `leaderboard` 가 배열이 아니면 알린다
@@ -114,13 +114,14 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
   - 본문이 비었거나 JSON이 아니면 `status`(예: 200)와 `cause` 를 담는다
   - 본문 전송이 `timeoutMs` 를 넘기면 타임아웃 안내를, 전송 중에 연결이 끊기면 네트워크 오류 안내를 담는다
 - `Retry-After` 헤더를 초 단위 숫자와 HTTP 날짜 형식 모두 읽는다. 읽을 수 없는 값이면 기본 대기 시간으로 재시도하고 `NexonRateLimitError.retryAfterMs` 는 `undefined` 다. 이전에는 대기 시간이 `NaN` 이 되어 기다리지 않고 재시도 횟수를 다 썼다
+- **동작 변경** 서버가 `Retry-After` 로 60초보다 길게 기다리라고 하면 재시도하지 않고 바로 에러를 던진다. 호출량 초과(429)면 `NexonRateLimitError.retryAfterMs` 로 기다릴 시간을 알 수 있다. 이전에는 1시간을 기다리라는 응답이 오면 조회가 1시간 동안 끝나지 않았다
 - 쿼리 값이 `null` 이면 문자열 `"null"` 을 보내던 문제
 - 응답의 deprecated 필드 경고를 API 경로별로 한 번씩 낸다. 이전에는 필드 이름만으로 중복을 걸러 다른 API의 같은 이름 필드 경고가 묻힐 수 있었다
 - EA SPORTS FC 온라인 `getSeasonMeta()` 가 시즌 번호의 이름(`seasonid`, `seasonId`)과 형식(문자열, 숫자)에 관계없이 숫자 `seasonId` 로 맞춘다. 시즌 번호가 없는 행은 받은 그대로 돌려준다
 - 응답 구조 검사(`responseValidation`)의 잘못된 경고
   - 메이플스토리의 마법의 시간이 무제한인 펫 `pet_1_date_expire` 와 위에서 `null` 을 허용한 필드
   - 메이플스토리M 장착 펫의 `pet_1_world_share` ~ `pet_3_world_share`
-- MapleStorySEA 캐시 장비 응답에 `skills` 가 있을 때마다 나오던 런타임 경고를 없앴다. 포털 스펙에 남아 있는 필드라서 `@deprecated` 표시만 유지한다
+- MapleStorySEA 캐시 장비 응답에 `skills` 가 있으면 한 번 나오던 런타임 경고를 없앴다. 포털 스펙에 남아 있는 필드라서 `@deprecated` 표시만 유지한다
 - JSDoc과 문서 정정 (동작과 타입은 그대로)
   - 이름으로 식별자를 찾는 메서드는 없는 이름에 `NexonNotFoundError` 를 던진다고 고쳤다 (바람의나라, 바람의나라: 연, 히트2, V4, 카트라이더 러쉬플러스, 퍼스트 디센던트)
   - 메이플스토리 `liberation_quest_clear` 의 `"3"`(데스티니 무기 2차 초월), 만료일의 `"expired"` 값, 외형 모드 `character_look_mode` 의 코드값을 설명한다. 메이플스토리M의 `character_look_mode` 는 `"0"` 과 `"3"` 이 일반 모드, `"1"` 과 `"4"` 가 드레스 업 모드다

@@ -4,7 +4,10 @@ import {
   TFD_LEADERBOARD_VOID_EROSION_PURGE_CHALLENGE_SHAPE,
   TFD_LEADERBOARD_VOID_INTERCEPT_BATTLE_SHAPE,
 } from '../shapes.js';
+import type { TfdPlatformType } from '../types.js';
 import type {
+  TfdLeaderboardSquadUserCount,
+  TfdLeaderboardType,
   TfdLeaderboardVoidErosionPurgeChallenge,
   TfdLeaderboardVoidErosionPurgeChallengeRequest,
   TfdLeaderboardVoidInterceptBattle,
@@ -15,10 +18,10 @@ const PLATFORM_TYPES: readonly string[] = ['All', 'Pc', 'PlayStation', 'Xbox'];
 const SQUAD_USER_COUNTS: readonly number[] = [2, 3, 4];
 
 interface LeaderboardFilterQuery {
-  readonly leaderboard_type: string;
+  readonly leaderboard_type: TfdLeaderboardType;
   readonly descendant_id: string | undefined;
-  readonly squad_user_count: number | undefined;
-  readonly platform_type: string;
+  readonly squad_user_count: TfdLeaderboardSquadUserCount | undefined;
+  readonly platform_type: TfdPlatformType;
 }
 
 /**
@@ -28,10 +31,10 @@ interface LeaderboardFilterQuery {
  * 서버 400의 뭉뚱그린 메시지 대신 여기서 원인을 짚어 준다.
  */
 function toFilterQuery(params: {
-  readonly leaderboard_type: string;
+  readonly leaderboard_type: TfdLeaderboardType;
   readonly descendant_id?: string | undefined;
-  readonly squad_user_count?: number | undefined;
-  readonly platform_type?: string | undefined;
+  readonly squad_user_count?: TfdLeaderboardSquadUserCount | undefined;
+  readonly platform_type?: TfdPlatformType | undefined;
 }): LeaderboardFilterQuery {
   // JavaScript 호출이 조건을 통째로 빠뜨리면 아래 leaderboard_type 검사가 알려 준다.
   const { leaderboard_type, descendant_id, squad_user_count } = params ?? {};

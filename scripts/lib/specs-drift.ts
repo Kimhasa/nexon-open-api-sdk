@@ -297,8 +297,7 @@ function compareEnum(
   const allowed = spec.map(enumText);
   const missing = allowed.filter((value) => !sdk.values.includes(value));
   const extra = sdk.values.filter((value) => !allowed.includes(value));
-  // 값 하나만 보내는 메서드는 고정값을 의도한 것이라 스펙의 나머지 값이 없어도 차이가 아니다.
-  if (extra.length === 0 && (missing.length === 0 || sdk.values.length === 1)) return;
+  if (extra.length === 0 && missing.length === 0) return;
   const detail = {
     path,
     kind: 'enum-mismatch',

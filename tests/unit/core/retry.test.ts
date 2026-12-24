@@ -50,6 +50,8 @@ describe('parseRetryAfter', () => {
     ['2', 2000],
     [' 30 ', 30_000],
     ['3600', 3_600_000],
+    ['60, 60', 60_000],
+    ['5, 60', 60_000],
     ['1.5', 1500],
   ])('초 숫자 %j 를 밀리초로 바꾼다', (header, expected) => {
     expect(parseRetryAfter(header, NOW)).toBe(expected);
@@ -114,17 +116,5 @@ describe('sleep', () => {
     expect(done).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
     expect(done).toHaveBeenCalledOnce();
-  });
-
-  it('타이머가 받을 수 있는 최댓값을 넘는 시간도 바로 끝나지 않는다', async () => {
-    vi.useFakeTimers();
-    const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
-    const done = vi.fn();
-    void sleep(Number.MAX_SAFE_INTEGER).then(done);
-
-    // setTimeout 은 2^31 - 1 밀리초를 넘는 값을 1ms 로 바꿔 버린다
-    expect(setTimeoutSpy).toHaveBeenLastCalledWith(expect.any(Function), 2_147_483_647);
-    await vi.advanceTimersByTimeAsync(60_000);
-    expect(done).not.toHaveBeenCalled();
   });
 });

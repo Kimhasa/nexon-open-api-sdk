@@ -57,7 +57,7 @@ interface CharacterBasic {
 → **MINOR**: 해당 필드를 `@deprecated` + optional로 변경. 런타임 경고는 삭제된 필드가 응답에 아직 올 때만 알리는 용도로, 필요할 때만 추가 (예: 메이플스토리M V코어의 `slot_id`).
 → **다음 MAJOR**: deprecated 필드를 타입에서 제거.
 
-제거를 예고했지만 포털 스펙에 아직 남아 있는 필드(예: MapleStorySEA 캐시 장비 `skills`)는 응답에 계속 오므로 `@deprecated` 만 붙입니다. optional로 바꾸거나 런타임 경고를 넣지 않습니다.
+제거를 예고했지만 포털 스펙에 아직 남아 있는 필드(예: MapleStoryTaiwan 캐시 장비 `skills`)는 응답에 계속 오므로 `@deprecated` 만 붙입니다. optional로 바꾸거나 런타임 경고를 넣지 않습니다.
 
 ```ts
 // Phase 1 (MINOR) — deprecated 표시

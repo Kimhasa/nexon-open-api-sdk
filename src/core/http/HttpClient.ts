@@ -5,7 +5,13 @@ import { invalidInput } from '../validation/input.js';
 import { validateShape } from '../validation/response-shape.js';
 import type { ShapeDescriptor, ShapeMismatch } from '../validation/response-shape.js';
 import { maskIdentifiers, readableUrl } from './mask.js';
-import { computeRetryDelay, isRetryableStatus, parseRetryAfter, sleep } from './retry.js';
+import {
+  computeRetryDelay,
+  isRetryableStatus,
+  MAX_RETRY_AFTER_MS,
+  parseRetryAfter,
+  sleep,
+} from './retry.js';
 import type {
   HttpClientConfig,
   HttpLogger,
@@ -198,8 +204,10 @@ export class HttpClient {
     // 초 숫자와 HTTP 날짜를 모두 읽는다. 읽을 수 없으면 undefined 라서 아래에서 지수 백오프를 쓴다
     const retryAfterMs = parseRetryAfter(response.headers.get('Retry-After'));
 
-    // 재시도 가능한 경우
-    if (isRetryableStatus(response.status) && attempt < this.maxRetries) {
+    // 서버가 너무 오래 기다리라고 하면 재시도하지 않고 바로 알린다
+    const waitable = (retryAfterMs ?? 0) <= MAX_RETRY_AFTER_MS;
+
+    if (isRetryableStatus(response.status) && attempt < this.maxRetries && waitable) {
       const waitMs = retryAfterMs ?? computeRetryDelay(attempt + 1, this.retryBaseDelayMs);
       const retryInfo = {
         request: requestInfo,

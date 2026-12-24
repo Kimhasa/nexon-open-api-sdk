@@ -650,13 +650,14 @@ describe('SDK drift', { timeout: 30_000 }, () => {
     // 닫힌 리터럴 유니온은 목록 밖의 값을 넘길 수 없으므로 drift다. 스펙과 SDK 칸에는 한쪽에만 있는 값이 들어간다.
     expect(game?.findings.map(({ path, kind, spec, sdk }) => [path, kind, spec, sdk])).toEqual([
       ['query.mode', 'enum-mismatch', 'duo', 'squad'],
+      ['query.type', 'enum-mismatch', 'weekly', '없음'],
       ['path.language_code', 'enum-mismatch', '없음', 'fr'],
     ]);
     // 목록 밖의 값도 받는 열린 타입은 자동 완성 후보만 낡은 것이라 게이트에 넣지 않는다.
     expect(game?.hints.map(({ path, kind, spec, sdk }) => [path, kind, spec, sdk])).toEqual([
       ['query.server', 'enum-mismatch', '유리', '없음'],
     ]);
-    expect(report.newCount).toBe(2);
+    expect(report.newCount).toBe(3);
     expect(renderDrift(report, false)).toContain(
       '` query.server `: enum-mismatch (Client.getRanking), 스펙에만 ` 유리 `, SDK에만 ` 없음 `',
     );

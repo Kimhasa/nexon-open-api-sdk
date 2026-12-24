@@ -24,6 +24,14 @@ export function isRetryableStatus(status: number): boolean {
   return status === 429 || (status >= 500 && status < 600);
 }
 
+/**
+ * 재시도를 위해 기다리는 최대 시간 (밀리초).
+ *
+ * 서버가 이보다 긴 `Retry-After` 를 보내면 기다리지 않고 에러를 던진다. 1시간 뒤 날짜가 오면 조회가 1시간 동안
+ * 끝나지 않는 것처럼 보이기 때문이다. 대기 시간은 `NexonRateLimitError.retryAfterMs` 로 알려 준다.
+ */
+export const MAX_RETRY_AFTER_MS = 60_000;
+
 // 'Fri, 25 Dec 2026 00:00:00 GMT' 와 예전 형식 'Friday, 25-Dec-26 00:00:00 GMT'
 const HTTP_DATE_PATTERN = /^[A-Za-z]+, \d{1,2}[ -][A-Za-z]{3}[ -]\d{2,4} \d{2}:\d{2}:\d{2} GMT$/i;
 
@@ -52,9 +60,10 @@ export function parseRetryAfter(
   const value = typeof header === 'string' ? header.trim() : '';
   if (value === '') return undefined;
 
-  if (/^\d+(?:\.\d+)?$/.test(value)) {
+  // 서버와 프록시가 헤더를 각각 붙이면 fetch 가 '60, 60' 으로 합친다. 가장 긴 값을 쓴다
+  if (/^\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?)*$/.test(value)) {
     // 서버가 알려 준 시간보다 일찍 재시도하지 않도록 올림한다
-    const ms = Math.ceil(Number(value) * 1000);
+    const ms = Math.ceil(Math.max(...value.split(',').map(Number)) * 1000);
     return Number.isFinite(ms) ? ms : undefined;
   }
 
@@ -65,15 +74,7 @@ export function parseRetryAfter(
   return Number.isFinite(time) ? Math.max(0, time - now) : undefined;
 }
 
-// setTimeout 이 받을 수 있는 최댓값 (2^31 - 1 밀리초, 약 24.8일)
-const MAX_TIMER_MS = 2_147_483_647;
-
-/**
- * Promise 기반 sleep 유틸리티.
- *
- * `setTimeout` 은 최댓값을 넘는 시간을 1ms 로 바꿔 버린다. 서버가 아주 큰 `Retry-After` 를 보냈을 때
- * 대기 없이 재시도하지 않도록 최댓값으로 맞춘다.
- */
+/** Promise 기반 sleep 유틸리티. */
 export function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, Math.min(ms, MAX_TIMER_MS)));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }

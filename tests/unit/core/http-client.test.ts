@@ -636,6 +636,28 @@ describe('HttpClient', () => {
       },
     );
 
+    it.each([
+      ['초 숫자', '3600', 3_600_000],
+      ['HTTP 날짜', httpDate(3_600_000), 3_600_000],
+      ['아주 큰 초 숫자', '99999999999', 99_999_999_999_000],
+    ])('60초보다 긴 %s 는 기다리지 않고 바로 에러를 던진다', async (_name, header, expected) => {
+      const handler = vi.fn(respondWith(429, header));
+      server.use(http.get(TEST_URL, handler));
+      const onRetry = vi.fn();
+
+      const client = createClient({ maxRetries: 3 });
+      client.addRetryInterceptor(onRetry);
+      const err: unknown = await client.get(TEST_URL).catch((e: unknown) => e);
+
+      expect(err).toBeInstanceOf(NexonRateLimitError);
+      // HTTP 날짜는 초 단위로 잘리고 테스트가 도는 동안에도 시간이 흐른다
+      const { retryAfterMs = 0 } = err as NexonRateLimitError;
+      expect(retryAfterMs).toBeLessThanOrEqual(expected);
+      expect(retryAfterMs).toBeGreaterThan(expected - 30_000);
+      expect(handler).toHaveBeenCalledOnce();
+      expect(onRetry).not.toHaveBeenCalled();
+    });
+
     it('503 응답의 Retry-After 도 대기 시간으로 쓰고 에러 분류는 그대로다', async () => {
       const handler = vi.fn(respondWith(503, '0'));
       server.use(http.get(TEST_URL, handler));
