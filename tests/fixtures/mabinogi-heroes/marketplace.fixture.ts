@@ -4,8 +4,8 @@ import type {
   HeroesMarketHistory,
 } from '../../../src/games/mabinogi-heroes/marketplace/types.js';
 
-// 포털 스펙(specs/openapi/heroes/30.yaml) 스키마로 합성한 값이다. 실 API 응답이 아니다.
-// 필드 구성은 2026-11-24 실제 응답을 따른다: item_option은 해당하는 옵션만 있고, 골드 상위 목록은 buy_gold·sell_gold로 온다.
+// 포털 스펙(specs/openapi/heroes/30.yaml) 스키마로 합성한 값이다. 실제 응답이 아니다.
+// 필드 구성은 2026-11-24 실제 응답을 따른다. item_option에는 해당하는 옵션만 있고, 골드 상위 목록은 buy_gold와 sell_gold로 온다.
 
 export const HEROES_MARKET_NEXT_CURSOR = 'heroes-test-cursor-page-2';
 
@@ -31,7 +31,7 @@ export const heroesMarketHistoryFixture: HeroesMarketHistory = {
   ],
 };
 
-/** cursor를 넘겼을 때 내려가는 마지막 페이지 */
+/** cursor를 넘겼을 때 받는 마지막 페이지 */
 export const heroesMarketHistoryLastPageFixture: HeroesMarketHistory = {
   next_cursor: null,
   item: [

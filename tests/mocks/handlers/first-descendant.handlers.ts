@@ -95,7 +95,7 @@ const COMMON_META: Readonly<Record<string, JsonBodyType>> = {
   'mastery-rank-level-detail': tfdMasteryRankLevelDetailMetaFixture,
 };
 
-// 실서버는 없는 정적 경로(미지원 언어, 없는 파일)에 JSON이 아닌 403 XML을 돌려준다
+// 실서버는 지원하지 않는 언어나 없는 파일의 정적 경로에 JSON이 아닌 403 XML을 돌려준다
 const accessDenied = (): Response =>
   new HttpResponse(
     '<?xml version="1.0" encoding="UTF-8"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>',
@@ -109,8 +109,8 @@ const metaBody = (table: Readonly<Record<string, JsonBodyType>>, file: unknown):
 };
 
 /**
- * 키 인증 API 핸들러를 만든다.
- * API 키가 없으면 403, 스펙의 required 쿼리 파라미터가 하나라도 빠지면 400을 돌려준다.
+ * API Key가 필요한 API의 핸들러를 만든다.
+ * API Key가 없으면 403, 스펙의 필수 쿼리 파라미터가 하나라도 빠지면 400을 돌려준다.
  */
 const keyed = (
   path: string,
@@ -134,9 +134,9 @@ const keyed = (
     return HttpResponse.json(body);
   });
 
-/** 퍼스트 디센던트 (The First Descendant) MSW 핸들러 */
+/** 퍼스트 디센던트 MSW 핸들러 */
 export const firstDescendantHandlers: RequestHandler[] = [
-  // ─── 계정 정보 조회 ───
+  // 계정 정보
   keyed('id', ['user_name'], tfdOuidFixture),
   keyed('user/basic', ['ouid'], tfdUserBasicFixture),
   keyed('user/descendant', ['ouid'], tfdUserDescendantFixture),
@@ -145,14 +145,14 @@ export const firstDescendantHandlers: RequestHandler[] = [
   keyed('user/external-component', ['language_code', 'ouid'], tfdUserExternalComponentFixture),
   keyed('user/arche-tuning', ['ouid', 'descendant_group_id'], tfdUserArcheTuningFixture),
 
-  // ─── 추천 모듈 조회 ───
+  // 추천 모듈
   keyed(
     'recommendation/module',
     ['descendant_id', 'weapon_id', 'void_battle_id', 'period'],
     tfdRecommendationModuleFixture,
   ),
 
-  // ─── 리더보드 정보 조회 ───
+  // 리더보드
   keyed(
     'leaderboard/void-intercept-battle',
     ['leaderboard_type', 'contents_type', 'platform_type'],
@@ -164,7 +164,7 @@ export const firstDescendantHandlers: RequestHandler[] = [
     tfdLeaderboardVoidErosionPurgeChallengeFixture,
   ),
 
-  // ─── 메타데이터 정보 조회 (정적 파일, API 키 불필요) ───
+  // 메타데이터 (정적 파일이라 API Key를 확인하지 않는다)
   http.get(`${META}/:language/:file`, ({ params }) =>
     typeof params['language'] === 'string' && LANGUAGES.includes(params['language'])
       ? metaBody(LOCALIZED_META, params['file'])

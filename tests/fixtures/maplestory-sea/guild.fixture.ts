@@ -4,7 +4,7 @@ import type {
   SEAGuildIdResponse,
 } from '../../../src/games/maplestory-sea/guild/types.js';
 
-// Synthetic responses based on the portal schemas and examples.
+// 포털 스펙의 스키마와 example로 합성한 응답이다.
 
 export const seaGuildIdFixture = {
   oguild_id: 'sea-guild-id-test-1234' as GuildId,

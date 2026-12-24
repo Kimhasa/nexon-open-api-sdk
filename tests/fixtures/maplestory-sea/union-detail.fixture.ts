@@ -4,7 +4,7 @@ import type {
   SEAUnionChampion,
 } from '../../../src/games/maplestory-sea/union/types.js';
 
-// Synthetic responses based on the portal schemas and examples.
+// 포털 스펙의 스키마와 example로 합성한 응답이다.
 
 export const seaUnionRaiderFixture: SEAUnionRaider = {
   date: '2025-04-21T00:00+08:00',

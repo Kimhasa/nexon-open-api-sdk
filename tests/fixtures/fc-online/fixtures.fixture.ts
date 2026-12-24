@@ -2,13 +2,13 @@ import type { FcUserBasic, FcMaxDivision } from '../../../src/games/fc-online/us
 import type { FcMatchDetail } from '../../../src/games/fc-online/match/types.js';
 import type { FcMatchTypeMeta } from '../../../src/games/fc-online/metadata/types.js';
 
-// ─── OUID ────────────────────────────────────────────────────────────────────
+// 식별자(ouid)
 
 export const fcOuidFixture = {
   ouid: 'fc-ouid-aabb1122334455667788',
 };
 
-// ─── User Basic ──────────────────────────────────────────────────────────────
+// 구단주 기본 정보
 
 export const fcUserBasicFixture: FcUserBasic = {
   ouid: 'fc-ouid-aabb1122334455667788' as FcUserBasic['ouid'],
@@ -16,7 +16,7 @@ export const fcUserBasicFixture: FcUserBasic = {
   level: 42,
 };
 
-// ─── Max Division ────────────────────────────────────────────────────────────
+// 역대 최고 등급
 
 export const fcMaxDivisionObjectFixture: FcMaxDivision = {
   matchType: 50,
@@ -29,7 +29,7 @@ export const fcMaxDivisionFixture: FcMaxDivision[] = [
   { matchType: 52, division: 1100, achievementDate: '2024-01-16T13:30:00' },
 ];
 
-// ─── Match List ──────────────────────────────────────────────────────────────
+// 구단주의 매치 목록
 
 export const fcMatchListFixture: string[] = [
   '6572d9bbc7331d2a45f3d755',
@@ -37,14 +37,14 @@ export const fcMatchListFixture: string[] = [
   '6572da5bc7331d2a45f3d900',
 ];
 
-// ─── All Match List ──────────────────────────────────────────────────────────
+// 전체 매치 목록 (제공 종료)
 
 export const fcAllMatchListFixture: string[] = [
   '6572e0bbc7331d2a45f3e100',
   '6572e1bbc7331d2a45f3e200',
 ];
 
-// ─── Match Detail ────────────────────────────────────────────────────────────
+// 매치 상세 기록
 
 export const fcMatchDetailFixture: FcMatchDetail = {
   matchId: '6572d9bbc7331d2a45f3d755',
@@ -165,7 +165,7 @@ export const fcMatchDetailFixture: FcMatchDetail = {
   ],
 };
 
-// ─── Metadata ────────────────────────────────────────────────────────────────
+// 메타데이터
 
 export const fcMatchTypeMetaFixture: FcMatchTypeMeta[] = [
   { matchtype: 50, desc: '공식경기' },

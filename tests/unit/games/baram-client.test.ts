@@ -56,7 +56,7 @@ describe('BaramClient', () => {
 
   afterEach(() => {
     server.events.removeListener('request:start', onRequest);
-    // fixture(스펙 합성)가 shapes.ts 와 어긋나면 여기서 잡힌다
+    // 스펙으로 합성한 fixture 가 shapes.ts 와 어긋나면 여기서 드러난다
     expect(shapeMismatches).toEqual([]);
   });
 
@@ -69,14 +69,14 @@ describe('BaramClient', () => {
   });
 
   describe('getOcid', () => {
-    it('GET /baram/v1/id?character_name&server_name — ocid를 반환한다', async () => {
+    it('GET /baram/v1/id?character_name&server_name: ocid를 반환한다', async () => {
       const ocid = await createClient().getOcid('테스트바람', '연');
 
       expect(ocid).toBe(baramOcidFixture.ocid);
       expectRequest('/baram/v1/id', { character_name: '테스트바람', server_name: '연' });
     });
 
-    it('빈 캐릭터 명·서버 명은 요청 없이 NexonBadRequestError를 던진다', async () => {
+    it('빈 캐릭터 명이나 서버 명은 요청 없이 NexonBadRequestError를 던진다', async () => {
       const client = createClient();
 
       await expect(client.getOcid('', '연')).rejects.toThrow(NexonBadRequestError);
@@ -91,14 +91,14 @@ describe('BaramClient', () => {
   });
 
   describe('character', () => {
-    it('getBasic — GET /baram/v1/character/basic?ocid', async () => {
+    it('getBasic: GET /baram/v1/character/basic?ocid', async () => {
       const result = await createClient().character.getBasic({ ocid: TEST_OCID });
 
       expect(result).toEqual(baramCharacterBasicFixture);
       expectRequest('/baram/v1/character/basic', { ocid: TEST_OCID });
     });
 
-    it('getTitle — GET /baram/v1/character/title?ocid', async () => {
+    it('getTitle: GET /baram/v1/character/title?ocid', async () => {
       const result = await createClient().character.getTitle({ ocid: TEST_OCID });
 
       expect(result).toEqual(baramCharacterTitleFixture);
@@ -106,35 +106,35 @@ describe('BaramClient', () => {
       expectRequest('/baram/v1/character/title', { ocid: TEST_OCID });
     });
 
-    it('getTitleEquipment — GET /baram/v1/character/title-equipment?ocid', async () => {
+    it('getTitleEquipment: GET /baram/v1/character/title-equipment?ocid', async () => {
       const result = await createClient().character.getTitleEquipment({ ocid: TEST_OCID });
 
       expect(result).toEqual(baramCharacterTitleEquipmentFixture);
       expectRequest('/baram/v1/character/title-equipment', { ocid: TEST_OCID });
     });
 
-    it('getItemEquipment — GET /baram/v1/character/item-equipment?ocid', async () => {
+    it('getItemEquipment: GET /baram/v1/character/item-equipment?ocid', async () => {
       const result = await createClient().character.getItemEquipment({ ocid: TEST_OCID });
 
       expect(result).toEqual(baramCharacterItemEquipmentFixture);
       expectRequest('/baram/v1/character/item-equipment', { ocid: TEST_OCID });
     });
 
-    it('getStat — GET /baram/v1/character/stat?ocid', async () => {
+    it('getStat: GET /baram/v1/character/stat?ocid', async () => {
       const result = await createClient().character.getStat({ ocid: TEST_OCID });
 
       expect(result).toEqual(baramCharacterStatFixture);
       expectRequest('/baram/v1/character/stat', { ocid: TEST_OCID });
     });
 
-    it('getGuild — GET /baram/v1/character/guild?ocid', async () => {
+    it('getGuild: GET /baram/v1/character/guild?ocid', async () => {
       const result = await createClient().character.getGuild({ ocid: TEST_OCID });
 
       expect(result).toEqual(baramCharacterGuildFixture);
       expectRequest('/baram/v1/character/guild', { ocid: TEST_OCID });
     });
 
-    it('getGuild — guild_name 이 null 이어도 shape 경고 없이 그대로 반환한다', async () => {
+    it('getGuild: guild_name 이 null 이어도 shape 경고 없이 그대로 반환한다', async () => {
       server.use(
         http.get(`${ORIGIN}/baram/v1/character/guild`, () =>
           HttpResponse.json(baramCharacterNoGuildFixture),

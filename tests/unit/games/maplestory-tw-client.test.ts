@@ -472,7 +472,7 @@ describe('MapleStoryTWClient', () => {
   it('rejects blank identifiers and lookup names before making a request', async () => {
     const { client, onRequest } = createClient();
     await expect(client.getOcid(' ')).rejects.toThrow(
-      /characterName.*MapleStoryTaiwan 캐릭터 이름을 입력하세요/,
+      /characterName.*MapleStoryTaiwan 캐릭터 이름을 입력해 주세요/,
     );
     await expect(client.character.getBasic({ ocid: '' as OCID })).rejects.toThrow(
       'client.maplestoryTW.getOcid(',
@@ -481,7 +481,7 @@ describe('MapleStoryTWClient', () => {
       'client.maplestoryTW.getOcid(',
     );
     await expect(client.guild.getId('', '艾麗亞')).rejects.toThrow(
-      /guildName.*MapleStoryTaiwan 길드 이름을 입력하세요/,
+      /guildName.*MapleStoryTaiwan 길드 이름을 입력해 주세요/,
     );
     await expect(client.guild.getBasic({ oguild_id: '' as GuildId })).rejects.toThrow(
       'client.maplestoryTW.guild.getId(',

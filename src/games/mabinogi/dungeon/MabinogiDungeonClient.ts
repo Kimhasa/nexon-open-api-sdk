@@ -24,12 +24,13 @@ function isMissing(value: unknown): boolean {
 }
 
 function validate(params: MabinogiDungeonRewardRequest): void {
-  // JavaScript 호출이 요청 객체를 통째로 빠뜨려도 아래 검증이 입력을 안내하도록 본문에서 나눈다.
+  // 타입 검사 없이 쓰는 JavaScript 호출이 요청 객체를 통째로 빠뜨려도 아래 검증이 입력을 안내하도록,
+  // 매개변수 자리가 아니라 본문에서 나눈다.
   const { ocid, count, date, cursor } = params ?? {};
   assertNonEmptyString(
     ocid,
     'ocid',
-    '캐릭터 목록 조회 `character.getList()` 로 얻은 식별자를 넣어 주세요.',
+    'client.mabinogi.character.getList() 로 얻은 캐릭터 식별자를 넣어 주세요.',
   );
   assertInteger(count, 'count', { min: 10, max: 1000 });
   if (isMissing(date) && isMissing(cursor)) {
@@ -66,31 +67,57 @@ function validate(params: MabinogiDungeonRewardRequest): void {
   }
 }
 
-/** 마비노기 던전 보상 획득 내역 API. */
+/**
+ * 마비노기 던전 보상 클라이언트. `client.mabinogi.dungeon` 으로 쓴다.
+ *
+ * - API Key를 발급한 넥슨 계정의 캐릭터가 얻은 보상만 조회할 수 있다.
+ * - 2026년 12월 10일 이후 데이터를 조회할 수 있고, 최대 2년 동안의 데이터만 제공된다.
+ * - 새로 추가된 아이템은 일정 기간 동안 이름이 `"Unknown"` 으로 나올 수 있다.
+ *
+ * @example
+ * ```ts
+ * import { NexonClient } from 'nexon-open-api';
+ *
+ * const apiKey = process.env['NEXON_API_KEY'];
+ * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
+ * const client = new NexonClient({ apiKey });
+ *
+ * // 던전 보상 기록장에 개인 보상과 공용 상자 분배 보상을 함께 표시할 때
+ * const { account_list } = await client.mabinogi.character.getList();
+ * const ocid = account_list[0]?.character_list[0]?.ocid;
+ * if (ocid) {
+ *   const params = { ocid, count: 100, date: '2026-12-10' };
+ *   const personal = await client.mabinogi.dungeon.listRewards(params);
+ *   const shared = await client.mabinogi.dungeon.listSharedRewards(params);
+ *   console.log(personal.count, shared.count);
+ * }
+ * ```
+ */
 export class MabinogiDungeonClient {
   private static readonly BASE = 'https://open.api.nexon.com/mabinogi/v1';
 
   constructor(private readonly http: HttpClient) {}
 
   /**
-   * 던전을 이용하고 개인 보상으로 얻은 아이템 내역을 한 페이지 조회한다.
+   * 내 캐릭터가 던전 개인 보상으로 얻은 아이템 내역을 한 페이지 조회한다.
    *
-   * 내 캐릭터가 얻은 보상만 조회되며 파티원의 보상은 나오지 않습니다.
-   * 공용 상자 분배로 얻은 보상은 {@link MabinogiDungeonClient.listSharedRewards} 로 따로 조회합니다.
-   * 2026년 12월 10일 데이터부터 조회할 수 있고 최대 2년 치만 제공됩니다.
+   * 파티원의 보상은 나오지 않는다. 공용 상자 분배로 얻은 보상은 {@link MabinogiDungeonClient.listSharedRewards} 로 따로 조회한다.
+   * 2026년 12월 10일 데이터부터 조회할 수 있고, 최대 2년 동안의 데이터만 제공된다.
    *
-   * @param params - 캐릭터 식별자 `ocid`, 결과 개수 `count`(10~1000), 조회 기준일 `date`(KST) 또는 다음 페이지용 `cursor`
-   * @throws {NexonBadRequestError} `ocid` 가 비어 있거나 `count` 가 10~1000 사이의 정수가 아닐 때 (요청 전 SDK 검증)
-   * @throws {NexonBadRequestError} `date` 와 `cursor` 가 모두 없거나, 넣은 값이 빈 문자열일 때 (요청 전 SDK 검증)
-   * @throws {NexonBadRequestError} `date` 가 실제 달력에 있는 `YYYY-MM-DD` 날짜가 아니거나 2026-12-10보다 이를 때 (요청 전 SDK 검증)
+   * @param params - `ocid` 에는 `character.getList()` 로 찾은 캐릭터 식별자를, `count` 에는 한 페이지에 받을 개수(10~1000)를 넣는다. `date` 에는 조회 기준일(KST)을 넣고, 다음 페이지를 열 때는 `cursor` 를 넣는다
+   * @throws {NexonBadRequestError} `ocid` 가 비어 있거나 `count` 가 10~1000 사이의 정수가 아닐 때
+   * @throws {NexonBadRequestError} `date` 와 `cursor` 가 모두 없거나, 넣은 값이 빈 문자열일 때
+   * @throws {NexonBadRequestError} `date` 가 실제 달력에 있는 `YYYY-MM-DD` 날짜가 아니거나 2026-12-10보다 이를 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때. `character.getList()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 던전 보상 기록장에서 하루치 개인 보상을 보여 줄 때
@@ -113,27 +140,28 @@ export class MabinogiDungeonClient {
   }
 
   /**
-   * 던전 공용 상자 분배로 얻은 보상 아이템 내역을 한 페이지 조회한다.
+   * 내 캐릭터가 던전 공용 상자 분배로 얻은 아이템 내역을 한 페이지 조회한다.
    *
-   * 분배 결과 내 캐릭터가 얻은 보상만 조회되며, 입찰했지만 얻지 못한 내역과 파티원의 내역은 나오지 않습니다.
-   * 개인 보상은 {@link MabinogiDungeonClient.listRewards} 로 따로 조회합니다.
-   * 2026년 12월 10일 데이터부터 조회할 수 있고 최대 2년 치만 제공되며, 최대 30분 뒤에 확인할 수 있습니다.
+   * 입찰했지만 얻지 못한 내역과 파티원이 얻은 내역은 나오지 않는다. 개인 보상은 {@link MabinogiDungeonClient.listRewards} 로 따로 조회한다.
+   * 얻은 보상은 최대 30분 후 확인할 수 있다. 2026년 12월 10일 데이터부터 조회할 수 있고, 최대 2년 동안의 데이터만 제공된다.
    *
-   * @param params - 캐릭터 식별자 `ocid`, 결과 개수 `count`(10~1000), 조회 기준일 `date`(KST) 또는 다음 페이지용 `cursor`
-   * @throws {NexonBadRequestError} `ocid` 가 비어 있거나 `count` 가 10~1000 사이의 정수가 아닐 때 (요청 전 SDK 검증)
-   * @throws {NexonBadRequestError} `date` 와 `cursor` 가 모두 없거나, 넣은 값이 빈 문자열일 때 (요청 전 SDK 검증)
-   * @throws {NexonBadRequestError} `date` 가 실제 달력에 있는 `YYYY-MM-DD` 날짜가 아니거나 2026-12-10보다 이를 때 (요청 전 SDK 검증)
+   * @param params - `ocid` 에는 `character.getList()` 로 찾은 캐릭터 식별자를, `count` 에는 한 페이지에 받을 개수(10~1000)를 넣는다. `date` 에는 조회 기준일(KST)을 넣고, 다음 페이지를 열 때는 `cursor` 를 넣는다
+   * @throws {NexonBadRequestError} `ocid` 가 비어 있거나 `count` 가 10~1000 사이의 정수가 아닐 때
+   * @throws {NexonBadRequestError} `date` 와 `cursor` 가 모두 없거나, 넣은 값이 빈 문자열일 때
+   * @throws {NexonBadRequestError} `date` 가 실제 달력에 있는 `YYYY-MM-DD` 날짜가 아니거나 2026-12-10보다 이를 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때. `character.getList()` 로 다시 조회한다
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
-   * // 공용 상자에서 낙찰받은 아이템을 모아 볼 때
+   * // 공용 상자 분배로 얻은 아이템을 모아 볼 때
    * const { account_list } = await client.mabinogi.character.getList();
    * const ocid = account_list[0]?.character_list[0]?.ocid;
    * if (ocid) {

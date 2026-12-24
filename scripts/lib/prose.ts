@@ -53,7 +53,7 @@ const RULES: readonly Rule[] = [
 const JSDOC_NAME_HYPHEN =
   /(@(?:param|property|prop|template|typeParam)\s+(?:\{[^}]*\}\s+)?\[?[\w$.[\]'"=]+\]?\s+)- /gu;
 
-// 줄 맨 앞의 주석 기호와 인용 기호 뒤에 오는 목록 기호(`* - 항목`, `> - 항목`)는 붙임표가 아니다.
+// 줄 맨 앞의 주석 기호나 인용 기호 바로 뒤에 오는 붙임표는 목록 기호이므로 검사에서 뺀다.
 const LEADING_MARKERS = /^(\s*(?:\/\/+|\/?\*+|#+|>+|\|)\s*)+/u;
 
 /** 한 파일의 본문에서 쓰지 않는 문장부호를 찾아 위치와 함께 돌려준다. */

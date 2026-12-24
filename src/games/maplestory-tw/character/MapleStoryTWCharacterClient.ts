@@ -52,7 +52,11 @@ import type {
 
 const FIRST_SNAPSHOT_DATE = '2025-10-15';
 
-/** MapleStoryTaiwan 캐릭터 정보: 스탯·장비·스킬·심볼·무릉도장(武陵道場)·패밀리어(萌獸) 등. 2025-10-15 데이터부터 있다. */
+/**
+ * MapleStoryTaiwan 캐릭터 정보: 스탯, 장비, 심볼, 스킬, 무릉도장(武陵道場), 패밀리어(萌獸) 등.
+ *
+ * 캐릭터 식별자(ocid)로 조회한다. 2025년 10월 15일 데이터부터 조회할 수 있고, 날짜는 대만 시간(UTC+8) 기준이다.
+ */
 export class MapleStoryTWCharacterClient {
   private static readonly BASE = 'https://open.api.nexon.com/maplestorytw/v1';
 
@@ -63,18 +67,28 @@ export class MapleStoryTWCharacterClient {
   ) {}
 
   /**
-   * 캐릭터 기본 정보(레벨·직업·월드·소속 길드·외형 이미지)를 조회한다. 대만 명칭: 基本資訊.
-   * Add query parameters to the returned image URL to change its action or expression.
+   * 캐릭터 기본 정보(基本資訊)로 레벨, 직업, 월드, 소속 길드, 외형 이미지를 조회한다.
    *
+   * 외형 이미지 주소에 쿼리 파라미터를 붙이면 동작과 표정을 바꿀 수 있다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 디스코드 봇의 !정보 캐릭터명 에 답할 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const basic = await client.maplestoryTW.character.getBasic({ ocid });
    * console.log(basic.character_name, basic.character_level);
@@ -90,16 +104,26 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 캐릭터 인기도를 조회한다. 대만 명칭: 名聲.
+   * 캐릭터 인기도(名聲)를 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 캐릭터 카드에 인기도를 표시할 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const pop = await client.maplestoryTW.character.getPopularity({ ocid });
    * console.log(`인기도: ${pop.popularity}`);
@@ -115,16 +139,28 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 캐릭터 정보창의 스탯(종합 능력치)을 조회한다. 스탯 이름·값 목록으로 온다. 대만 명칭: 綜合能力值.
+   * 캐릭터 정보창의 스탯(종합 능력치, 綜合能力值)을 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 스탯 이름과 값의 목록으로 온다.
+   *
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 캐릭터 정보창처럼 스탯 목록을 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const stat = await client.maplestoryTW.character.getStat({ ocid });
    * for (const s of stat.final_stat) {
@@ -142,16 +178,26 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 하이퍼 스탯을 조회한다. 프리셋별 스탯 레벨과 상승량, 남은 포인트가 들어 있다. 대만 명칭: 極限屬性.
+   * 하이퍼 스탯(極限屬性)의 프리셋별 레벨과 상승량, 남은 포인트를 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 하이퍼 스탯 프리셋 1번의 투자 내역을 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const hyper = await client.maplestoryTW.character.getHyperStat({ ocid });
    * console.log(`사용 프리셋: ${hyper.use_preset_no}`);
@@ -170,16 +216,28 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 성향 6종(카리스마·감성·통찰력·의지·손재주·매력)의 레벨을 조회한다. 대만 명칭: 性向.
+   * 성향(性向) 6종의 레벨을 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 카리스마, 감성, 통찰력, 의지, 손재주, 매력의 레벨이 들어 있다.
+   *
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 캐릭터 카드에 성향 레벨을 표시할 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const prop = await client.maplestoryTW.character.getPropensity({ ocid });
    * console.log(`카리스마: ${prop.charisma_level}, 매력: ${prop.charm_level}`);
@@ -195,16 +253,26 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 어빌리티(등급과 옵션, 프리셋 포함)와 보유 명성치를 조회한다. 대만 명칭: 能力.
+   * 어빌리티(能力)의 등급과 옵션, 프리셋, 보유 명성치를 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 적용 중인 어빌리티 옵션을 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const ability = await client.maplestoryTW.character.getAbility({ ocid });
    * console.log(`등급: ${ability.ability_grade}`);
@@ -223,16 +291,29 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 장비창의 장착 장비(프리셋 포함, 캐시 장비 제외)를 조회한다. 스타포스·잠재능력·에디셔널 잠재능력·추가 옵션과 칭호가 함께 온다. 대만 명칭: 已裝備道具.
+   * 장비창에 장착한 장비(已裝備道具)와 장비 프리셋, 칭호를 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 장비마다 스타포스, 잠재능력, 에디셔널 잠재능력, 추가 옵션이 함께 온다.
+   * 캐시 장비는 빠져 있으므로 `getCashItemEquipment()` 로 따로 조회한다.
+   *
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 장착 장비와 스타포스 단계를 목록으로 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const equip = await client.maplestoryTW.character.getItemEquipment({ ocid });
    * for (const item of equip.item_equipment) {
@@ -250,16 +331,26 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 장착 중인 캐시 장비(코디, 프리셋 포함)를 조회한다. 대만 명칭: 已裝備現金道具.
+   * 코디에 쓰는 캐시 장비(已裝備現金道具)와 캐시 장비 프리셋을 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 캐릭터의 코디를 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const cash = await client.maplestoryTW.character.getCashItemEquipment({ ocid });
    * for (const item of cash.cash_item_equipment_base) {
@@ -277,16 +368,28 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 장착한 심볼(아케인심볼·어센틱심볼)의 레벨·성장치·증가 스탯을 조회한다. 대만 명칭: 符文.
+   * 장착한 심볼(符文)의 레벨과 성장치, 증가 스탯을 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 아케인심볼과 어센틱심볼이 함께 온다.
+   *
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 심볼 레벨표를 만들 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const symbols = await client.maplestoryTW.character.getSymbolEquipment({ ocid });
    * for (const s of symbols.symbol) {
@@ -304,16 +407,28 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 적용 중인 세트 효과(세트 이름, 착용 세트 수, 옵션)를 조회한다. 대만 명칭: 套裝效果.
+   * 적용 중인 세트 효과(套裝效果)를 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 세트 이름, 착용한 세트 장비 수, 세트 효과 옵션이 온다.
+   *
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 적용 중인 세트 효과를 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const effect = await client.maplestoryTW.character.getSetEffect({ ocid });
    * for (const set of effect.set_effect) {
@@ -331,16 +446,29 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 헤어·성형·피부(믹스 염색 포함)를 조회한다. 대만 명칭: 髮型、臉型與膚色.
+   * 헤어, 성형, 피부(髮型、臉型與膚色)를 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 믹스염색과 믹스 컬러렌즈 정보도 온다. 제로의 베타 모드와 엔젤릭버스터의 드레스업 모드 외형은
+   * `additional_character_` 로 시작하는 필드에 따로 온다.
+   *
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 코디 카드에 헤어와 성형 이름을 표시할 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const beauty = await client.maplestoryTW.character.getBeautyEquipment({ ocid });
    * console.log(`헤어: ${beauty.character_hair.hair_name}`);
@@ -357,16 +485,26 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 장착 안드로이드(외형·캐시 장비·프리셋)를 조회한다. 대만 명칭: 機器人.
+   * 장착 안드로이드(機器人)의 외형과 캐시 장비, 프리셋을 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 장착한 안드로이드의 이름과 등급을 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const android = await client.maplestoryTW.character.getAndroidEquipment({ ocid });
    * console.log(`안드로이드: ${android.android_name} (${android.android_grade})`);
@@ -382,16 +520,28 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 장착 펫(최대 3마리)과 펫 장비·펫 스킬(자동 버프)을 조회한다. 대만 명칭: 寵物.
+   * 장착 펫(寵物)과 펫 장비, 펫 스킬, 펫 잠재능력을 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 펫은 3마리까지 오고, 필드 이름이 `pet_1_`, `pet_2_`, `pet_3_` 으로 시작한다.
+   *
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 첫 번째 펫의 이름을 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const pet = await client.maplestoryTW.character.getPetEquipment({ ocid });
    * console.log(`펫1: ${pet.pet_1_name} (${pet.pet_1_nickname})`);
@@ -407,17 +557,27 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 전직 차수별 스킬 또는 하이퍼 스킬(스킬 레벨·효과)을 조회한다. 대만 명칭: 技能、超技能.
+   * 전직 차수별 스킬(技能)이나 하이퍼 스킬(超技能)의 레벨과 효과를 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
    * @param params.character_skill_grade - 전직 차수 ("0"~"6", "1.5", "2.5") 또는 하이퍼 스킬 ("hyperpassive", "hyperactive")
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside the available range, or the skill grade is unsupported.
-   * @throws {NexonAuthError} The API key is invalid.
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 전직 차수가 목록에 없는 값일 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 4차 스킬 레벨을 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const skill = await client.maplestoryTW.character.getSkill({
    *   ocid,
@@ -439,16 +599,28 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 장착 링크 스킬(프리셋 포함)과 이 캐릭터가 주는 링크 스킬을 조회한다. 대만 명칭: 連結技能.
+   * 장착한 링크 스킬(連結技能)과 링크 스킬 프리셋, 내 링크 스킬을 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 내 링크 스킬(`character_owned_link_skill`)은 이 캐릭터가 주는 링크 스킬이다.
+   *
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 장착한 링크 스킬을 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const link = await client.maplestoryTW.character.getLinkSkill({ ocid });
    * for (const s of link.character_link_skill) {
@@ -466,16 +638,26 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * V매트릭스(5차)에 장착한 V코어와 슬롯 정보를 조회한다. 대만 명칭: V 矩陣、V 核心.
+   * 5차 V매트릭스(V 矩陣)에 장착한 V코어(V 核心)와 슬롯 정보를 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // V코어 강화 현황을 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const vm = await client.maplestoryTW.character.getVMatrix({ ocid });
    * for (const core of vm.character_v_core_equipment) {
@@ -493,16 +675,26 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * HEXA 매트릭스(6차)에 장착한 HEXA 코어(이름·레벨·타입)를 조회한다. 대만 명칭: HEXA 核心.
+   * 6차 HEXA 매트릭스에 장착한 HEXA 코어(HEXA 核心)의 이름, 레벨, 종류를 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // HEXA 코어 강화 현황을 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const hexa = await client.maplestoryTW.character.getHexaMatrix({ ocid });
    * for (const core of hexa.character_hexa_core_equipment ?? []) {
@@ -520,16 +712,26 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * HEXA 매트릭스에 설정한 HEXA 스탯(메인·서브 스탯 레벨)을 조회한다. 대만 명칭: HEXA 屬性.
+   * HEXA 매트릭스에 설정한 HEXA 스탯(HEXA 屬性)의 메인 스탯과 서브 스탯을 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // HEXA 스탯 코어 I의 메인 스탯 레벨을 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const stat = await client.maplestoryTW.character.getHexaMatrixStat({ ocid });
    * for (const core of stat.character_hexa_stat_core) {
@@ -547,16 +749,26 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 무릉도장 최고 기록(최고 층수와 클리어 시간)을 조회한다. 대만 명칭: 武陵道場.
+   * 무릉도장(武陵道場) 최고 기록의 층수와 클리어 시간을 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
+   *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 무릉도장 최고 기록을 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const dojang = await client.maplestoryTW.character.getDojang({ ocid });
    * console.log(`최고 기록: ${dojang.dojang_best_floor}층 (${dojang.dojang_best_time}초)`);
@@ -572,17 +784,28 @@ export class MapleStoryTWCharacterClient {
   }
 
   /**
-   * 패밀리어(萌獸) 정보와 연결 슬롯을 조회한다. 대만 서버에만 있다. 대만 명칭: 萌獸.
+   * 패밀리어(萌獸)와 패밀리어 연결 슬롯을 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestoryTW.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (대만 시간 UTC+8). 2025-10-15부터 어제까지 YYYY-MM-DD 문자열이나 Date를 받는다. 생략하면 최신 데이터(평균 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
-   * @throws {NexonBadRequestError} Invalid input. The ocid is blank. The date is invalid or outside 2025-10-15 through yesterday in Taiwan time.
-   * @throws {NexonAuthError} The API key is invalid.
+   * 대만 서버에만 있는 조회다.
+   *
+   * 2025년 10월 15일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 평균 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
+   *
+   * @param params.ocid - 캐릭터 식별자. `client.maplestoryTW.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (대만 시간). 2025-10-15부터 어제까지 `YYYY-MM-DD` 문자열이나 `Date` 로 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-10-15부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
+   *
    * @example
    * ```ts
    * import { NexonClient } from 'nexon-open-api';
    *
    * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 패밀리어 정보를 보여 줄 때
    * const ocid = await client.maplestoryTW.getOcid('CharacterName');
    * const result = await client.maplestoryTW.character.getFamiliar({ ocid });
    * ```

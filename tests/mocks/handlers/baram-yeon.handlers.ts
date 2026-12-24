@@ -9,7 +9,7 @@ import {
 
 const BASE = 'https://open.api.nexon.com/baramy/v1';
 
-/** 스펙의 필수 헤더·쿼리 파라미터가 빠지면 넥슨 API처럼 403/400을 돌려준다. */
+/** API Key 헤더가 없으면 403, 스펙의 필수 쿼리 파라미터가 빠지면 400을 돌려준다. */
 const get = (path: string, requiredParams: readonly string[], body: JsonBodyType): RequestHandler =>
   http.get(`${BASE}${path}`, ({ request }) => {
     if (!request.headers.get('x-nxopen-api-key')) {

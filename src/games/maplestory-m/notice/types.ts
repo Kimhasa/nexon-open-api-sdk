@@ -1,54 +1,54 @@
-// ─── GET /maplestorym/v1/notice ──────────────────────────────────────────────
+// GET /maplestorym/v1/notice
 
-/** 공지사항 항목 */
+/** 게시글 목록의 항목 하나. 공지사항, 패치노트, 진행 중 이벤트 목록에 함께 쓴다. */
 export interface MNoticeItem {
-  /** 공지 제목 */
+  /** 제목 */
   readonly title: string;
-  /** 공지 링크 */
+  /** 게시글 주소 */
   readonly url: string;
-  /** 공지 식별자 */
+  /** 공지 식별자. 본문을 조회할 때 넣는다 */
   readonly notice_id: number;
-  /** 공지 등록일(시) (UTC0) */
+  /** 등록 일시 (UTC) */
   readonly date: string;
 }
 
-/** 공지사항 목록 — `client.maplestorym.notice.getList()` 의 응답. */
+/** 공지사항 목록. `client.maplestorym.notice.getList()` 의 응답이다. */
 export interface MNoticeList {
-  /** 공지 목록 */
+  /** 최근 등록된 공지사항 20개 */
   readonly notice: MNoticeItem[];
 }
 
-// ─── GET /maplestorym/v1/notice/detail ──────────────────────────────────────
+// GET /maplestorym/v1/notice/detail
 
-/** 공지사항 본문 — `client.maplestorym.notice.getDetail()` 의 응답. */
+/** 게시글 한 건의 본문. `client.maplestorym.notice` 의 `getDetail()` 과 `getPatchDetail()` 의 응답이다. */
 export interface MNoticeDetail {
-  /** 공지 제목 */
+  /** 제목 */
   readonly title: string;
-  /** 공지 링크 */
+  /** 게시글 주소 */
   readonly url: string;
-  /** 공지 본문 */
+  /** 본문 */
   readonly contents: string;
-  /** 공지 등록일(시) (UTC0) */
+  /** 등록 일시 (UTC) */
   readonly date: string;
 }
 
-// ─── GET /maplestorym/v1/notice-patch ───────────────────────────────────────
+// GET /maplestorym/v1/notice-patch
 
-/** 패치노트 목록 — `client.maplestorym.notice.getPatchList()` 의 응답. */
+/** 패치노트 목록. `client.maplestorym.notice.getPatchList()` 의 응답이다. */
 export interface MPatchNoticeList {
-  /** 패치노트 목록 */
+  /** 최근 등록된 패치노트 20개 */
   readonly patch_notice: MNoticeItem[];
 }
 
-// ─── GET /maplestorym/v1/notice-event ────────────────────────────────────────
+// GET /maplestorym/v1/notice-event
 
-/** 진행 중 이벤트 목록 — `client.maplestorym.notice.getEventList()` 의 응답. */
+/** 진행 중 이벤트 목록. `client.maplestorym.notice.getEventList()` 의 응답이다. */
 export interface MEventNoticeList {
-  /** 이벤트 공지 목록 */
+  /** 최근 등록된 진행 중 이벤트 20개 */
   readonly event_notice: MNoticeItem[];
 }
 
-// ─── GET /maplestorym/v1/notice-event/detail ────────────────────────────────
+// GET /maplestorym/v1/notice-event/detail
 
-/** GET /maplestorym/v1/notice-event/detail 응답 (MNoticeDetail과 동일) */
+/** 진행 중 이벤트 한 건의 본문. `client.maplestorym.notice.getEventDetail()` 의 응답이며 공지사항 본문과 모양이 같다. */
 export type MEventNoticeDetail = MNoticeDetail;

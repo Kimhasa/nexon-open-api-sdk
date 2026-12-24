@@ -1,4 +1,4 @@
-// TypeScript 팬사이트에서 캐릭터 식별자와 응답 타입으로 프로필 한 줄을 만듭니다.
+// TypeScript로 만든 팬사이트에서 캐릭터 프로필 한 줄을 만든다. 식별자 타입과 응답 타입을 함께 쓴다.
 // 실행 (Node.js 24): node --env-file=.env examples/typescript.ts "캐릭터명"
 
 import { NexonClient } from 'nexon-open-api';
@@ -20,14 +20,14 @@ if (!apiKey || !characterName) {
 } else {
   try {
     const client = new NexonClient({ apiKey });
-    // 캐릭터마다 붙는 식별자(ocid)를 이름으로 찾습니다.
-    // loadProfile에 캐릭터명이나 길드 식별자를 넘기면 에디터에서 타입 오류를 확인할 수 있습니다.
+    // 식별자(ocid)는 전용 타입 OCID라서, loadProfile에 캐릭터명이나 길드 식별자를 넘기면
+    // 편집기가 타입 오류로 알려 준다.
     const ocid = await client.maplestory.getOcid(characterName);
     const profile = await loadProfile(client, ocid);
     console.log(
-      `🍁 ${profile.character_name} · ${profile.world_name} · Lv.${profile.character_level} ${profile.character_class}`,
+      `🍁 ${profile.character_name} (${profile.world_name}) Lv.${profile.character_level} ${profile.character_class}`,
     );
-    // 출력 예시: 🍁 캐릭터명 · 스카니아 · Lv.275 비숍
+    // 출력 예시: 🍁 캐릭터명 (스카니아) Lv.275 비숍
   } catch {
     console.error(
       '🍁 프로필을 불러오지 못했어요. 캐릭터명과 메이플스토리 API Key를 확인해 주세요.',

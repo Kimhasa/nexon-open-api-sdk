@@ -56,7 +56,7 @@ describe('MabinogiClient', () => {
     expect(game.dungeon).toBe(game.dungeon);
   });
 
-  it('NPC, 서버 및 채널로 상점 목록을 조회한다', async () => {
+  it('NPC, 서버, 채널로 상점 목록을 조회한다', async () => {
     await expect(
       game.npcShop.getList({ npc_name: '상인 라누', server_name: '류트', channel: 1 }),
     ).resolves.toEqual(mabinogiNpcShopFixture);
@@ -266,7 +266,7 @@ describe('MabinogiClient', () => {
     ).rejects.toBeInstanceOf(NexonBadRequestError);
   });
 
-  it('NPC, 서버 및 채널 입력을 요청 전에 검증한다', async () => {
+  it('NPC, 서버, 채널 입력을 요청 전에 검증한다', async () => {
     await expect(
       game.npcShop.getList({
         npc_name: '알 수 없음' as MabinogiNpcName,
@@ -283,7 +283,7 @@ describe('MabinogiClient', () => {
     expect(onRequest).not.toHaveBeenCalled();
   });
 
-  it('경매장 카테고리 및 검색어 개수를 요청 전에 검증한다', async () => {
+  it('경매장 카테고리와 검색어 개수를 요청 전에 검증한다', async () => {
     await expect(
       game.auction.listItems({
         auction_item_category: '알 수 없음' as MabinogiAuctionItemCategory,

@@ -15,10 +15,10 @@ const itemOption: MabinogiItemOption = {
   option_sub_type: '기본',
   option_value: '20',
   option_value2: '40',
-  option_desc: '최소·최대 공격력',
+  option_desc: '최소 공격력과 최대 공격력',
 };
 
-/** 하위 유형·둘째 값·부가 정보가 없는 옵션 */
+/** 하위 유형과 값, 부가 정보가 모두 없는 옵션 */
 const sparseItemOption: MabinogiItemOption = {
   option_type: '내구력',
   option_sub_type: null,

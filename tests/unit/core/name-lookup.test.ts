@@ -7,7 +7,7 @@ import { NexonServerError } from '../../../src/core/errors/NexonServerError.js';
 
 const notFound = {
   message: "'캐릭터명' 캐릭터를 찾을 수 없습니다.",
-  hint: '캐릭터 이름의 띄어쓰기와 대소문자를 확인하세요.',
+  hint: '캐릭터 이름의 띄어쓰기와 대소문자를 확인해 주세요.',
 };
 
 describe('lookupByName', () => {
@@ -59,7 +59,7 @@ describe('lookupByName', () => {
 });
 
 describe('requireFoundId', () => {
-  it('고유 번호가 있으면 그대로 돌려준다', () => {
+  it('식별자가 있으면 그대로 돌려준다', () => {
     expect(requireFoundId('oguild-1', notFound)).toBe('oguild-1');
   });
 

@@ -1,10 +1,10 @@
 /**
- * 마비노기 영웅전 실제 API 키로 SDK를 검증하는 스크립트.
+ * 마비노기 영웅전의 실제 API를 불러 SDK를 검증한다.
  *
  * 사용법:
  *   1. .env 파일에 NEXON_HEROES_API_KEY, HEROES_CHARACTER 설정
- *      (선택) HEROES_MARKET_ITEM — 거래 기록을 조회할 아이템 명 (기본값: 인챈트 스크롤)
- *   2. yarn test:mabinogi-heroes 실행 (= tsx scripts/test-mabinogi-heroes.ts)
+ *      (선택) HEROES_MARKET_ITEM: 거래 기록을 조회할 아이템 명 (기본값: 인챈트 스크롤)
+ *   2. yarn test:mabinogi-heroes 실행
  */
 import 'dotenv/config';
 import { maskIdentifier, NexonClient } from '../src/index.js';
@@ -13,11 +13,11 @@ import type { HeroesOCID } from '../src/games/mabinogi-heroes/types.js';
 const apiKey = process.env['NEXON_HEROES_API_KEY'];
 const characterName = process.env['HEROES_CHARACTER'];
 if (!apiKey || !characterName) {
-  console.error('❌ .env 파일에 NEXON_HEROES_API_KEY, HEROES_CHARACTER 를 설정해주세요.');
+  console.error('❌ .env 파일에 NEXON_HEROES_API_KEY, HEROES_CHARACTER를 설정해 주세요.');
   process.exit(1);
 }
 
-// shape 불일치를 경고로 출력해 스펙 기반 타입이 실응답과 맞는지 함께 확인한다
+// shape 불일치를 경고로 출력해, 스펙으로 만든 타입이 실제 응답과 맞는지 함께 확인한다
 const client = new NexonClient({ apiKey, debug: true, responseValidation: true });
 const heroes = client.mabinogiHeroes;
 
@@ -35,18 +35,18 @@ async function test(name: string, fn: () => Promise<void>): Promise<void> {
   }
 }
 
-// ─── 1. OCID ─────────────────────────────────────────────────────────────────
+// 식별자(ocid)
 console.log('\n📋 OCID');
 
 let ocid: HeroesOCID | undefined;
 
 await test('getOcid', async () => {
   ocid = await heroes.getOcid(characterName);
-  if (!ocid) throw new Error('ocid가 비어있음');
+  if (!ocid) throw new Error('ocid가 비어 있음');
   console.log(`    ocid: ${maskIdentifier(ocid)}`);
 });
 
-// ─── 2. Character ────────────────────────────────────────────────────────────
+// 캐릭터
 let enchantName: string | undefined;
 
 if (ocid) {
@@ -88,7 +88,7 @@ if (ocid) {
   });
 }
 
-// ─── 3. Meta ─────────────────────────────────────────────────────────────────
+// 인챈트 정보
 console.log('\n📋 Meta API');
 
 if (enchantName) {
@@ -98,10 +98,10 @@ if (enchantName) {
     if (r.enchant_grade === undefined) throw new Error('enchant_grade 없음');
   });
 } else {
-  console.log('  ⏭️  meta.getEnchant — 장착 아이템에서 접두 인챈트 명을 찾지 못해 스킵');
+  console.log('  ⏭️  장착 아이템에서 접두 인챈트 명을 찾지 못해 meta.getEnchant 생략');
 }
 
-// ─── 4. Notice ───────────────────────────────────────────────────────────────
+// 공지
 console.log('\n📋 Notice API');
 
 let noticeId: number | undefined;
@@ -150,7 +150,7 @@ if (eventNoticeId !== undefined) {
   });
 }
 
-// ─── 5. Marketplace ──────────────────────────────────────────────────────────
+// 거래소
 console.log('\n📋 Marketplace API');
 
 const marketItem = process.env['HEROES_MARKET_ITEM'] ?? '인챈트 스크롤';
@@ -178,7 +178,7 @@ await test('marketplace.getGoldSellTop30', async () => {
   if (!Array.isArray(r.sell_gold)) throw new Error('sell_gold 없음');
 });
 
-// ─── 6. Ranking ──────────────────────────────────────────────────────────────
+// 랭킹
 console.log('\n📋 Ranking API');
 
 await test('ranking.getHallOfHonor (0: 공격력)', async () => {
@@ -193,9 +193,9 @@ await test('ranking.getRealTime (1: 마법 공격력, 1페이지)', async () => 
   console.log(`    ${r.length}건`);
 });
 
-// ─── Summary ─────────────────────────────────────────────────────────────────
-console.log(`\n${'═'.repeat(60)}`);
+// 결과
+console.log(`\n${'='.repeat(60)}`);
 console.log(`  Mabinogi Heroes E2E: ${passed} passed, ${failed} failed (total ${passed + failed})`);
-console.log(`${'═'.repeat(60)}\n`);
+console.log(`${'='.repeat(60)}\n`);
 
 process.exit(failed > 0 ? 1 : 0);

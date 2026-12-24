@@ -1,30 +1,30 @@
 import { invalidInput } from '../../../core/validation/input.js';
 
-/** 캐릭터 외형 이미지의 동작·감정표현 한 가지. */
+/** 캐릭터 외형 이미지의 동작 또는 감정표현 한 가지. {@link MAPLE_CHARACTER_ACTIONS} 와 {@link MAPLE_CHARACTER_EMOTIONS} 의 항목이다. */
 export interface MapleCharacterImageCode {
   /** 이미지 주소에 붙이는 코드 (예: `A00`, `E02`) */
   readonly code: string;
   /** 넥슨 안내에 적힌 영어 이름 (예: `stand1`, `smile`) */
   readonly name: string;
-  /** 한국어 설명 */
+  /** 한국어로 옮긴 동작이나 표정 이름 (예: `서 있기 1 (기본)`, `웃음`) */
   readonly label: string;
   /** 고를 수 있는 마지막 프레임 번호. 프레임은 0부터 이 값까지다 */
   readonly maxFrame: number;
 }
 
-/** 캐릭터 외형 이미지의 무기 모션 한 가지. */
+/** 캐릭터 외형 이미지의 무기 모션 한 가지. {@link MAPLE_WEAPON_MOTIONS} 의 항목이다. */
 export interface MapleWeaponMotionCode {
   /** 이미지 주소에 붙이는 코드 (예: `W01`) */
   readonly code: string;
-  /** 넥슨 안내에 적힌 설명 */
+  /** 넥슨 안내에 적힌 설명 (예: `한손 모션`) */
   readonly label: string;
 }
 
 /**
- * 캐릭터 외형 이미지의 동작(`action`) 목록 — 넥슨 안내의 A00~A41 표 그대로.
+ * 캐릭터 외형 이미지의 동작(`action`) 목록. 넥슨 안내의 A00~A41 표를 그대로 옮겼다.
  *
  * 동작마다 프레임 수가 다르다. 예: 서 있기 1(`A00`)은 0~2, 점프(`A06`)는 0 하나뿐이다.
- * 이름의 O·T·P·F 는 한손·두손·폴암·마무리 동작을 뜻한다.
+ * 이름에 붙은 O는 한손, T는 두손, P는 폴암, F는 마무리 동작을 뜻한다.
  */
 export const MAPLE_CHARACTER_ACTIONS = [
   { code: 'A00', name: 'stand1', label: '서 있기 1 (기본)', maxFrame: 2 },
@@ -72,9 +72,9 @@ export const MAPLE_CHARACTER_ACTIONS = [
 ] as const satisfies readonly MapleCharacterImageCode[];
 
 /**
- * 캐릭터 외형 이미지의 감정표현(`emotion`) 목록 — 넥슨 안내의 E00~E24 표 그대로.
+ * 캐릭터 외형 이미지의 감정표현(`emotion`) 목록. 넥슨 안내의 E00~E24 표를 그대로 옮겼다.
  *
- * 대부분 프레임이 0 하나뿐이고, 눈 깜빡임(`E06`)처럼 움직이는 표정만 프레임이 더 있다.
+ * 프레임이 0 하나뿐인 표정이 많고, 눈 깜빡임(`E06`)처럼 움직이는 표정은 프레임이 더 있다.
  */
 export const MAPLE_CHARACTER_EMOTIONS = [
   { code: 'E00', name: 'default', label: '기본 표정', maxFrame: 0 },
@@ -104,7 +104,7 @@ export const MAPLE_CHARACTER_EMOTIONS = [
   { code: 'E24', name: 'vomit', label: '구토', maxFrame: 1 },
 ] as const satisfies readonly MapleCharacterImageCode[];
 
-/** 캐릭터 외형 이미지의 무기 모션(`wmotion`) 목록 — 넥슨 안내의 W00~W04 표 그대로. */
+/** 캐릭터 외형 이미지의 무기 모션(`wmotion`) 목록. 넥슨 안내의 W00~W04 표를 그대로 옮겼다. */
 export const MAPLE_WEAPON_MOTIONS = [
   { code: 'W00', label: '기본 모션 (무기 타입에 따른 모션)' },
   { code: 'W01', label: '한손 모션' },
@@ -113,16 +113,16 @@ export const MAPLE_WEAPON_MOTIONS = [
   { code: 'W04', label: '무기 제외' },
 ] as const satisfies readonly MapleWeaponMotionCode[];
 
-/** 동작 코드 (`'A00'` ~ `'A41'`). 뜻은 {@link MAPLE_CHARACTER_ACTIONS} 참고 */
+/** 동작 코드 (`'A00'` ~ `'A41'`). 코드별 뜻은 {@link MAPLE_CHARACTER_ACTIONS} 에 있다 */
 export type MapleCharacterAction = (typeof MAPLE_CHARACTER_ACTIONS)[number]['code'];
 
-/** 감정표현 코드 (`'E00'` ~ `'E24'`). 뜻은 {@link MAPLE_CHARACTER_EMOTIONS} 참고 */
+/** 감정표현 코드 (`'E00'` ~ `'E24'`). 코드별 뜻은 {@link MAPLE_CHARACTER_EMOTIONS} 에 있다 */
 export type MapleCharacterEmotion = (typeof MAPLE_CHARACTER_EMOTIONS)[number]['code'];
 
-/** 무기 모션 코드 (`'W00'` ~ `'W04'`). 뜻은 {@link MAPLE_WEAPON_MOTIONS} 참고 */
+/** 무기 모션 코드 (`'W00'` ~ `'W04'`). 코드별 뜻은 {@link MAPLE_WEAPON_MOTIONS} 에 있다 */
 export type MapleWeaponMotion = (typeof MAPLE_WEAPON_MOTIONS)[number]['code'];
 
-/** {@link characterImageUrl} 에 넣는 외형 이미지 설정. 생략한 항목은 주소를 건드리지 않는다. */
+/** {@link characterImageUrl} 에 넣는 외형 이미지 설정. 생략한 항목은 주소에 있던 값을 그대로 둔다. */
 export interface MapleCharacterImageOptions {
   /** 동작. 예: `'A00'` 서 있기 1, `'A06'` 점프 */
   readonly action?: MapleCharacterAction | undefined;
@@ -176,18 +176,18 @@ function withFrame(
 }
 
 /**
- * 캐릭터 외형 이미지 주소에 동작·감정표현·무기 모션을 입힌다 — 코디 카드, 프로필 이미지를 만들 때 쓴다.
+ * 캐릭터 외형 이미지 주소에 동작, 감정표현, 무기 모션을 입힌다.
  *
- * `character.getBasic()` 의 `character_image` 주소를 받아, 넥슨이 안내한 쿼리 파라미터
- * (`action`, `emotion`, `wmotion`)를 붙인 새 주소를 돌려준다. 서버를 호출하지 않는다.
+ * 코디 카드나 프로필 이미지를 만들 때 쓴다. `character.getBasic()` 의 `character_image` 주소를 받아, 넥슨이 안내한
+ * 쿼리 파라미터(`action`, `emotion`, `wmotion`)를 붙인 새 주소를 돌려준다. 서버를 호출하지 않는다.
  * 주소에 이미 다른 쿼리가 있으면 그대로 두고, 같은 항목만 새 값으로 바꾼다.
  *
  * 이벤트 캐릭터인 사이타마는 기본 모션만 제공되어 쿼리를 붙여도 모습이 바뀌지 않는다 (넥슨 안내).
  *
  * @param imageUrl - 캐릭터 외형 이미지 주소 (`character.getBasic()` 의 `character_image`)
- * @param options - 동작, 감정표현, 무기 모션과 프레임. 생략한 항목은 주소를 건드리지 않는다
+ * @param options - 동작, 감정표현, 무기 모션과 프레임. 생략한 항목은 주소에 있던 값을 그대로 둔다
  * @returns 쿼리 파라미터가 붙은 이미지 주소
- * @throws {NexonBadRequestError} 주소가 올바르지 않거나, 코드·프레임이 넥슨 안내의 범위를 벗어날 때
+ * @throws {NexonBadRequestError} 주소가 올바르지 않거나, 코드나 프레임이 넥슨 안내의 범위를 벗어났을 때. 프레임만 넣고 코드를 빠뜨렸을 때
  *
  * @example
  * ```ts

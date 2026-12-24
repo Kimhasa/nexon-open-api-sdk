@@ -30,7 +30,7 @@ import {
   heroesRealTimeRankingFixture,
 } from '../../fixtures/mabinogi-heroes/ranking.fixture.js';
 
-// 공지는 V1, 그 밖(캐릭터·메타·거래소·랭킹)은 V2다 (specs/openapi/heroes/*.yaml)
+// 공지는 V1, 나머지(캐릭터, 인챈트, 거래소, 랭킹)는 V2다 (specs/openapi/heroes/*.yaml)
 const V1 = 'https://open.api.nexon.com/heroes/v1';
 const V2 = 'https://open.api.nexon.com/heroes/v2';
 
@@ -43,8 +43,8 @@ const badRequest = (): JsonResponse =>
   );
 
 /**
- * API 키와 필수 쿼리 파라미터를 확인하고, 스펙에 없는 쿼리 파라미터가 오면 400을 돌려준다.
- * SDK가 파라미터 이름을 스펙과 다르게 보내면 기본 성공 테스트가 실패하도록 하기 위한 장치다.
+ * API Key와 필수 쿼리 파라미터를 확인하고, 스펙에 없는 쿼리 파라미터가 오면 400을 돌려준다.
+ * SDK가 파라미터 이름을 스펙과 다르게 보내면 성공 경로 테스트가 실패하게 하려는 것이다.
  */
 const guard = (
   request: Request,
@@ -86,12 +86,12 @@ const isRankingType = (value: string | null): boolean => value === '0' || value 
 
 /** 마비노기 영웅전 MSW 핸들러 */
 export const mabinogiHeroesHandlers: RequestHandler[] = [
-  // ID
+  // 식별자(ocid)
   http.get(`${V2}/id`, ({ request }) => {
     return guard(request, ['character_name']) ?? HttpResponse.json(heroesOcidFixture);
   }),
 
-  // Character
+  // 캐릭터
   ocidHandler('character/basic', heroesCharacterBasicFixture),
   ocidHandler('character/title', heroesCharacterTitleFixture),
   ocidHandler('character/title-equipment', heroesCharacterTitleEquipmentFixture),
@@ -99,7 +99,7 @@ export const mabinogiHeroesHandlers: RequestHandler[] = [
   ocidHandler('character/stat', heroesCharacterStatFixture),
   ocidHandler('character/guild', heroesCharacterGuildFixture),
 
-  // Meta
+  // 인챈트 정보
   http.get(`${V2}/meta/enchant`, ({ request }) => {
     const error = guard(request, ['enchant_type', 'enchant_name']);
     if (error) return error;
@@ -108,7 +108,7 @@ export const mabinogiHeroesHandlers: RequestHandler[] = [
     return HttpResponse.json(heroesEnchantMetaFixture);
   }),
 
-  // Notice
+  // 공지
   noParamHandler(`${V1}/notice`, heroesNoticeListFixture),
   noticeDetailHandler('notice/detail', heroesNoticeDetailFixture),
   noParamHandler(`${V1}/notice-patch`, heroesPatchNoticeListFixture),
@@ -116,7 +116,7 @@ export const mabinogiHeroesHandlers: RequestHandler[] = [
   noParamHandler(`${V1}/notice-event`, heroesEventNoticeListFixture),
   noticeDetailHandler('notice-event/detail', heroesEventNoticeDetailFixture),
 
-  // Marketplace
+  // 거래소
   http.get(`${V2}/marketplace/market-history`, ({ request }) => {
     const error = guard(request, ['item_name'], ['cursor']);
     if (error) return error;
@@ -128,7 +128,7 @@ export const mabinogiHeroesHandlers: RequestHandler[] = [
   noParamHandler(`${V2}/marketplace/gold-market-buy-top-30`, heroesGoldMarketBuyTop30Fixture),
   noParamHandler(`${V2}/marketplace/gold-market-sell-top-30`, heroesGoldMarketSellTop30Fixture),
 
-  // Ranking
+  // 랭킹
   http.get(`${V2}/ranking/hall-of-honor`, ({ request }) => {
     const error = guard(request, ['ranking_type']);
     if (error) return error;

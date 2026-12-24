@@ -12,15 +12,13 @@ import type {
 } from './user/types.js';
 
 /**
- * 카트라이더 러쉬플러스 응답 shape descriptors.
+ * 카트라이더 러쉬플러스 응답의 최상위 키와 값의 종류.
  *
- * 각 엔드포인트의 top-level 키와 타입을 정의합니다.
- * `responseValidation: true` 시 런타임에서 응답 shape drift를 감지하는 데 사용됩니다.
- *
- * - null이 올 수 있는 배열 키는 `'any'` 로 둔다 (validator가 null을 `'object'` 로만 허용하기 때문).
+ * `responseValidation: true` 로 켜는 응답 검사가 실제 응답과 비교할 기준으로 쓴다.
+ * 검사기는 `'object'` 로 적은 키에만 null을 허용하므로, null이 올 수 있는 배열 키는 `'any'` 로 둔다.
  */
 
-// ─── User ───────────────────────────────────────────────────────────────────
+// 라이더 계정
 
 export const KARTRIDER_OUID_LOOKUP_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -44,7 +42,7 @@ export const KARTRIDER_USER_TITLE_EQUIPMENT_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<KartriderUserTitleEquipment>,
 };
 
-// ─── Notice ─────────────────────────────────────────────────────────────────
+// 공지
 
 export const KARTRIDER_NOTICE_LIST_SHAPE: ShapeDescriptor = {
   expectedKeys: {

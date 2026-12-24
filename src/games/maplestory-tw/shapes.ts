@@ -25,7 +25,7 @@ import type { TWGuildBasic, TWGuildIdResponse } from './guild/types.js';
 import type { TWOcidResponse } from './types.js';
 import type { TWUnion, TWUnionArtifact, TWUnionChampion, TWUnionRaider } from './union/types.js';
 
-// The shared validator uses 'any' to require a key whose value may be either a scalar, an array, or null.
+// 'any' 는 키가 있는지만 보고 값의 종류는 확인하지 않는다. null 이 올 수 있는 필드에 쓴다
 export const TW_OCID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     ocid: 'string',

@@ -4,11 +4,11 @@ export { FirstDescendantMetaClient } from './meta/FirstDescendantMetaClient.js';
 export { FirstDescendantRecommendationClient } from './recommendation/FirstDescendantRecommendationClient.js';
 export { FirstDescendantUserClient } from './user/FirstDescendantUserClient.js';
 
-// Common types
+// 공통 타입
 export { TFD_LANGUAGE_CODES, TFD_PLATFORM_TYPES } from './types.js';
 export type { TfdOuid, TfdLanguageCode, TfdPlatformType } from './types.js';
 
-// User types
+// 계정 정보 타입
 export type {
   TfdUserRequest,
   TfdUserLocalizedRequest,
@@ -31,7 +31,7 @@ export type {
   TfdUserArcheTuning,
 } from './user/types.js';
 
-// Recommendation types
+// 추천 모듈 타입
 export { TFD_RECOMMENDATION_PERIODS } from './recommendation/types.js';
 export type {
   TfdRecommendationPeriod,
@@ -42,7 +42,7 @@ export type {
   TfdRecommendationModule,
 } from './recommendation/types.js';
 
-// Leaderboard types
+// 리더보드 타입
 export {
   TFD_LEADERBOARD_TYPES,
   TFD_LEADERBOARD_SQUAD_USER_COUNTS,
@@ -64,7 +64,7 @@ export type {
   TfdLeaderboardVoidErosionPurgeChallenge,
 } from './leaderboard/types.js';
 
-// Meta types — 메타데이터 타입은 70개 가까이 되고 전부 공개 대상이라 파일 단위로 내보낸다
+// 도감 타입은 70개 가까이 되고 모두 공개 대상이라 파일 단위로 내보낸다
 export type * from './meta/types.js';
 
 // sub-path만으로 클라이언트를 만들 수 있게 HTTP 계층을 함께 내보낸다

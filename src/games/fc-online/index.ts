@@ -1,6 +1,6 @@
 export { FcOnlineClient } from './FcOnlineClient.js';
 
-// 카테고리별 요청/응답 타입 (계정 식별자 OUID 포함)
+// 요청과 응답 타입 (계정 식별자 OUID 포함)
 export { FC_TRADE_TYPES } from './user/types.js';
 export type * from './user/types.js';
 export type * from './match/types.js';

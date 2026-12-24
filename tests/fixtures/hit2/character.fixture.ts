@@ -1,7 +1,7 @@
 import type { Hit2CharacterBasic } from '../../../src/games/hit2/character/types.js';
 
-// 포털 스펙(specs/openapi/hit2/10.yaml) 스키마와 example 로 합성한 값. 실 캐릭터 데이터가 아니다.
-// 접속 시각 필드명은 2026-11-24 실제 응답(character_date_last_login·logout)을 따른다.
+// 포털 스펙(specs/openapi/hit2/10.yaml) 스키마와 example로 합성한 값이다. 실제 캐릭터 데이터가 아니다.
+// 접속 시각 필드 이름은 2026-11-24 실제 응답(character_date_last_login, character_date_last_logout)을 따른다.
 
 export const hit2OcidFixture = {
   ocid: 'test-hit2-ocid-0001',

@@ -1,5 +1,5 @@
-// 정적 메타데이터는 API 키 없이 실데이터가 내려온다 (https://open.api.nexon.com/static/tfd/meta/...).
-// 아래 값은 2026-11-24 실응답에서 원소 1~2개만 남기고 중첩 배열도 줄인 것이다.
+// 정적 메타데이터는 API Key 없이도 실제 데이터가 내려온다 (https://open.api.nexon.com/static/tfd/meta/...).
+// 아래 값은 2026-11-24 실제 응답에서 원소 1~2개만 남기고 중첩 배열도 줄인 것이다.
 // 160자를 넘는 설명 문자열은 '...' 로 잘랐다. 개인 데이터는 없다.
 // 받은 날짜가 다른 원소와, 실데이터에 없어 스펙으로 합성한 원소는 그 자리에 주석으로 적었다.
 
@@ -38,7 +38,7 @@ import type {
   TfdNodeSocketTypeMeta,
 } from '../../../src/games/first-descendant/meta/types.js';
 
-/** 계승자 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 계승자 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdDescendantMetaFixture: TfdDescendantMeta[] = [
   {
     descendant_id: '101000027',
@@ -139,7 +139,7 @@ export const tfdDescendantMetaFixture: TfdDescendantMeta[] = [
   },
 ];
 
-/** 무기 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 무기 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdWeaponMetaFixture: TfdWeaponMeta[] = [
   {
     weapon_id: '211051001',
@@ -231,7 +231,7 @@ export const tfdWeaponMetaFixture: TfdWeaponMeta[] = [
   },
 ];
 
-/** 모듈 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 모듈 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdModuleMetaFixture: TfdModuleMeta[] = [
   {
     module_name: '급속 냉동기',
@@ -287,7 +287,7 @@ export const tfdModuleMetaFixture: TfdModuleMeta[] = [
   },
 ];
 
-/** 반응로 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 반응로 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdReactorMetaFixture: TfdReactorMeta[] = [
   {
     reactor_id: '245001100',
@@ -381,7 +381,7 @@ export const tfdReactorMetaFixture: TfdReactorMeta[] = [
   },
 ];
 
-/** 외장 부품 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 외장 부품 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdExternalComponentMetaFixture: TfdExternalComponentMeta[] = [
   {
     external_component_id: '241193020',
@@ -451,7 +451,7 @@ export const tfdExternalComponentMetaFixture: TfdExternalComponentMeta[] = [
   },
 ];
 
-/** 난이도 보상 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 난이도 보상 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdRewardMetaFixture: TfdRewardMeta[] = [
   {
     map_id: '610001000',
@@ -492,7 +492,7 @@ export const tfdRewardMetaFixture: TfdRewardMeta[] = [
   },
 ];
 
-/** 기본 스탯 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 기본 스탯 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdStatMetaFixture: TfdStatMeta[] = [
   {
     stat_id: '105000001',
@@ -506,7 +506,7 @@ export const tfdStatMetaFixture: TfdStatMeta[] = [
   },
 ];
 
-/** 보이드 요격전 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 보이드 요격전 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdVoidBattleMetaFixture: TfdVoidBattleMeta[] = [
   {
     void_battle_id: '651000001',
@@ -518,7 +518,7 @@ export const tfdVoidBattleMetaFixture: TfdVoidBattleMeta[] = [
   },
 ];
 
-/** 타이틀 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 타이틀 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdTitleMetaFixture: TfdTitleMeta[] = [
   {
     title_id: '270300001',
@@ -530,7 +530,7 @@ export const tfdTitleMetaFixture: TfdTitleMeta[] = [
   },
 ];
 
-/** 계승자 레벨별 경험치 메타데이터 조회 — 실데이터(공통) 일부 */
+/** 계승자 레벨별 경험치 메타데이터. 실제 응답(언어 공통)의 일부다. */
 export const tfdDescendantLevelDetailMetaFixture: TfdDescendantLevelDetailMeta[] = [
   {
     descendant_level: 1,
@@ -542,7 +542,7 @@ export const tfdDescendantLevelDetailMetaFixture: TfdDescendantLevelDetailMeta[]
   },
 ];
 
-/** 마스터리 랭크별 경험치 메타데이터 조회 — 실데이터(공통) 일부 */
+/** 마스터리 랭크별 경험치 메타데이터. 실제 응답(언어 공통)의 일부다. */
 export const tfdMasteryRankLevelDetailMetaFixture: TfdMasteryRankLevelDetailMeta[] = [
   {
     mastery_level: 1,
@@ -554,7 +554,7 @@ export const tfdMasteryRankLevelDetailMetaFixture: TfdMasteryRankLevelDetailMeta
   },
 ];
 
-/** 소비 아이템 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 소비 아이템 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdConsumableMaterialMetaFixture: TfdConsumableMaterialMeta[] = [
   {
     consumable_material_id: '261521205',
@@ -576,7 +576,7 @@ export const tfdConsumableMaterialMetaFixture: TfdConsumableMaterialMeta[] = [
   },
 ];
 
-/** 연구 정보 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 연구 정보 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdResearchMetaFixture: TfdResearchMeta[] = [
   {
     research_id: '303010023',
@@ -656,7 +656,7 @@ export const tfdResearchMetaFixture: TfdResearchMeta[] = [
   },
 ];
 
-/** 비정형 물질 오픈 보상 메타데이터 조회 — 실데이터(공통) 일부 */
+/** 비정형 물질 오픈 보상 메타데이터. 실제 응답(언어 공통)의 일부다. */
 export const tfdAmorphousRewardMetaFixture: TfdAmorphousRewardMeta[] = [
   {
     amorphous_reward_id: '364000001',
@@ -706,7 +706,7 @@ export const tfdAmorphousRewardMetaFixture: TfdAmorphousRewardMeta[] = [
   },
 ];
 
-/** 획득처 정보 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 획득처 정보 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdAcquisitionDetailMetaFixture: TfdAcquisitionDetailMeta[] = [
   {
     acquisition_detail_id: 'MM:BaseMission:620310101:Normal',
@@ -718,7 +718,7 @@ export const tfdAcquisitionDetailMetaFixture: TfdAcquisitionDetailMeta[] = [
   },
 ];
 
-/** 무기 유형 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 무기 유형 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdWeaponTypeMetaFixture: TfdWeaponTypeMeta[] = [
   {
     weapon_type: 'All',
@@ -730,7 +730,7 @@ export const tfdWeaponTypeMetaFixture: TfdWeaponTypeMeta[] = [
   },
 ];
 
-/** 조력자 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 조력자 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdFellowMetaFixture: TfdFellowMeta[] = [
   {
     fellow_id: '107200001',
@@ -788,7 +788,7 @@ export const tfdFellowMetaFixture: TfdFellowMeta[] = [
   },
 ];
 
-/** 조력자 레벨별 경험치 메타데이터 조회 — 실데이터(공통) 일부 */
+/** 조력자 레벨별 경험치 메타데이터. 실제 응답(언어 공통)의 일부다. */
 export const tfdFellowLevelDetailMetaFixture: TfdFellowLevelDetailMeta[] = [
   {
     fellow_level: 1,
@@ -800,7 +800,7 @@ export const tfdFellowLevelDetailMetaFixture: TfdFellowLevelDetailMeta[] = [
   },
 ];
 
-/** 등급 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 등급 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdTierMetaFixture: TfdTierMeta[] = [
   {
     tier_id: 'All',
@@ -812,7 +812,7 @@ export const tfdTierMetaFixture: TfdTierMeta[] = [
   },
 ];
 
-/** 코어 슬롯 메타데이터 조회 — 실데이터(공통) 일부 */
+/** 코어 슬롯 메타데이터. 실제 응답(언어 공통)의 일부다. */
 export const tfdCoreSlotMetaFixture: TfdCoreSlotMeta[] = [
   {
     core_slot_id: '381000001',
@@ -828,7 +828,7 @@ export const tfdCoreSlotMetaFixture: TfdCoreSlotMeta[] = [
   },
 ];
 
-/** 코어 타입 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 코어 타입 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdCoreTypeMetaFixture: TfdCoreTypeMeta[] = [
   {
     core_type_id: '382000101',
@@ -893,7 +893,7 @@ export const tfdCoreTypeMetaFixture: TfdCoreTypeMeta[] = [
             ],
           },
           // core_option_grade 만 스펙 기준 합성값이다. 2026-12-24 실데이터 470건은 모두 null 이라
-          // 스펙대로 숫자가 오는 경우를 여기서 다룬다. 나머지 값은 같은 날 실응답이고,
+          // 스펙대로 숫자가 오는 경우를 여기서 다룬다. 나머지 값은 같은 날의 실제 응답이고,
           // max_stat_value 는 0.06999999999999999 를 0.07 로 줄여 적었다.
           {
             core_option_grade: 2,
@@ -923,7 +923,7 @@ export const tfdCoreTypeMetaFixture: TfdCoreTypeMeta[] = [
   },
 ];
 
-/** 계승자 그룹 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 계승자 그룹 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdDescendantGroupMetaFixture: TfdDescendantGroupMeta[] = [
   {
     descendant_group_id: '101200001',
@@ -935,7 +935,7 @@ export const tfdDescendantGroupMetaFixture: TfdDescendantGroupMeta[] = [
   },
 ];
 
-/** 적응도 레벨 메타데이터 조회 — 실데이터(공통) 일부 */
+/** 적응도 레벨 메타데이터. 실제 응답(언어 공통)의 일부다. */
 export const tfdAdaptLevelMetaFixture: TfdAdaptLevelMeta[] = [
   {
     level: 1,
@@ -947,7 +947,7 @@ export const tfdAdaptLevelMetaFixture: TfdAdaptLevelMeta[] = [
   },
 ];
 
-/** 아르케 조율 보드 그룹 메타데이터 조회 — 실데이터(공통) 일부 */
+/** 아르케 조율 보드 그룹 메타데이터. 실제 응답(언어 공통)의 일부다. */
 export const tfdArcheTuningBoardGroupMetaFixture: TfdArcheTuningBoardGroupMeta[] = [
   {
     arche_tuning_board_group_id: '101300001',
@@ -961,7 +961,7 @@ export const tfdArcheTuningBoardGroupMetaFixture: TfdArcheTuningBoardGroupMeta[]
   },
 ];
 
-/** 아르케 조율 보드 메타데이터 조회 — 실데이터(공통) 일부 */
+/** 아르케 조율 보드 메타데이터. 실제 응답(언어 공통)의 일부다. */
 export const tfdArcheTuningBoardMetaFixture: TfdArcheTuningBoardMeta[] = [
   {
     arche_tuning_board_id: '101400001',
@@ -999,7 +999,7 @@ export const tfdArcheTuningBoardMetaFixture: TfdArcheTuningBoardMeta[] = [
   },
 ];
 
-/** 아르케 조율 노드 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 아르케 조율 노드 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdArcheTuningNodeMetaFixture: TfdArcheTuningNodeMeta[] = [
   {
     node_id: '101500003',
@@ -1010,7 +1010,7 @@ export const tfdArcheTuningNodeMetaFixture: TfdArcheTuningNodeMeta[] = [
     required_tuning_point: 1,
     node_effect: [],
   },
-  // 노드 효과가 있는 원소다 (2026-12-24 실응답, node_effect 4개 중 2개만 남겼다).
+  // 노드 효과가 있는 원소다 (2026-12-24 실제 응답, node_effect 4개 중 2개만 남겼다).
   // 아르케 조율 보드 fixture 의 두 번째 노드와 같은 노드다.
   {
     node_id: '101530071',
@@ -1034,7 +1034,7 @@ export const tfdArcheTuningNodeMetaFixture: TfdArcheTuningNodeMeta[] = [
   },
 ];
 
-/** 커스터마이징 아이템 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 커스터마이징 아이템 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdCustomizingItemMetaFixture: TfdCustomizingItemMeta[] = [
   {
     customizing_item_id: '282060001',
@@ -1073,7 +1073,7 @@ export const tfdCustomizingItemMetaFixture: TfdCustomizingItemMeta[] = [
   },
 ];
 
-/** 훈장 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 훈장 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdMedalMetaFixture: TfdMedalMeta[] = [
   {
     medal_id: '275000001',
@@ -1115,7 +1115,7 @@ export const tfdMedalMetaFixture: TfdMedalMeta[] = [
   },
 ];
 
-/** 탈것 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 탈것 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdVehicleMetaFixture: TfdVehicleMeta[] = [
   {
     vehicle_id: '107300001',
@@ -1193,7 +1193,7 @@ export const tfdVehicleMetaFixture: TfdVehicleMeta[] = [
   },
 ];
 
-/** 수집형 아이템 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 수집형 아이템 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdCollectibleItemMetaFixture: TfdCollectibleItemMeta[] = [
   {
     collectible_item_id: '266100001',
@@ -1225,7 +1225,7 @@ export const tfdCollectibleItemMetaFixture: TfdCollectibleItemMeta[] = [
   },
 ];
 
-/** 변이 세포 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 변이 세포 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdNodeItemMetaFixture: TfdNodeItemMeta[] = [
   {
     node_item_id: '231003001',
@@ -1261,7 +1261,7 @@ export const tfdNodeItemMetaFixture: TfdNodeItemMeta[] = [
   },
 ];
 
-/** 변이 세포 소켓 타입 메타데이터 조회 — 실데이터(ko) 일부 */
+/** 변이 세포 소켓 타입 메타데이터. 실제 응답(ko)의 일부다. */
 export const tfdNodeSocketTypeMetaFixture: TfdNodeSocketTypeMeta[] = [
   {
     node_item_socket_type: 'All',

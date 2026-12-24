@@ -289,7 +289,7 @@ if (values.check) {
   }
   if (current.replace(/\r\n/g, '\n') !== content) {
     console.error(
-      'llms-full.txt 가 소스와 다릅니다.\n→ corepack yarn docs:llms 로 다시 만든 뒤 커밋하세요.',
+      'llms-full.txt 가 소스와 다릅니다.\n→ corepack yarn docs:llms 로 다시 만든 뒤 커밋해 주세요.',
     );
     process.exit(1);
   }

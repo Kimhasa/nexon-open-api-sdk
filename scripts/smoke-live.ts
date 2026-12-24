@@ -263,7 +263,7 @@ async function checkStatic(
         const [owner, name] = method.name.split('.');
         assert(
           owner && name && Object.hasOwn(owners, owner),
-          '정적 메서드의 SDK 클라이언트를 지정하세요.',
+          '정적 메서드의 SDK 클라이언트를 지정해 주세요.',
         );
         const receiver = owners[owner as keyof typeof owners];
         const call: unknown = Reflect.get(receiver, name);
@@ -306,7 +306,7 @@ async function checkStatic(
 async function checkImages(sdk: Sdk, spids: Set<number>): Promise<ImageResult[]> {
   const cdnClient = new sdk.NexonClient({ apiKey: FAKE_KEY }).fcOnline;
   const players = [...spids];
-  // Include the SDK example when available and sample across the current metadata.
+  // SDK 예제에 쓴 선수 카드가 목록에 있으면 넣고, 나머지는 선수 목록 전체에서 고르게 뽑는다.
   const exampleSpid = 272167135;
   const samples = [
     ...new Set([
@@ -333,7 +333,7 @@ async function checkImages(sdk: Sdk, spids: Set<number>): Promise<ImageResult[]>
         attempt.status = response.status;
         attempt.contentType = response.headers.get('content-type');
         attempt.image = response.status === 200 && /^image\//i.test(attempt.contentType ?? '');
-        // The CDN can return a storage AccessDenied response for an absent image.
+        // CDN은 이미지가 없을 때 404 대신 저장소의 AccessDenied(403)를 돌려주기도 한다.
         const unavailable =
           response.status === 403 && /<Code>AccessDenied<\/Code>/.test(await response.text());
         if (response.status !== 403) await response.body?.cancel();
@@ -411,14 +411,14 @@ async function checkAuth(sdk: Sdk): Promise<AuthResult[]> {
 async function main(): Promise<void> {
   const { values } = parseArgs({ options: { json: { type: 'boolean' } } });
   const dist = resolve(REPO_ROOT, 'dist/index.js');
-  assert(existsSync(dist), 'dist/index.js를 찾을 수 없습니다. 먼저 yarn build를 실행하세요.');
+  assert(existsSync(dist), 'dist/index.js를 찾을 수 없습니다. 먼저 yarn build를 실행해 주세요.');
   const sdk: Sdk = await import(pathToFileURL(dist).href);
   const manifest = readManifest();
   const portalGames = manifest.games.filter((game) => !game.external);
   deepEqual(
     authCases.map(([game]) => game).sort(),
     portalGames.map(({ slug }) => slug).sort(),
-    '포털의 게임마다 인증 테스트 경로를 하나씩 지정하세요.',
+    '포털의 게임마다 인증 테스트 경로를 하나씩 지정해 주세요.',
   );
   const portalStatic = new Map(
     portalGames.flatMap((game) =>
@@ -558,7 +558,7 @@ async function main(): Promise<void> {
       ]);
     }
     console.log(
-      '\n인증 거절은 게이트웨이의 키 검사를 확인합니다. 보호된 엔드포인트의 정상 응답을 확인하려면 유효한 키가 필요합니다.',
+      '\n인증 거절은 게이트웨이의 API Key 검사를 확인합니다. 보호된 엔드포인트의 정상 응답을 확인하려면 유효한 API Key가 필요합니다.',
     );
   }
   if (!passed) process.exitCode = 1;

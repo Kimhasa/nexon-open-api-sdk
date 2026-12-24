@@ -37,7 +37,7 @@ describe('HttpClient', () => {
       expect((caught as NexonBadRequestError).message).toContain('--env-file=.env');
     });
 
-    it('앞뒤 공백이 섞인 키는 다듬지 않고 그대로 보낸다', async () => {
+    it('앞뒤 공백이 섞인 API Key는 다듬지 않고 그대로 보낸다', async () => {
       let sentKey: string | null = null;
       server.use(
         http.get(TEST_URL, ({ request }) => {
@@ -276,7 +276,7 @@ describe('HttpClient', () => {
   });
 
   describe('기본 디버그 로거', () => {
-    it('요청과 응답 검증 경고의 URL에서 고유 번호를 가리고 캐릭터명은 유지한다', async () => {
+    it('요청과 응답 검증 경고의 URL에서 식별자를 가리고 캐릭터명은 유지한다', async () => {
       const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       const ocid = '0123456789abcdef'.repeat(4);
@@ -425,7 +425,7 @@ describe('HttpClient', () => {
       await expect(client.get(TEST_URL)).rejects.toThrow(NexonAuthError);
     });
 
-    it('HTTP 400의 OPENAPI00006은 재시도 없이 조회하려던 게임의 키를 확인하도록 안내한다', async () => {
+    it('HTTP 400의 OPENAPI00006은 재시도 없이 조회하려던 게임의 API Key를 확인하도록 안내한다', async () => {
       const url = 'https://open.api.nexon.com/tfd/v1/id';
       const handler = vi.fn(() =>
         HttpResponse.json(

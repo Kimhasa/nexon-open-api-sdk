@@ -14,18 +14,16 @@ import type {
 } from './user/types.js';
 
 /**
- * 퍼스트 디센던트 응답 shape descriptors.
+ * 퍼스트 디센던트 응답의 최상위 키와 타입.
  *
- * 각 엔드포인트의 top-level 키와 타입을 정의합니다.
- * `responseValidation: true` 시 런타임에서 응답 shape drift를 감지하는 데 사용됩니다.
+ * `responseValidation: true` 로 만든 클라이언트가 응답이 이 모양과 다르면 경고를 남긴다.
  *
- * shape은 포털 스펙을 기준으로 만들었다. 응답 타입은 2026-11-24 개발 단계 API Key로 계정 2개의
- * 실응답과 대조했다(`yarn test:deep`, `API_METADATA` 참고). 스펙이 nullable 여부를 밝히지 않고
- * 표본도 적어 null 여부를 단정하기 어려운 부가 필드는 오탐을 피하려고 타입 대신
- * 존재 여부(`'any'`)만 확인한다.
+ * 포털 스펙을 기준으로 만들었고, 응답 타입은 2026-11-24 개발 단계 API Key로 계정 2개의 실제 응답과
+ * 대조했다(`yarn test:deep`, `API_METADATA` 참고). 스펙이 null 여부를 밝히지 않고 표본도 적어서
+ * null이 올지 단정하기 어려운 부가 필드는, 잘못된 경고를 피하려고 키가 있는지(`'any'`)만 확인한다.
  */
 
-// ─── User / ID ──────────────────────────────────────────────────────────────
+// 계정 정보
 
 export const TFD_OUID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -101,7 +99,7 @@ export const TFD_USER_ARCHE_TUNING_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<TfdUserArcheTuning>,
 };
 
-// ─── Recommendation ─────────────────────────────────────────────────────────
+// 추천 모듈
 
 export const TFD_RECOMMENDATION_MODULE_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -110,16 +108,16 @@ export const TFD_RECOMMENDATION_MODULE_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<TfdRecommendationModule>,
 };
 
-// ─── Leaderboard ────────────────────────────────────────────────────────────
+// 리더보드
 
-// 보이드 요격전의 leaderboard는 스펙상 nullable이라 'array' 대신 존재 여부만 확인한다
+// 보이드 요격전의 leaderboard는 스펙에서 null을 허용하므로 'array' 대신 키가 있는지만 확인한다
 export const TFD_LEADERBOARD_VOID_INTERCEPT_BATTLE_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     leaderboard: 'any',
   } satisfies ExpectedKeysOf<TfdLeaderboardVoidInterceptBattle>,
 };
 
-// 이 리더보드의 leaderboard는 스펙과 응답 타입 모두 null이 아닌 배열이라 타입까지 확인한다
+// 보이드 침식 정화의 leaderboard는 스펙과 응답 타입 모두 null이 아닌 배열이라 타입까지 확인한다
 export const TFD_LEADERBOARD_VOID_EROSION_PURGE_CHALLENGE_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     leaderboard: 'array',

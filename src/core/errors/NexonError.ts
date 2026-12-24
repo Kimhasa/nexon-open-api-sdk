@@ -1,6 +1,6 @@
 import type { NexonErrorCode } from './error-codes.js';
 
-/** NEXON Open API 오류 응답 페이로드 */
+/** NEXON Open API가 조회에 실패했을 때 돌려주는 응답 본문. */
 export interface NexonErrorPayload {
   readonly error: {
     readonly name: NexonErrorCode;
@@ -9,8 +9,9 @@ export interface NexonErrorPayload {
 }
 
 /**
- * 이 라이브러리의 기반 에러 클래스.
- * 모든 SDK 에러는 이 클래스를 상속합니다.
+ * 이 SDK가 던지는 모든 에러의 기반 클래스.
+ *
+ * 타임아웃, 네트워크 오류, 본문이 JSON이 아닌 성공 응답, 응답코드 표에 없는 에러는 하위 클래스 없이 이 클래스로 던진다.
  *
  * @example
  * ```ts
@@ -26,15 +27,15 @@ export interface NexonErrorPayload {
  */
 export class NexonError extends Error {
   /**
-   * HTTP 상태 코드.
-   * 네트워크/타임아웃 오류 등 HTTP 응답이 없는 경우 `undefined`.
+   * 서버가 준 HTTP 상태 코드.
+   * 타임아웃이나 네트워크 오류처럼 응답을 끝까지 받지 못했으면 `undefined` 다.
    */
   readonly status: number | undefined;
 
-  /** NEXON Open API 에러 코드 (예: `'OPENAPI00007'`) */
+  /** NEXON Open API 에러 코드 (예: `'OPENAPI00007'`). 넥슨이 코드를 주지 않았으면 `undefined` 다. */
   readonly code: NexonErrorCode | undefined;
 
-  /** NEXON Open API 에러 원문 메시지 */
+  /** 넥슨이 준 에러 메시지 원문. 넥슨이 주지 않았으면 `undefined` 다. */
   readonly nexonMessage: string | undefined;
 
   constructor(
@@ -57,7 +58,7 @@ export class NexonError extends Error {
     this.code = code;
     this.nexonMessage = nexonMessage;
 
-    // Error 서브클래스에서 instanceof가 정상 동작하도록 prototype 복원
+    // ES5로 변환해 쓰는 프로젝트에서도 하위 클래스의 instanceof 가 동작하도록 prototype을 되돌린다
     Object.setPrototypeOf(this, new.target.prototype);
   }
 }

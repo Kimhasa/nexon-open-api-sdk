@@ -2,7 +2,7 @@
 
 <!--
   이 양식은 API 스펙을 옮겨 적는 곳이 아니다.
-  엔드포인트·파라미터·응답 필드의 원본은 specs/openapi/{slug}/*.yaml 이고, 목록은 specs/openapi/index.json 이다.
+  엔드포인트, 파라미터, 응답 필드의 원본은 specs/openapi/{slug}/*.yaml 이고, 목록은 specs/openapi/index.json 이다.
   여기에는 YAML에 없는 것만 적는다: SDK 설계 결정, 메서드 이름 매핑, 진행 상황, 스펙과 실제 응답의 차이.
 
   사용법: specs/{slug}.md 로 복사해 채운다. 적을 내용이 없는 게임은 만들지 않아도 된다.

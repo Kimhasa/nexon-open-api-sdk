@@ -26,7 +26,7 @@ export const noticeDetailFixture: NoticeDetail = {
   contents: '<p>공지 내용입니다.</p>',
 };
 
-/** GET /maplestory/v1/notice-update — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/notice-update 응답. 포털 스펙 스키마로 합성했다. */
 export const noticeUpdateFixture: UpdateNoticeList = {
   update_notice: [
     {
@@ -38,7 +38,7 @@ export const noticeUpdateFixture: UpdateNoticeList = {
   ],
 };
 
-/** GET /maplestory/v1/notice-update/detail — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/notice-update/detail 응답. 포털 스펙 스키마로 합성했다. */
 export const noticeUpdateDetailFixture: NoticeDetail = {
   title: '테스트 공지사항',
   url: 'https://maplestory.nexon.com/News/Notice/1',
@@ -46,7 +46,7 @@ export const noticeUpdateDetailFixture: NoticeDetail = {
   date: '2023-12-21T00:00+09:00',
 };
 
-/** GET /maplestory/v1/notice-event — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/notice-event 응답. 포털 스펙 스키마로 합성했다. */
 export const noticeEventFixture: EventNoticeList = {
   event_notice: [
     {
@@ -61,7 +61,7 @@ export const noticeEventFixture: EventNoticeList = {
   ],
 };
 
-/** GET /maplestory/v1/notice-event/detail — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/notice-event/detail 응답. 포털 스펙 스키마로 합성했다. */
 export const noticeEventDetailFixture: EventNoticeDetail = {
   title: '테스트 공지사항',
   url: 'https://maplestory.nexon.com/News/Notice/1',
@@ -71,7 +71,7 @@ export const noticeEventDetailFixture: EventNoticeDetail = {
   date_event_end: '2023-12-21T00:00+09:00',
 };
 
-/** GET /maplestory/v1/notice-cashshop — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/notice-cashshop 응답. 포털 스펙 스키마로 합성했다. */
 export const noticeCashshopFixture: CashshopNoticeList = {
   cashshop_notice: [
     {
@@ -97,7 +97,7 @@ export const noticeCashshopFixture: CashshopNoticeList = {
   ],
 };
 
-/** GET /maplestory/v1/notice-cashshop/detail — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/notice-cashshop/detail 응답. 포털 스펙 스키마로 합성했다. */
 export const noticeCashshopDetailFixture: CashshopNoticeDetail = {
   title: '테스트 공지사항',
   url: 'https://maplestory.nexon.com/News/Notice/1',

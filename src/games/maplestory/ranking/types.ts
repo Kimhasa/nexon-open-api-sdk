@@ -1,12 +1,12 @@
 import type { OCID, NexonDate } from '../../_base/maple-base-types.js';
 import type { WorldName } from '../guild/types.js';
 
-// ─── 공통 요청 파라미터 ──────────────────────────────────────────────────────
+// 공통 요청
 
 /**
  * 종합 랭킹과 무릉도장 랭킹에서 고를 수 있는 직업과 전직. '직업-전직' 형식이다.
  *
- * 새 직업이 추가되면 목록보다 먼저 쓸 수 있도록 요청 필드는 다른 문자열도 받는다.
+ * 새 직업이 나왔을 때 이 목록에 없어도 바로 쓸 수 있도록 요청 필드는 다른 문자열도 받는다.
  */
 export type RankingClass =
   | '초보자-전체 전직'
@@ -108,78 +108,78 @@ export type RankingClass =
   | '렌-전체 전직'
   | '레테-전체 전직';
 
-/** 랭킹 기본 요청 파라미터 */
+/** 모든 랭킹 조회가 함께 쓰는 요청. 업적 랭킹 `client.maplestory.ranking.getAchievement()` 에는 이 값만 넣는다. */
 export interface RankingBaseRequest {
-  /** 랭킹 기준일 (KST, YYYY-MM-DD, 필수). 2023-12-22부터 오늘까지의 날짜 중 최근 2년 이내. */
+  /** 랭킹 기준일 (필수, KST, YYYY-MM-DD). 2023-12-22부터 오늘까지의 날짜 중 최근 2년 이내 */
   readonly date: NexonDate | string;
-  /** 캐릭터 식별자 (특정 캐릭터 랭킹 조회 시) */
+  /** 특정 캐릭터의 순위만 볼 때 넣는 캐릭터 식별자(ocid) */
   readonly ocid?: OCID | undefined;
   /** 페이지 번호 */
   readonly page?: number | undefined;
 }
 
-/** 종합 랭킹 요청 파라미터 */
+/** 종합 랭킹 조회 요청. `client.maplestory.ranking.getOverall()` 에 넣는다. */
 export interface OverallRankingRequest extends RankingBaseRequest {
-  /** 월드 명 */
+  /** 특정 월드의 순위만 볼 때 넣는 월드 이름 (예: '스카니아') */
   readonly world_name?: WorldName | (string & {}) | undefined;
-  /** 월드 타입 (0: 일반, 1: 에오스/핼리오스). 생략하면 0(일반 월드)이며, world_name 입력 시 미 반영 */
+  /** 월드 종류 (0: 일반 월드, 1: 에오스와 핼리오스). 생략하면 일반 월드의 순위만 오고, `world_name` 을 넣으면 무시된다 */
   readonly world_type?: 0 | 1 | undefined;
   /** 직업과 전직 (예: '전사-히어로'). '전사-전체 전직' 처럼 직업 전체를 고를 수도 있다 */
   readonly class?: RankingClass | (string & {}) | undefined;
 }
 
-/** 유니온 랭킹 요청 파라미터 */
+/** 유니온 랭킹 조회 요청. `client.maplestory.ranking.getUnion()` 에 넣는다. */
 export interface UnionRankingRequest extends RankingBaseRequest {
-  /** 월드 명. 포털 스펙의 유니온 랭킹 월드 목록에는 챌린저스, 챌린저스2, 챌린저스3, 챌린저스4 가 없다 */
+  /** 특정 월드의 순위만 볼 때 넣는 월드 이름 (예: '스카니아'). 포털 스펙의 유니온 랭킹 월드 목록에는 챌린저스, 챌린저스2, 챌린저스3, 챌린저스4가 없다 */
   readonly world_name?: WorldName | (string & {}) | undefined;
 }
 
-/** 길드 랭킹 요청 파라미터 */
+/** 길드 랭킹 조회 요청. `client.maplestory.ranking.getGuild()` 에 넣는다. */
 export interface GuildRankingRequest extends RankingBaseRequest {
-  /** 월드 명 */
+  /** 특정 월드의 순위만 볼 때 넣는 월드 이름 (예: '스카니아') */
   readonly world_name?: WorldName | (string & {}) | undefined;
-  /** 랭킹 타입 (0: 주간 명성치, 1: 플래그 레이스, 2: 지하 수로) */
+  /** 길드 랭킹 종류 (0: 주간 명성치, 1: 플래그 레이스, 2: 지하 수로) */
   readonly ranking_type: 0 | 1 | 2;
-  /** 길드 명 */
+  /** 특정 길드의 순위만 볼 때 넣는 길드 이름 */
   readonly guild_name?: string | undefined;
   /**
-   * 캐릭터 식별자
-   * @deprecated 입력 시 경고만 표시됩니다. 특정 길드는 `guild_name`으로 조회하세요. 다음 MAJOR에서 삭제됩니다.
+   * 캐릭터 식별자(ocid)
+   * @deprecated 넥슨이 길드 랭킹의 ocid 지원을 끝냈다. 넣으면 경고만 출력하고 무시한다. 특정 길드는 `guild_name` 으로 조회한다. 다음 MAJOR에서 삭제한다.
    */
   readonly ocid?: OCID | undefined;
 }
 
-/** 무릉도장 랭킹 요청 파라미터 */
+/** 무릉도장 랭킹 조회 요청. `client.maplestory.ranking.getDojang()` 에 넣는다. */
 export interface DojangRankingRequest extends RankingBaseRequest {
-  /** 월드 명 */
+  /** 특정 월드의 순위만 볼 때 넣는 월드 이름 (예: '스카니아') */
   readonly world_name?: WorldName | (string & {}) | undefined;
-  /** 구간 (0: 일반, 1: 통달) */
+  /** 무릉도장 구간 (0: 일반, 1: 통달) */
   readonly difficulty: 0 | 1;
   /** 직업과 전직 (예: '전사-히어로'). '전사-전체 전직' 처럼 직업 전체를 고를 수도 있다 */
   readonly class?: RankingClass | (string & {}) | undefined;
 }
 
-/** 더 시드 랭킹 요청 파라미터 */
+/** 더 시드 랭킹 조회 요청. `client.maplestory.ranking.getTheSeed()` 에 넣는다. */
 export interface TheSeedRankingRequest extends RankingBaseRequest {
-  /** 월드 명 */
+  /** 특정 월드의 순위만 볼 때 넣는 월드 이름 (예: '스카니아') */
   readonly world_name?: WorldName | (string & {}) | undefined;
 }
 
-// ─── GET /maplestory/v1/ranking/overall ──────────────────────────────────────
+// GET /maplestory/v1/ranking/overall
 
-/** 종합 랭킹 항목 */
+/** 종합 랭킹 순위표의 한 줄 */
 export interface OverallRankingItem {
-  /** 랭킹 업데이트 일자 (KST) */
+  /** 랭킹 업데이트 일자 (KST, YYYY-MM-DD) */
   readonly date: string;
   /** 종합 랭킹 순위 */
   readonly ranking: number;
-  /** 캐릭터 명 */
+  /** 캐릭터 이름 */
   readonly character_name: string;
-  /** 월드 명 */
+  /** 월드 이름 */
   readonly world_name: string;
-  /** 직업 명 */
+  /** 직업 이름 */
   readonly class_name: string;
-  /** 전직 직업 명 */
+  /** 전직 이름 */
   readonly sub_class_name: string;
   /** 캐릭터 레벨 */
   readonly character_level: number;
@@ -187,31 +187,31 @@ export interface OverallRankingItem {
   readonly character_exp: number;
   /** 캐릭터 인기도 */
   readonly character_popularity: number;
-  /** 길드 명 (길드에 가입하지 않았으면 null) */
+  /** 소속 길드 이름. 길드에 가입하지 않았으면 null */
   readonly character_guildname: string | null;
 }
 
-/** 종합 랭킹 응답 */
+/** 종합 랭킹 순위표. `client.maplestory.ranking.getOverall()` 의 응답이다. */
 export interface OverallRanking {
-  /** 종합 랭킹 정보 */
+  /** 종합 랭킹 순위 목록 */
   readonly ranking: readonly OverallRankingItem[];
 }
 
-// ─── GET /maplestory/v1/ranking/union ────────────────────────────────────────
+// GET /maplestory/v1/ranking/union
 
-/** 유니온 랭킹 항목 */
+/** 유니온 랭킹 순위표의 한 줄 */
 export interface UnionRankingItem {
-  /** 랭킹 업데이트 일자 (KST) */
+  /** 랭킹 업데이트 일자 (KST, YYYY-MM-DD) */
   readonly date: string;
   /** 유니온 랭킹 순위 */
   readonly ranking: number;
-  /** 캐릭터 명 */
+  /** 캐릭터 이름 */
   readonly character_name: string;
-  /** 월드 명 */
+  /** 월드 이름 */
   readonly world_name: string;
-  /** 직업 명 */
+  /** 직업 이름 */
   readonly class_name: string;
-  /** 전직 직업 명 */
+  /** 전직 이름 */
   readonly sub_class_name: string;
   /** 유니온 레벨 */
   readonly union_level: number;
@@ -219,27 +219,27 @@ export interface UnionRankingItem {
   readonly union_power: number;
 }
 
-/** 유니온 랭킹 응답 */
+/** 유니온 랭킹 순위표. `client.maplestory.ranking.getUnion()` 의 응답이다. */
 export interface UnionRanking {
-  /** 유니온 랭킹 정보 */
+  /** 유니온 랭킹 순위 목록 */
   readonly ranking: readonly UnionRankingItem[];
 }
 
-// ─── GET /maplestory/v1/ranking/guild ────────────────────────────────────────
+// GET /maplestory/v1/ranking/guild
 
-/** 길드 랭킹 항목 */
+/** 길드 랭킹 순위표의 한 줄 */
 export interface GuildRankingItem {
-  /** 랭킹 업데이트 일자 (KST) */
+  /** 랭킹 업데이트 일자 (KST, YYYY-MM-DD) */
   readonly date: string;
   /** 길드 랭킹 순위 */
   readonly ranking: number;
-  /** 길드 명 */
+  /** 길드 이름 */
   readonly guild_name: string;
-  /** 월드 명 */
+  /** 월드 이름 */
   readonly world_name: string;
   /** 길드 레벨 */
   readonly guild_level: number;
-  /** 길드 마스터 캐릭터 명 */
+  /** 길드 마스터의 캐릭터 이름 */
   readonly guild_master_name: string;
   /** 길드 마크 */
   readonly guild_mark: string;
@@ -247,87 +247,87 @@ export interface GuildRankingItem {
   readonly guild_point: number;
 }
 
-/** 길드 랭킹 응답 */
+/** 길드 랭킹 순위표. `client.maplestory.ranking.getGuild()` 의 응답이다. */
 export interface GuildRanking {
-  /** 길드 랭킹 정보 */
+  /** 길드 랭킹 순위 목록 */
   readonly ranking: readonly GuildRankingItem[];
 }
 
-// ─── GET /maplestory/v1/ranking/dojang ───────────────────────────────────────
+// GET /maplestory/v1/ranking/dojang
 
-/** 무릉도장 랭킹 항목 */
+/** 무릉도장 랭킹 순위표의 한 줄 */
 export interface DojangRankingItem {
-  /** 랭킹 업데이트 일자 (KST) */
+  /** 랭킹 업데이트 일자 (KST, YYYY-MM-DD) */
   readonly date: string;
   /** 무릉도장 랭킹 순위 */
   readonly ranking: number;
-  /** 캐릭터 명 */
+  /** 캐릭터 이름 */
   readonly character_name: string;
-  /** 월드 명 */
+  /** 월드 이름 */
   readonly world_name: string;
-  /** 직업 명 */
+  /** 직업 이름 */
   readonly class_name: string;
-  /** 전직 직업 명 */
+  /** 전직 이름 */
   readonly sub_class_name: string;
   /** 캐릭터 레벨 */
   readonly character_level: number;
-  /** 무릉도장 최고 기록 층수 (포털 표기는 "무릉도장 구간". 일반과 통달 구분은 요청의 `difficulty` 값이다) */
+  /** 무릉도장 최고 기록 층수. 포털 스펙에는 "무릉도장 구간"으로 적혀 있지만, 일반과 통달을 나누는 값은 요청의 `difficulty` 다 */
   readonly dojang_floor: number;
-  /** 무릉도장 클리어 시간 기록 (초 단위) */
+  /** 무릉도장 클리어 시간 (초) */
   readonly dojang_time_record: number;
 }
 
-/** 무릉도장 랭킹 응답 */
+/** 무릉도장 랭킹 순위표. `client.maplestory.ranking.getDojang()` 의 응답이다. */
 export interface DojangRanking {
-  /** 무릉도장 랭킹 정보 */
+  /** 무릉도장 랭킹 순위 목록 */
   readonly ranking: readonly DojangRankingItem[];
 }
 
-// ─── GET /maplestory/v1/ranking/theseed ──────────────────────────────────────
+// GET /maplestory/v1/ranking/theseed
 
-/** 더 시드 랭킹 항목 */
+/** 더 시드 랭킹 순위표의 한 줄 */
 export interface TheSeedRankingItem {
-  /** 랭킹 업데이트 일자 (KST) */
+  /** 랭킹 업데이트 일자 (KST, YYYY-MM-DD) */
   readonly date: string;
   /** 더 시드 랭킹 순위 */
   readonly ranking: number;
-  /** 캐릭터 명 */
+  /** 캐릭터 이름 */
   readonly character_name: string;
-  /** 월드 명 */
+  /** 월드 이름 */
   readonly world_name: string;
-  /** 직업 명 */
+  /** 직업 이름 */
   readonly class_name: string;
-  /** 전직 직업 명 */
+  /** 전직 이름 */
   readonly sub_class_name: string;
   /** 캐릭터 레벨 */
   readonly character_level: number;
-  /** 더 시드 도달 층 */
+  /** 더 시드에서 도달한 층 */
   readonly theseed_floor: number;
-  /** 더 시드 클리어 시간 기록 (초 단위) */
+  /** 더 시드 클리어 시간 (초) */
   readonly theseed_time_record: number;
 }
 
-/** 더 시드 랭킹 응답 */
+/** 더 시드 랭킹 순위표. `client.maplestory.ranking.getTheSeed()` 의 응답이다. */
 export interface TheSeedRanking {
-  /** 더 시드 랭킹 정보 */
+  /** 더 시드 랭킹 순위 목록 */
   readonly ranking: readonly TheSeedRankingItem[];
 }
 
-// ─── GET /maplestory/v1/ranking/achievement ──────────────────────────────────
+// GET /maplestory/v1/ranking/achievement
 
-/** 업적 랭킹 항목 */
+/** 업적 랭킹 순위표의 한 줄 */
 export interface AchievementRankingItem {
-  /** 랭킹 업데이트 일자 (KST) */
+  /** 랭킹 업데이트 일자 (KST, YYYY-MM-DD) */
   readonly date: string;
   /** 업적 랭킹 순위 */
   readonly ranking: number;
-  /** 캐릭터 명 */
+  /** 캐릭터 이름 */
   readonly character_name: string;
-  /** 월드 명 */
+  /** 월드 이름 */
   readonly world_name: string;
-  /** 직업 명 */
+  /** 직업 이름 */
   readonly class_name: string;
-  /** 전직 직업 명 */
+  /** 전직 이름 */
   readonly sub_class_name: string;
   /** 업적 등급 */
   readonly trophy_grade: string;
@@ -335,8 +335,8 @@ export interface AchievementRankingItem {
   readonly trophy_score: number;
 }
 
-/** 업적 랭킹 응답 */
+/** 업적 랭킹 순위표. `client.maplestory.ranking.getAchievement()` 의 응답이다. */
 export interface AchievementRanking {
-  /** 업적 랭킹 정보 */
+  /** 업적 랭킹 순위 목록 */
   readonly ranking: readonly AchievementRankingItem[];
 }

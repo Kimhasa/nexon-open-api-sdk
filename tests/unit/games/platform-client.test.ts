@@ -9,7 +9,7 @@ import { PlatformClient } from '../../../src/games/platform/PlatformClient.js';
 import { platformNoticeListFixture } from '../../fixtures/platform/notice.fixture.js';
 import { server } from '../../mocks/server.js';
 
-/** 스펙(specs/openapi/platform/19.yaml)의 servers[0].url + path 를 그대로 옮긴 값 */
+/** 스펙(specs/openapi/platform/19.yaml)의 servers[0].url 과 path 를 그대로 이은 값 */
 const SPEC_NOTICE_URL = 'https://open.api.nexon.com/platform/openapi/v1/notice';
 
 const requests: URL[] = [];
@@ -37,12 +37,12 @@ describe('PlatformClient', () => {
 
   afterEach(() => {
     server.events.removeListener('request:start', onRequest);
-    // fixture(스펙 합성)가 shapes.ts 와 어긋나면 여기서 잡힌다
+    // 스펙으로 합성한 fixture 가 shapes.ts 와 어긋나면 여기서 드러난다
     expect(shapeMismatches).toEqual([]);
   });
 
   describe('getNoticeList', () => {
-    it('GET /platform/openapi/v1/notice — 요청 URL이 스펙과 정확히 같다', async () => {
+    it('GET /platform/openapi/v1/notice: 요청 URL이 스펙과 정확히 같다', async () => {
       const result = await createClient().getNoticeList();
 
       expect(result).toEqual(platformNoticeListFixture);

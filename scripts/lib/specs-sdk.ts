@@ -196,7 +196,7 @@ class Analyzer {
         continue;
       }
 
-      // Only a bounded set of single path segments can stand in for an OpenAPI parameter.
+      // 값의 범위가 정해진 경로 한 칸만 OpenAPI 경로 파라미터로 볼 수 있다.
       const value = unwrap(span.expression);
       if (!url.endsWith('/') || !span.literal.text.startsWith('/') || !ts.isIdentifier(value)) {
         return undefined;

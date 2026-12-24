@@ -18,12 +18,16 @@ const SNAPSHOT = {
 } as const;
 
 /**
- * MapleStorySEA 유니온(Union): 레벨·등급, 공격대 배치, 아티팩트, 챔피언.
+ * MapleStorySEA 유니온(Union): 레벨과 등급, 공격대 배치, 아티팩트, 챔피언.
  *
- * 2025년 4월 20일 데이터부터 조회할 수 있습니다 (유니온 챔피언은 2025년 12월 18일부터).
+ * 유니온 정보도 캐릭터 식별자(ocid)로 조회한다. 2025년 4월 20일 데이터부터 조회할 수 있고, 유니온 챔피언은 2025년 12월 18일부터다.
  *
  * @example
  * ```ts
+ * import { NexonClient } from 'nexon-open-api';
+ *
+ * const client = new NexonClient({ apiKey: 'your-api-key' });
+ *
  * const ocid = await client.maplestorySEA.getOcid('CharacterName');
  * const union = await client.maplestorySEA.union.getUnion({ ocid });
  * const raider = await client.maplestorySEA.union.getRaider({ ocid });
@@ -34,19 +38,29 @@ export class MapleStorySEAUnionClient {
 
   constructor(private readonly http: HttpClient) {}
 
-  // ─── GET /maplestorysea/v1/user/union ───────────────────────────────────
+  // GET /maplestorysea/v1/user/union
 
   /**
-   * 유니온 레벨·등급과 아티팩트 레벨·포인트를 조회한다. SEA 명칭: Union.
+   * 유니온(Union) 레벨과 등급, 아티팩트 레벨과 포인트를 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestorySEA.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (싱가포르 시간 UTC+8, YYYY-MM-DD). 2025-04-20부터 어제까지. 생략하면 최신 데이터(약 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
+   * 2025년 4월 20일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 약 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
    *
-   * @throws {NexonBadRequestError} A required identifier or parameter is blank. Use a valid date from 2025-04-20 through yesterday in Singapore time.
-   * @throws {NexonAuthError} Invalid API key
+   * @param params.ocid - 캐릭터 식별자. `client.maplestorySEA.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (싱가포르 시간, YYYY-MM-DD). 2025-04-20부터 어제까지 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-04-20부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
    *
    * @example
    * ```ts
+   * import { NexonClient } from 'nexon-open-api';
+   *
+   * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 디스코드 봇의 !유니온 캐릭터명 에 답할 때
    * const ocid = await client.maplestorySEA.getOcid('CharacterName');
    * const union = await client.maplestorySEA.union.getUnion({ ocid });
    * console.log(`유니온 Lv.${union.union_level} (${union.union_grade})`);
@@ -64,19 +78,29 @@ export class MapleStorySEAUnionClient {
     );
   }
 
-  // ─── GET /maplestorysea/v1/user/union-raider ───────────────────────────
+  // GET /maplestorysea/v1/user/union-raider
 
   /**
-   * 유니온 공격대 배치(블록 위치, 공격대원 효과, 공격대 점령 효과, 프리셋)를 조회한다. SEA 명칭: Union Raider.
+   * 유니온 공격대(Union Raider)의 블록 배치와 공격대원 효과, 점령 효과, 프리셋을 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestorySEA.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (싱가포르 시간 UTC+8, YYYY-MM-DD). 2025-04-20부터 어제까지. 생략하면 최신 데이터(약 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
+   * 2025년 4월 20일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 약 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
    *
-   * @throws {NexonBadRequestError} A required identifier or parameter is blank. Use a valid date from 2025-04-20 through yesterday in Singapore time.
-   * @throws {NexonAuthError} Invalid API key
+   * @param params.ocid - 캐릭터 식별자. `client.maplestorySEA.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (싱가포르 시간, YYYY-MM-DD). 2025-04-20부터 어제까지 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-04-20부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
    *
    * @example
    * ```ts
+   * import { NexonClient } from 'nexon-open-api';
+   *
+   * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 지금 쓰는 공격대 프리셋의 공격대원 효과를 보여 줄 때
    * const ocid = await client.maplestorySEA.getOcid('CharacterName');
    * const raider = await client.maplestorySEA.union.getRaider({ ocid });
    * console.log(`프리셋 ${raider.use_preset_no} 사용 중`);
@@ -97,19 +121,29 @@ export class MapleStorySEAUnionClient {
     );
   }
 
-  // ─── GET /maplestorysea/v1/user/union-artifact ─────────────────────────
+  // GET /maplestorysea/v1/user/union-artifact
 
   /**
-   * 유니온 아티팩트(효과 레벨과 크리스탈 옵션)를 조회한다. SEA 명칭: Union Artifact.
+   * 유니온 아티팩트(Union Artifact)의 효과 레벨과 크리스탈 옵션을 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestorySEA.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (싱가포르 시간 UTC+8, YYYY-MM-DD). 2025-04-20부터 어제까지. 생략하면 최신 데이터(약 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
+   * 2025년 4월 20일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 약 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
    *
-   * @throws {NexonBadRequestError} A required identifier or parameter is blank. Use a valid date from 2025-04-20 through yesterday in Singapore time.
-   * @throws {NexonAuthError} Invalid API key
+   * @param params.ocid - 캐릭터 식별자. `client.maplestorySEA.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (싱가포르 시간, YYYY-MM-DD). 2025-04-20부터 어제까지 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-04-20부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
    *
    * @example
    * ```ts
+   * import { NexonClient } from 'nexon-open-api';
+   *
+   * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 아티팩트 효과 레벨표를 만들 때
    * const ocid = await client.maplestorySEA.getOcid('CharacterName');
    * const artifact = await client.maplestorySEA.union.getArtifact({ ocid });
    * for (const effect of artifact.union_artifact_effect) {
@@ -129,23 +163,33 @@ export class MapleStorySEAUnionClient {
     );
   }
 
-  // ─── GET /maplestorysea/v1/user/union-champion ─────────────────────────
+  // GET /maplestorysea/v1/user/union-champion
 
   /**
-   * 유니온 챔피언(챔피언 캐릭터·등급·휘장 효과)을 조회한다. SEA 명칭: Union Champion.
+   * 유니온 챔피언(Union Champion)의 캐릭터와 등급, 휘장 효과를 조회한다.
    *
-   * @param params.ocid - 캐릭터 식별자(ocid). `client.maplestorySEA.getOcid('CharacterName')` 으로 얻는다
-   * @param params.date - 조회 기준일 (싱가포르 시간 UTC+8, YYYY-MM-DD). 2025-12-18부터 어제까지. 생략하면 최신 데이터(약 15분 뒤 반영)를 조회한다. 지난 날짜는 다음날 오전 2시부터 조회할 수 있다.
+   * 2025년 12월 18일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 약 15분 뒤 반영되고,
+   * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.
    *
-   * @throws {NexonBadRequestError} A required identifier or parameter is blank. Use a valid date from 2025-12-18 through yesterday in Singapore time.
-   * @throws {NexonAuthError} Invalid API key
+   * @param params.ocid - 캐릭터 식별자. `client.maplestorySEA.getOcid()` 로 얻는다
+   * @param params.date - 조회 기준일 (싱가포르 시간, YYYY-MM-DD). 2025-12-18부터 어제까지 넣을 수 있고, 생략하면 가장 최근 데이터를 조회한다
+   *
+   * @throws {NexonBadRequestError} ocid가 비어 있을 때, 날짜 형식이 잘못되었거나 2025-12-18부터 어제까지의 범위를 벗어났을 때
+   * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때
+   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
+   * @throws {NexonAuthError} API Key가 유효하지 않을 때
    *
    * @example
    * ```ts
+   * import { NexonClient } from 'nexon-open-api';
+   *
+   * const client = new NexonClient({ apiKey: 'your-api-key' });
+   *
+   * // 유니온 챔피언 목록을 보여 줄 때
    * const ocid = await client.maplestorySEA.getOcid('CharacterName');
    * const champion = await client.maplestorySEA.union.getChampion({ ocid });
    * for (const c of champion.union_champion) {
-   *   console.log(`${c.champion_name} (${c.champion_class}) - ${c.champion_grade}`);
+   *   console.log(`${c.champion_name} (${c.champion_class}): ${c.champion_grade}`);
    * }
    * ```
    */
@@ -155,8 +199,8 @@ export class MapleStorySEAUnionClient {
       `${MapleStorySEAUnionClient.BASE}/user/union-champion`,
       {
         ocid: params.ocid,
-        // 포털 스펙은 이 조회의 date 만 KST 기준이라고 적는다. 같은 응답의 date 설명은 SGT(+08:00)이고
-        // 나머지 유니온 조회도 SGT 이므로 UTC+8 로 처리한다 (실 API 로는 확인하지 못했다)
+        // 포털 스펙은 이 조회의 date 만 KST 기준이라고 적지만, 같은 응답의 date 는 +08:00(SGT)이고 나머지 유니온 조회도
+        // SGT 기준이라 UTC+8 로 처리한다. 실제 서버의 기준 시간대는 확인하지 못했다
         date: snapshotDate(params.date, {
           ...SNAPSHOT,
           firstDate: '2025-12-18',

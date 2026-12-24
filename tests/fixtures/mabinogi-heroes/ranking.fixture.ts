@@ -1,6 +1,6 @@
 import type { HeroesRankingEntry } from '../../../src/games/mabinogi-heroes/ranking/types.js';
 
-// 값은 합성한 것이다. 구조는 2026-11-24 실제 응답을 따른다:
+// 값은 합성했고 구조는 2026-11-24 실제 응답을 따른다.
 // 포털 스펙(specs/openapi/heroes/31.yaml)은 최상위 배열로 적지만 서버는 `{ ranking: [...] }` 객체를 돌려준다.
 
 /** 서버가 돌려주는 랭킹 응답 형태 */

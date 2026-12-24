@@ -14,7 +14,7 @@ describe('maskIdentifier', () => {
 describe('maskIdentifiers', () => {
   const baseUrl = 'https://open.api.nexon.com/maplestory/v1/character/basic';
 
-  it('캐릭터·계정·길드 고유 번호와 같은 이름의 여러 값을 모두 가린다', () => {
+  it('캐릭터, 계정, 길드 식별자와 같은 이름의 여러 값을 모두 가린다', () => {
     const url = new URL(
       maskIdentifiers(
         `${baseUrl}?ocid=character-id&%6Fcid=another-character&ouid=account-id&oguild_id=guild-id-123&OCID=short`,

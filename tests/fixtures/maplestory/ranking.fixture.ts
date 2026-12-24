@@ -36,7 +36,7 @@ export const overallRankingFixture: OverallRanking = {
   ],
 };
 
-/** GET /maplestory/v1/ranking/union — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/ranking/union 응답. 포털 스펙 스키마로 합성했다. */
 export const rankingUnionFixture: UnionRanking = {
   ranking: [
     {
@@ -52,7 +52,7 @@ export const rankingUnionFixture: UnionRanking = {
   ],
 };
 
-/** GET /maplestory/v1/ranking/guild — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/ranking/guild 응답. 포털 스펙 스키마로 합성했다. */
 export const rankingGuildFixture: GuildRanking = {
   ranking: [
     {
@@ -68,7 +68,7 @@ export const rankingGuildFixture: GuildRanking = {
   ],
 };
 
-/** GET /maplestory/v1/ranking/dojang — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/ranking/dojang 응답. 포털 스펙 스키마로 합성했다. */
 export const rankingDojangFixture: DojangRanking = {
   ranking: [
     {
@@ -85,7 +85,7 @@ export const rankingDojangFixture: DojangRanking = {
   ],
 };
 
-/** GET /maplestory/v1/ranking/theseed — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/ranking/theseed 응답. 포털 스펙 스키마로 합성했다. */
 export const rankingTheseedFixture: TheSeedRanking = {
   ranking: [
     {
@@ -102,7 +102,7 @@ export const rankingTheseedFixture: TheSeedRanking = {
   ],
 };
 
-/** GET /maplestory/v1/ranking/achievement — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/ranking/achievement 응답. 포털 스펙 스키마로 합성했다. */
 export const rankingAchievementFixture: AchievementRanking = {
   ranking: [
     {

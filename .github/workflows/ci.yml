@@ -1,4 +1,4 @@
-# CI/CD Pipeline — nexon-open-api SDK
+# nexon-open-api SDK의 CI/CD 파이프라인
 # 품질 검사와 테스트가 통과하면 빌드와 패키지 검증을 실행한다.
 # v* 태그에서는 검증한 빌드를 npm에 배포한다.
 name: CI/CD
@@ -26,7 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         check:
-          - { name: Type Check, command: type-check } # SDK와 테스트 소스
+          - { name: Type Check, command: type-check } # SDK, 테스트, 스크립트 소스
           - { name: Lint, command: lint }
           - { name: Examples, command: 'examples:check' }
           - { name: LLM Docs, command: 'docs:llms:check' }

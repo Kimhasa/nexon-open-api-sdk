@@ -2,9 +2,9 @@
  * 실 API E2E(`yarn test:{game}`)를 응답 대조 장치(`scripts/lib/deep-check.ts`)와 함께 실행한다.
  *
  * E2E 스크립트는 대표 필드 몇 개만 확인한다. 이 명령은 그동안 호출된 모든 public 메서드의 반환값을
- * SDK가 선언한 응답 타입과 중첩 필드까지 대조해, 누락·추가 필드, 예상하지 못한 null, 타입 차이를 게임별로 요약한다.
+ * SDK가 선언한 응답 타입과 중첩 필드까지 대조하고, 빠지거나 늘어난 필드, 예상하지 못한 null, 타입 차이를 게임별로 요약한다.
  * 한 번도 응답을 받지 못한 공개 메서드도 적는다. API Key 소유 계정이나 이전 API Key가 필요한 메서드가 있어 실패로 보지는 않는다.
- * `.env` 에 게임별 API 키와 테스트할 캐릭터 이름이 있어야 한다 (`.env.example` 참고).
+ * `.env` 에 게임별 API Key와 테스트할 캐릭터 이름이 있어야 한다 (`.env.example` 참고).
  *
  * 사용법:
  *   yarn test:deep                 # 15개 게임 전부
@@ -28,7 +28,7 @@ const { values, positionals } = parseArgs({
 const unknown = positionals.filter((game) => !E2E_GAMES.has(game));
 if (unknown.length > 0) {
   console.error(
-    `알 수 없는 게임: ${unknown.join(', ')}\n→ 다음 중에서 고르세요: ${[...E2E_GAMES.keys()].join(', ')}`,
+    `알 수 없는 게임: ${unknown.join(', ')}\n→ 다음 중에서 골라 주세요: ${[...E2E_GAMES.keys()].join(', ')}`,
   );
   process.exit(1);
 }
@@ -78,7 +78,7 @@ for (const game of games) {
     for (const method of summary.unchecked) console.log(`  - ${method}`);
   }
   for (const [name, method] of summary.different) {
-    console.log(`\n${game} · ${name} (호출 ${method.calls}회)`);
+    console.log(`\n${game}: ${name} (호출 ${method.calls}회)`);
     for (const [detail, count] of Object.entries(method.differences))
       console.log(`  - ${detail} ×${count}`);
   }

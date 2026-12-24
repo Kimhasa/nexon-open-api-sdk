@@ -3,7 +3,7 @@ import type {
   TfdLeaderboardVoidInterceptBattle,
 } from '../../../src/games/first-descendant/leaderboard/types.js';
 
-// 리더보드 API는 API 키가 있어야 실응답을 볼 수 있다.
+// 리더보드 API는 API Key가 있어야 실제 응답을 볼 수 있다.
 // 아래 값은 스펙 스키마로 합성한 가상 데이터이며 닉네임도 실제 계정이 아니다.
 
 export const tfdLeaderboardVoidInterceptBattleFixture: TfdLeaderboardVoidInterceptBattle = {

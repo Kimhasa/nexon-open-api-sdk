@@ -91,7 +91,7 @@ jobs:
           #   2) bwrap-userns-restrict 프로필: bwrap이 실행한 프로세스(unpriv_bwrap)의 capability 전부
           # 2)가 남아 있으면 모든 Bash 호출이 `apply-seccomp: write /proc/self/setgroups ... Permission denied` 로
           # 실패한다 (Ubuntu 26.04 runner, 2026-12-24 실측). 둘은 runner VM의 호스트 정책이고, sandbox가 거는
-          # 제한(네트워크 차단, 쓰기 제한, Unix 소켓·user namespace 차단)은 그대로다. 자세한 내용은 specs/README.md 참고.
+          # 제한(네트워크, Unix 소켓, user namespace 차단과 쓰기 제한)은 그대로다. 자세한 내용은 specs/README.md 참고.
           if [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
@@ -102,7 +102,7 @@ jobs:
           # 편집만으로 진행하고 아래 게이트가 검증하므로, job을 멈추지 않고 경고만 남긴다.
           if ! bwrap --unshare-user --unshare-pid --ro-bind / / --dev /dev --proc /proc -- \
             unshare --user --map-root-user true; then
-            echo '::warning::Claude Bash sandbox를 시작할 수 없습니다. Claude는 검사 명령 없이 편집만 수행합니다. specs/README.md의 워크플로 운영 항목을 확인하세요.'
+            echo '::warning::Claude Bash sandbox를 시작할 수 없습니다. Claude는 검사 명령 없이 편집만 수행합니다. specs/README.md의 워크플로 운영 항목을 확인해 주세요.'
           fi
 
       - name: Install dependencies and generate reports
@@ -126,14 +126,14 @@ jobs:
           # Claude 권한 문법에서 //는 절대 경로다. Edit 규칙이 Write에도 적용된다.
           # https://code.claude.com/docs/en/permissions#read-and-edit
           # Bash 허용 목록에는 sandbox(네트워크 없음, 작업 폴더만 쓰기, Unix 소켓 차단)에서 실제로 도는 명령만 둔다.
-          # format·format:check(Prettier가 sandbox의 보호용 파일을 읽지 못함), check:exports(npm pack이 홈에 씀),
+          # format과 format:check(Prettier가 sandbox의 보호용 파일을 읽지 못함), check:exports(npm pack이 홈에 씀),
           # specs:diff(GITHUB_OUTPUT에 씀)는 sandbox에서 실패하므로 뺀다. 서식과 게이트는 아래 "Independently verify"
           # 단계가 비밀값 없이 실행하고, diff 보고서는 위에서 만든 파일로 넘긴다.
           # tsx CLI는 Unix 소켓을 열어 sandbox에서 실패하므로 여기서 쓰는 스크립트는 `node --import tsx` 로 실행한다
           # (package.json). sandbox를 시작하지 못하면 failIfUnavailable 때문에 Bash가 거부되고 Claude는 편집만 한다.
-          # .git 경로는 deny에 넣지 않는다. Edit/Read deny 규칙은 sandbox의 쓰기·읽기 거부에
+          # .git 경로는 deny에 넣지 않는다. Edit/Read deny 규칙은 sandbox의 쓰기와 읽기 거부에
           # 합쳐져, .git/** 를 막으면 git이 쓰는 .git/config.lock 등에서 모든 Bash 호출이 실패한다.
-          # .git의 config·hooks는 sandbox가 기본으로 보호하고(https://code.claude.com/docs/en/sandboxing),
+          # .git의 config와 hooks는 sandbox가 기본으로 보호하고(https://code.claude.com/docs/en/sandboxing),
           # Edit 허용 목록과 publish 단계의 패치 경로 검사가 나머지 경로를 막는다.
           # ~/.gitconfig도 같은 이유로 deny에 넣지 않는다. claude-code-action이 세션 직전에
           # `git config --global safe.bareRepository explicit` 로 이 파일을 만드는데, Read deny 규칙은 sandbox에서
@@ -249,7 +249,7 @@ jobs:
             corepack yarn "$generator" > "$log" 2>&1 || tail -n 20 "$log" >&2
           done
           printf '| 명령 | 결과 |\n| --- | --- |\n' > "$RUNNER_TEMP/sdk-gates.md"
-          for gate in type-check lint format:check test build check:exports examples:check docs:llms:check specs:drift; do
+          for gate in type-check lint format:check prose:check test build check:exports examples:check docs:llms:check specs:drift; do
             log="$RUNNER_TEMP/sdk-${gate//:/-}.log"
             if corepack yarn "$gate" > "$log" 2>&1; then
               printf '| `%s` | 통과 |\n' "$gate" >> "$RUNNER_TEMP/sdk-gates.md"
@@ -263,7 +263,7 @@ jobs:
           # 놓친 항목은 사람이 마무리한다), 남은 항목을 코멘트에 적어 "검증 통과" 뒤에 CI가 설명 없이 실패하지 않게 한다.
           corepack yarn specs:drift --json 2> /dev/null \
             | jq -r '.games[] | .game as $game | .findings[] | select(has("reason") | not)
-                | "- \($game) `\(.operation)` `\(.path)` · \(.kind) (\(.method))"' \
+                | "- \($game) `\(.operation)` `\(.path)`: \(.kind) (\(.method))"' \
               > "$RUNNER_TEMP/sdk-drift-remaining.md" || true
           [[ "$(git rev-parse HEAD)" = "$HEAD_SHA" ]] || failed=1
           if [ ! -s "$RUNNER_TEMP/claude-summary.md" ]; then
@@ -304,11 +304,11 @@ jobs:
               cp "$RUNNER_TEMP/sdk.patch" "$RUNNER_TEMP/sdk-automation/"
               result=passed
             else
-              echo '사람 개입 필요. Claude 실행, 변경 범위 또는 검증 게이트를 확인하세요.'
+              echo '사람 개입 필요. Claude 실행, 변경 범위 또는 검증 게이트를 확인해 주세요.'
               result=failed
             fi
             if [ "$CLAUDE_OUTCOME" = failure ]; then
-              printf '\nClaude 실행 단계가 오류로 끝났습니다(턴 한도 초과, API 오류 등). 워크플로 로그에서 원인을 확인하세요.\n'
+              printf '\nClaude 실행 단계가 오류로 끝났습니다(턴 한도 초과, API 오류 등). 워크플로 로그에서 원인을 확인해 주세요.\n'
             fi
             if [ -f "$RUNNER_TEMP/sdk-gates.md" ]; then
               printf '\n### 검증 결과\n\n'
@@ -432,7 +432,7 @@ jobs:
           if [ "$PUSH_RESULT" = success ]; then
             printf '\n`ci.yml` 실행을 요청했습니다.\n' >> "$body"
           elif [ "$RESULT" != skipped ]; then
-            printf '\n사람 개입 필요. SDK 커밋 게시와 CI 실행 상태는 워크플로 로그를 확인하세요.\n' >> "$body"
+            printf '\n사람 개입 필요. SDK 커밋 게시와 CI 실행 상태는 워크플로 로그를 확인해 주세요.\n' >> "$body"
           fi
           gh pr comment "$PR_NUMBER" --body-file "$body"
           [[ "$RESULT" = skipped || "$PUSH_RESULT" = success ]]

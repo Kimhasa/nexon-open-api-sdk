@@ -1,6 +1,6 @@
 import type { MabinogiItemOption } from '../types.js';
 
-/** 경매장 조회에 넣는 아이템 분류 목록. */
+/** 경매장을 조회할 때 고를 수 있는 아이템 분류. 봇의 선택지처럼 목록이 필요할 때 그대로 쓸 수 있다. */
 export const MABINOGI_AUCTION_ITEM_CATEGORIES = [
   '개조석',
   '검',
@@ -83,74 +83,83 @@ export const MABINOGI_AUCTION_ITEM_CATEGORIES = [
   '힐웬 공학',
 ] as const;
 
+/** 경매장 아이템 분류 이름. `MABINOGI_AUCTION_ITEM_CATEGORIES` 중 하나다. */
 export type MabinogiAuctionItemCategory = (typeof MABINOGI_AUCTION_ITEM_CATEGORIES)[number];
 
+/** 매물이나 거래 내역을 찾는 조건. `client.mabinogi.auction` 의 `listItems()` 와 `listHistory()` 에 넣는다. */
 export interface MabinogiAuctionFilters {
-  /** 아이템 카테고리 */
+  /** 경매장 아이템 분류 */
   readonly auction_item_category?: MabinogiAuctionItemCategory | undefined;
   /** 아이템 이름 */
   readonly item_name?: string | undefined;
-  /** 최초 요청 시 생략합니다. 이후에는 같은 검색에서 반환된 next_cursor를 전달합니다. */
+  /** 다음 페이지를 열 때 넣는 값. 첫 페이지에서는 빼고, 그다음부터는 같은 검색의 응답에 있는 `next_cursor` 를 넣는다. */
   readonly cursor?: string | undefined;
 }
 
+// GET /mabinogi/v1/auction/keyword-search
+
+/** 검색어로 매물을 찾는 요청. `client.mabinogi.auction.listByKeyword()` 에 넣는다. */
 export interface MabinogiAuctionKeywordSearchRequest {
-  /** 쉼표로 구분한 검색어 1~10개. 검색어가 아이템 이름의 단어와 정확히 일치해야 합니다. */
+  /** 쉼표로 구분한 검색어 1~10개. 아이템 이름 속 단어와 정확히 일치해야 한다. */
   readonly keyword: string;
-  /** 최초 요청 시 생략합니다. 이후에는 같은 검색에서 반환된 next_cursor를 전달합니다. */
+  /** 다음 페이지를 열 때 넣는 값. 첫 페이지에서는 빼고, 그다음부터는 같은 검색의 응답에 있는 `next_cursor` 를 넣는다. */
   readonly cursor?: string | undefined;
 }
 
-/** 현재 경매장에 올라온 매물 한 건의 수량과 개당 가격. */
+// GET /mabinogi/v1/auction/list
+
+/** 경매장에서 판매 중인 매물 한 건 */
 export interface MabinogiAuctionItem {
-  /** 해당 아이템의 이름 */
+  /** 아이템 이름 */
   readonly item_name: string;
   /** 아이템 전체 이름 */
   readonly item_display_name: string;
-  /** 해당 아이템의 판매 수량 */
+  /** 판매 수량 */
   readonly item_count: number;
-  /** 해당 아이템의 카테고리 */
+  /** 경매장 아이템 분류 */
   readonly auction_item_category: string;
-  /** 해당 아이템의 개당 판매 가격 */
+  /** 개당 판매 가격 */
   readonly auction_price_per_unit: number;
-  /** 만료 기한 (해당 아이템의 판매가 종료되는 일시) (UTC0) */
+  /** 판매가 끝나는 시각 (UTC) */
   readonly date_auction_expire: string;
-  /** 경매장 매물의 옵션 목록. 옵션이 없는 매물이면 null */
+  /** 아이템 옵션 목록. 옵션이 없는 매물이면 null */
   readonly item_option: readonly MabinogiItemOption[] | null;
 }
 
-/** 판매 중인 경매장 매물 한 페이지. 다음 페이지를 조회할 수 있다. */
+/** 판매 중인 매물 한 페이지. `client.mabinogi.auction` 의 `listItems()` 와 `listByKeyword()` 응답이다. */
 export interface MabinogiAuctionList {
-  /** 현재 판매중인 아이템 목록 */
+  /** 판매 중인 매물 목록. 한 페이지에 최대 500개다. */
   readonly auction_item: readonly MabinogiAuctionItem[];
-  /** 같은 검색 조건에서 다음 매물 페이지를 열 때 cursor에 넣는 값. 마지막 페이지에서는 null이다. */
+  /** 같은 검색의 다음 페이지를 열 때 `cursor` 에 넣는 값. 마지막 페이지면 null */
   readonly next_cursor: string | null;
 }
 
-/** 경매장 거래 한 건의 수량, 개당 가격과 거래 시각. */
+// GET /mabinogi/v1/auction/history
+
+/** 경매장에서 거래된 내역 한 건 */
 export interface MabinogiAuctionTransaction {
-  /** 해당 아이템의 이름 */
+  /** 아이템 이름 */
   readonly item_name: string;
   /** 아이템 전체 이름 */
   readonly item_display_name: string;
-  /** 해당 아이템의 거래 수량 */
+  /** 거래 수량 */
   readonly item_count: number;
-  /** 해당 아이템의 카테고리 */
+  /** 경매장 아이템 분류 */
   readonly auction_item_category: string;
-  /** 해당 아이템의 개당 판매 가격 */
+  /** 개당 판매 가격 */
   readonly auction_price_per_unit: number;
-  /** 해당 아이템이 거래된 일시 (UTC0) */
+  /** 거래된 시각 (UTC) */
   readonly date_auction_buy: string;
-  /** 해당 아이템의 거래 식별 정보 */
+  /** 거래 식별 정보 */
   readonly auction_buy_id: string;
   /** 거래된 아이템의 옵션 목록 */
   readonly item_option: readonly MabinogiItemOption[];
 }
 
-/** 최근 1시간 경매장 거래 기록 한 페이지. */
+/** 최근 1시간 동안의 거래 내역 한 페이지. `client.mabinogi.auction.listHistory()` 의 응답이다. */
 export interface MabinogiAuctionHistory {
-  /** 거래 목록 */
+  /** 거래 내역 목록. 한 페이지에 최대 500개다. */
   readonly auction_history: readonly MabinogiAuctionTransaction[];
-  /** 같은 검색 조건에서 다음 거래 내역 페이지를 열 때 cursor에 넣는 값. 마지막 페이지에서는 null이다. */
+  /** 같은 검색의 다음 페이지를 열 때 `cursor` 에 넣는 값. 마지막 페이지면 null */
   readonly next_cursor: string | null;
 }

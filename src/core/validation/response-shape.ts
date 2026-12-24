@@ -1,12 +1,13 @@
 import { emitDeprecation } from '../deprecation/deprecation.js';
 
 /**
- * 응답 필드의 예상 타입.
+ * 응답 필드에 기대하는 타입.
  *
- * - `'string'`, `'number'`, `'boolean'`, `'object'` — `typeof` 체크
- * - `'array'` — `Array.isArray()` 체크
- * - `'any'` — 키 존재만 확인, 타입 무관
- * - `'optional'` — 키가 없어도 OK
+ * - `'string'`, `'number'`, `'boolean'`: 그 타입의 값이어야 한다. `null` 은 받지 않는다
+ * - `'object'`: 배열이 아닌 객체이거나 `null` 이어야 한다
+ * - `'array'`: 배열이어야 한다. `null` 은 받지 않는다
+ * - `'any'`: 키가 있는지만 확인하고 타입은 보지 않는다
+ * - `'optional'`: 키가 없어도 된다. 타입은 보지 않는다
  */
 export type ExpectedType =
   | 'string'
@@ -18,16 +19,16 @@ export type ExpectedType =
   | 'optional';
 
 /**
- * 런타임 응답 Shape descriptor.
+ * 응답에 있어야 할 키와 타입. `responseValidation: true` 일 때 실제 응답과 비교한다.
  *
- * 객체의 최상위 키 또는 배열 응답의 원소를 검사합니다.
+ * 객체 응답은 최상위 키를, 배열 응답은 각 항목의 최상위 키를 검사한다.
  */
 export interface ShapeDescriptor {
-  /** 예상 키와 타입 맵 */
+  /** 응답에 있어야 할 키와 타입 */
   readonly expectedKeys: Readonly<Record<string, ExpectedType>>;
-  /** deprecated 키와 경고 메시지 맵 (존재 시 emitDeprecation 호출) */
+  /** 더 이상 쓰지 않는 키와 경고 문구. 응답에 이 키가 있으면 경고를 출력한다 */
   readonly deprecatedKeys?: Readonly<Record<string, string>> | undefined;
-  /** 배열 응답 검증 설정. {@link arrayOf}로 생성합니다. */
+  /** 배열 응답을 검사하는 설정. {@link arrayOf} 로 만든다 */
   readonly array?: ArrayShape | undefined;
 }
 
@@ -73,11 +74,12 @@ interface ArrayShape {
 }
 
 /**
- * 최상위 배열의 각 항목에 적용할 응답 descriptor를 만든다.
- * 불일치가 있으면 첫 번째 항목의 인덱스와 키를 보고합니다.
+ * 최상위가 배열인 응답을 검사할 descriptor를 만든다.
  *
- * @param items - 배열 항목의 타입 또는 객체 shape
- * @param options.allowSingleObject - 객체 shape를 배열 항목 및 단일 객체에 적용할지 여부
+ * 맞지 않는 항목이 있으면 처음 찾은 항목의 순번과 키만 알린다 (예: `[0].id`).
+ *
+ * @param items - 배열 항목의 타입, 또는 항목이 객체일 때 그 shape
+ * @param options.allowSingleObject - 배열 대신 객체 하나가 와도 같은 shape로 검사할지 여부
  *
  * @example
  * ```ts
@@ -94,15 +96,15 @@ export function arrayOf(
   return { expectedKeys: {}, array: { items, allowSingleObject: options?.allowSingleObject } };
 }
 
-/** 응답 shape 불일치 정보. */
+/** 넥슨 응답이 SDK가 아는 구조와 다른 점. `logger.onResponseShapeMismatch` 가 받는다. */
 export interface ShapeMismatch {
-  /** 응답을 받은 엔드포인트 URL */
+  /** 응답을 받은 요청 URL. 식별자(ocid 등)가 들어 있으므로 로그에는 `maskIdentifiers()` 로 가려서 남긴다. */
   readonly url: string;
-  /** 응답에 있지만 descriptor에 없는 키 */
+  /** 응답에는 있지만 SDK가 모르는 키 */
   readonly unexpectedKeys: readonly string[];
-  /** descriptor에 있지만 응답에 없는 필수 키 */
+  /** 있어야 하는데 응답에 없는 키 */
   readonly missingKeys: readonly string[];
-  /** 타입이 예상과 다른 키 */
+  /** 타입이 SDK가 아는 것과 다른 키 */
   readonly typeMismatches: ReadonlyArray<{
     readonly key: string;
     readonly expected: ExpectedType;
@@ -112,15 +114,14 @@ export interface ShapeMismatch {
 }
 
 /**
- * 응답 데이터를 shape descriptor와 비교한다.
+ * 응답이 shape descriptor와 맞는지 비교한다.
  *
- * - shape가 일치하면 `null` 반환
- * - 불일치가 있으면 `ShapeMismatch` 반환 (throw하지 않음)
- * - deprecated 키가 응답에 존재하면 `emitDeprecation()` 호출
+ * 맞으면 `null` 을, 다르면 다른 점을 돌려준다. 에러는 던지지 않는다.
+ * `deprecatedKeys` 에 적은 키가 응답에 있으면 `emitDeprecation()` 으로 경고한다.
  *
- * @param url - 요청 URL (로깅용)
- * @param data - 파싱된 JSON 응답
- * @param shape - 예상 shape descriptor
+ * @param url - 요청 URL. 결과에 담고, 같은 경고를 두 번 내지 않게 구분하는 데도 쓴다
+ * @param data - JSON으로 읽은 응답
+ * @param shape - 응답에 있어야 할 키와 타입
  */
 export function validateShape(
   url: string,
@@ -193,7 +194,7 @@ function arrayTypeMismatch(
 
 function validateObjectShape(url: string, data: unknown, shape: ObjectShape): ShapeMismatch | null {
   // null 과 배열도 typeof 로는 'object' 라서 따로 가려낸다.
-  // 배열을 그대로 통과시키면 인덱스('0', '1', ...)가 모두 unexpectedKeys 로 나와 원인이 가려진다
+  // 배열을 그대로 통과시키면 순번('0', '1', ...)이 모두 unexpectedKeys 로 나와 원인이 가려진다
   if (!isObjectRecord(data)) {
     return {
       url,
@@ -231,7 +232,6 @@ function validateObjectShape(url: string, data: unknown, shape: ObjectShape): Sh
     }
   }
 
-  // deprecated 키 체크
   if (shape.deprecatedKeys) {
     for (const [key, message] of Object.entries(shape.deprecatedKeys)) {
       if (responseKeys.has(key)) {

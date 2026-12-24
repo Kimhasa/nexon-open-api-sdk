@@ -27,13 +27,13 @@ import type {
   WorldSharePetEquipmentPreset,
 } from '../../../src/games/maplestory/character/types.js';
 
-/** GET /maplestory/v1/character/popularity — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/popularity 응답. 포털 스펙 스키마로 합성했다. */
 export const characterPopularityFixture: CharacterPopularity = {
   date: '2023-12-21T00:00+09:00',
   popularity: 1,
 };
 
-/** GET /maplestory/v1/character/stat — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/stat 응답. 포털 스펙 스키마로 합성했다. */
 export const characterStatFixture: CharacterStat = {
   date: '2023-12-21T00:00+09:00',
   character_class: '아크메이지(불,독)',
@@ -46,7 +46,7 @@ export const characterStatFixture: CharacterStat = {
   remain_ap: 1,
 };
 
-/** GET /maplestory/v1/character/hyper-stat — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/hyper-stat 응답. 포털 스펙 스키마로 합성했다. */
 export const characterHyperStatFixture: CharacterHyperStat = {
   date: '2023-12-21T00:00+09:00',
   character_class: '아크메이지(불,독)',
@@ -87,7 +87,7 @@ export const characterHyperStatFixture: CharacterHyperStat = {
   hyper_stat_preset_3_remain_point: 1,
 };
 
-/** GET /maplestory/v1/character/propensity — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/propensity 응답. 포털 스펙 스키마로 합성했다. */
 export const characterPropensityFixture: CharacterPropensity = {
   date: '2023-12-21T00:00+09:00',
   charisma_level: 10,
@@ -98,7 +98,7 @@ export const characterPropensityFixture: CharacterPropensity = {
   charm_level: 10,
 };
 
-/** GET /maplestory/v1/character/ability — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/ability 응답. 포털 스펙 스키마로 합성했다. */
 export const characterAbilityFixture: CharacterAbility = {
   date: '2023-12-21T00:00+09:00',
   ability_grade: '레전드리',
@@ -265,7 +265,7 @@ const classItemEquipmentFixture: ClassItemEquipment = {
   freestyle_flag: '0',
 };
 
-/** GET /maplestory/v1/character/item-equipment — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/item-equipment 응답. 포털 스펙 스키마로 합성했다. */
 export const characterItemEquipmentFixture: CharacterItemEquipment = {
   date: '2023-12-21T00:00+09:00',
   character_gender: '여',
@@ -911,7 +911,7 @@ export const characterItemEquipmentFixture: CharacterItemEquipment = {
   mechanic_equipment: [classItemEquipmentFixture],
 };
 
-/** GET /maplestory/v1/character/cashitem-equipment — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/cashitem-equipment 응답. 포털 스펙 스키마로 합성했다. */
 export const characterCashitemEquipmentFixture: CharacterCashItemEquipment = {
   date: '2023-12-21T00:00+09:00',
   character_gender: '여',
@@ -1324,7 +1324,7 @@ const primeAuthenticSymbolFixture: CharacterSymbolInfo = {
   symbol_authentic_spectrum: [symbolAuthenticSpectrumFixture],
 };
 
-/** GET /maplestory/v1/character/symbol-equipment — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/symbol-equipment 응답. 포털 스펙 스키마로 합성했다. */
 export const characterSymbolEquipmentFixture: CharacterSymbolEquipment = {
   date: '2023-12-21T00:00+09:00',
   character_class: '아크메이지(불,독)',
@@ -1352,7 +1352,7 @@ export const characterSymbolEquipmentFixture: CharacterSymbolEquipment = {
   ],
 };
 
-/** GET /maplestory/v1/character/set-effect — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/set-effect 응답. 포털 스펙 스키마로 합성했다. */
 export const characterSetEffectFixture: CharacterSetEffect = {
   date: '2023-12-21T00:00+09:00',
   set_effect: [
@@ -1375,7 +1375,7 @@ export const characterSetEffectFixture: CharacterSetEffect = {
   ],
 };
 
-/** GET /maplestory/v1/character/beauty-equipment — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/beauty-equipment 응답. 포털 스펙 스키마로 합성했다. */
 export const characterBeautyEquipmentFixture: CharacterBeautyEquipment = {
   date: '2023-12-21T00:00+09:00',
   character_gender: '여',
@@ -1424,7 +1424,7 @@ export const characterBeautyEquipmentFixture: CharacterBeautyEquipment = {
   },
 };
 
-/** GET /maplestory/v1/character/android-equipment — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/android-equipment 응답. 포털 스펙 스키마로 합성했다. */
 export const characterAndroidEquipmentFixture: CharacterAndroidEquipment = {
   date: '2023-12-21T00:00+09:00',
   android_name: '샘플 안드로이드',
@@ -1628,7 +1628,7 @@ const petLookSlotWithoutItemFixture: PetLookSlot = {
   item_shape_icon: null,
 };
 
-/** GET /maplestory/v1/character/pet-equipment — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/pet-equipment 응답. 포털 스펙 스키마로 합성했다. */
 export const characterPetEquipmentFixture: CharacterPetEquipment = {
   date: '2023-12-21T00:00+09:00',
   pet_activate_flag: '1',
@@ -1976,7 +1976,7 @@ export const characterPetEquipmentNoWorldLinkFixture: CharacterPetEquipment = {
   pet_3_look: null,
 };
 
-/** GET /maplestory/v1/character/skill — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/skill 응답. 포털 스펙 스키마로 합성했다. */
 export const characterSkillFixture: CharacterSkill = {
   date: '2023-12-21T00:00+09:00',
   character_class: '아크메이지(불,독)',
@@ -1997,7 +1997,7 @@ export const characterSkillFixture: CharacterSkill = {
   ],
 };
 
-/** GET /maplestory/v1/character/link-skill — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/link-skill 응답. 포털 스펙 스키마로 합성했다. */
 export const characterLinkSkillFixture: CharacterLinkSkill = {
   date: '2023-12-21T00:00+09:00',
   character_class: '아크메이지(불,독)',
@@ -2068,7 +2068,7 @@ export const characterLinkSkillFixture: CharacterLinkSkill = {
   },
 };
 
-/** GET /maplestory/v1/character/vmatrix — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/vmatrix 응답. 포털 스펙 스키마로 합성했다. */
 export const characterVmatrixFixture: CharacterVMatrix = {
   date: '2023-12-21T00:00+09:00',
   character_class: '아크메이지(불,독)',
@@ -2133,7 +2133,7 @@ export const characterVmatrixFixture: CharacterVMatrix = {
   ],
 };
 
-/** GET /maplestory/v1/character/hexamatrix — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/hexamatrix 응답. 포털 스펙 스키마로 합성했다. */
 export const characterHexamatrixFixture: CharacterHexaMatrix = {
   date: '2023-12-21T00:00+09:00',
   character_hexa_core_equipment: [
@@ -2151,7 +2151,7 @@ export const characterHexamatrixFixture: CharacterHexaMatrix = {
   ],
 };
 
-/** GET /maplestory/v1/character/hexamatrix-stat — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/hexamatrix-stat 응답. 포털 스펙 스키마로 합성했다. */
 export const characterHexamatrixStatFixture: CharacterHexaMatrixStat = {
   date: '2023-12-21T00:00+09:00',
   character_class: '아크메이지(불,독)',
@@ -2243,7 +2243,7 @@ export const characterHexamatrixStatFixture: CharacterHexaMatrixStat = {
   preset_hexa_stat_core_4: null,
 };
 
-/** GET /maplestory/v1/character/dojang — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/dojang 응답. 포털 스펙 스키마로 합성했다. */
 export const characterDojangFixture: CharacterDojang = {
   date: '2023-12-21T00:00+09:00',
   character_class: '아크메이지(불,독)',
@@ -2253,7 +2253,7 @@ export const characterDojangFixture: CharacterDojang = {
   dojang_best_time: 1,
 };
 
-/** GET /maplestory/v1/character/other-stat — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/other-stat 응답. 포털 스펙 스키마로 합성했다. */
 export const characterOtherStatFixture: CharacterOtherStat = {
   date: '2026-11-23T00:00+09:00',
   other_stat: [
@@ -2288,7 +2288,7 @@ export const characterRingExchangeSkillEquipmentFixture: CharacterRingExchangeSk
   special_ring_exchange_description: '설명 텍스트',
 };
 
-/** GET /maplestory/v1/character/ring-reserve-skill-equipment — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/character/ring-reserve-skill-equipment 응답. 포털 스펙 스키마로 합성했다. */
 export const characterRingReserveSkillEquipmentFixture: CharacterRingReserveSkillEquipment = {
   date: '2026-11-23T00:00+09:00',
   character_class: '아크메이지(불,독)',

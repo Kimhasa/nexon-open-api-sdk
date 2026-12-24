@@ -207,7 +207,7 @@ describe('MapleStorySEAClient', () => {
       expect(onResponseShapeMismatch).not.toHaveBeenCalled();
     });
 
-    it('getBasic — 캐릭터 기본 정보를 반환한다', async () => {
+    it('getBasic: 캐릭터 기본 정보를 반환한다', async () => {
       const client = createClient();
       const result = await client.character.getBasic({ ocid: TEST_OCID });
 
@@ -346,7 +346,9 @@ describe('MapleStorySEAClient', () => {
       const client = createClient();
       await expect(client.character.getItemEquipment(query)).resolves.toEqual(response);
       await expect(client.character.getItemEquipment(query)).resolves.toEqual(response);
-      expect(warning).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('potential options'));
+      expect(warning).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('메카닉 장비의 잠재능력'),
+      );
     } finally {
       warning.mockRestore();
     }

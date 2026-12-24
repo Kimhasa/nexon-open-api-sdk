@@ -28,7 +28,7 @@ import type {
   SEAUnionRaider,
 } from './union/types.js';
 
-/** Top-level response shapes for the MapleStorySEA portal endpoints. */
+/** 런타임 응답 검증에 쓰는 MapleStorySEA 응답의 최상위 필드 목록. */
 
 export const SEA_OCID_SHAPE: ShapeDescriptor = {
   expectedKeys: {

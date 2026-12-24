@@ -84,7 +84,7 @@ const forbidden = (): ReturnType<typeof HttpResponse.json> =>
 /**
  * 스펙의 쿼리 파라미터 계약을 그대로 검사하는 핸들러를 만든다.
  *
- * `query` 는 포털 YAML의 query 파라미터 목록이다 (`*` = required).
+ * `query` 는 포털 YAML의 쿼리 파라미터 목록이다. 이름 뒤의 `*` 는 필수라는 표시다.
  * 필수 파라미터가 빠지거나 스펙에 없는 파라미터를 보내면 400을 돌려주므로,
  * SDK가 스펙과 다른 이름으로 요청하면 테스트가 실패한다.
  */
@@ -107,11 +107,11 @@ function specHandler(path: string, query: string, body: JsonBodyType): RequestHa
 }
 
 export const mapleStoryHandlers: RequestHandler[] = [
-  // ─── 계정 / 식별자 ───
+  // 계정과 식별자
   specHandler('/v1/id', 'character_name*', ocidFixture),
   specHandler('/v1/ouid', '', ouidFixture),
   specHandler('/v1/user/achievement', '', achievementFixture),
-  // 구 API KEY 전용 경로: x-nxopen-legacy-api-key 만 받고 x-nxopen-api-key 는 보내지 않아야 한다
+  // 이전 API Key 전용 경로다. SDK는 x-nxopen-legacy-api-key만 보내고 x-nxopen-api-key는 보내지 않아야 한다
   http.get(`${ROOT}/legacy/ouid`, ({ request }) => {
     if (!request.headers.get('x-nxopen-legacy-api-key')) return forbidden();
     if (request.headers.get('x-nxopen-api-key')) {
@@ -120,7 +120,7 @@ export const mapleStoryHandlers: RequestHandler[] = [
     return HttpResponse.json(legacyOuidFixture);
   }),
 
-  // ─── 캐릭터 ───
+  // 캐릭터
   specHandler('/v1/character/list', '', characterListFixture),
   specHandler('/v1/character/basic', 'ocid*,date', characterBasicFixture),
   specHandler('/v1/character/popularity', 'ocid*,date', characterPopularityFixture),
@@ -153,23 +153,23 @@ export const mapleStoryHandlers: RequestHandler[] = [
     characterRingReserveSkillEquipmentFixture,
   ),
 
-  // ─── 유니온 ───
+  // 유니온
   specHandler('/v1/user/union', 'ocid*,date', unionFixture),
   specHandler('/v1/user/union-raider', 'ocid*,date', unionRaiderFixture),
   specHandler('/v1/user/union-artifact', 'ocid*,date', unionArtifactFixture),
   specHandler('/v1/user/union-champion', 'ocid*,date', unionChampionFixture),
 
-  // ─── 길드 ───
+  // 길드
   specHandler('/v1/guild/id', 'guild_name*,world_name*', guildIdFixture),
   specHandler('/v1/guild/basic', 'oguild_id*,date', guildBasicFixture),
 
-  // ─── 확률 / 이력 ───
+  // 강화 기록
   specHandler('/v1/history/starforce', 'count*,date,cursor', starforceHistoryFixture),
   specHandler('/v1/history/potential', 'count*,date,cursor', historyPotentialFixture),
   specHandler('/v1/history/cube', 'count*,date,cursor', historyCubeFixture),
   specHandler('/v1/history/soul-potential', 'count*,date,cursor', historySoulPotentialFixture),
 
-  // ─── 랭킹 ───
+  // 랭킹
   specHandler(
     '/v1/ranking/overall',
     'date*,world_name,world_type,class,ocid,page',
@@ -189,7 +189,7 @@ export const mapleStoryHandlers: RequestHandler[] = [
   specHandler('/v1/ranking/theseed', 'date*,world_name,ocid,page', rankingTheseedFixture),
   specHandler('/v1/ranking/achievement', 'date*,ocid,page', rankingAchievementFixture),
 
-  // ─── 공지 ───
+  // 공지
   specHandler('/v1/notice', '', noticeListFixture),
   specHandler('/v1/notice/detail', 'notice_id*', noticeDetailFixture),
   specHandler('/v1/notice-update', '', noticeUpdateFixture),
@@ -199,7 +199,7 @@ export const mapleStoryHandlers: RequestHandler[] = [
   specHandler('/v1/notice-cashshop', '', noticeCashshopFixture),
   specHandler('/v1/notice-cashshop/detail', 'notice_id*', noticeCashshopDetailFixture),
 
-  // ─── 연무장 ───
+  // 연무장
   specHandler('/v1/battle-practice/replay-id', 'ocid*', battlePracticeReplayIdFixture),
   specHandler('/v1/battle-practice/result', 'replay_id*', battlePracticeResultFixture),
   specHandler(
@@ -213,6 +213,6 @@ export const mapleStoryHandlers: RequestHandler[] = [
     battlePracticeCharacterInfoFixture,
   ),
 
-  // ─── 스케줄러 ───
+  // 스케줄러
   specHandler('/v1/scheduler/character-state', 'ocid*,date', schedulerCharacterStateFixture),
 ];

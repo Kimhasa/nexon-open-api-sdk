@@ -52,7 +52,7 @@ describe('BaramYeonClient', () => {
 
   afterEach(() => {
     server.events.removeListener('request:start', onRequest);
-    // fixture(스펙 합성)가 shapes.ts 와 어긋나면 여기서 잡힌다
+    // 스펙으로 합성한 fixture 가 shapes.ts 와 어긋나면 여기서 드러난다
     expect(shapeMismatches).toEqual([]);
   });
 
@@ -65,14 +65,14 @@ describe('BaramYeonClient', () => {
   });
 
   describe('getOcid', () => {
-    it('GET /baramy/v1/id?character_name&server_name — ocid를 반환한다', async () => {
+    it('GET /baramy/v1/id?character_name&server_name: ocid를 반환한다', async () => {
       const ocid = await createClient().getOcid('테스트연', '세류');
 
       expect(ocid).toBe(baramYeonOcidFixture.ocid);
       expectRequest('/baramy/v1/id', { character_name: '테스트연', server_name: '세류' });
     });
 
-    it('빈 캐릭터 명·서버 명은 요청 없이 NexonBadRequestError를 던진다', async () => {
+    it('빈 캐릭터 명이나 서버 명은 요청 없이 NexonBadRequestError를 던진다', async () => {
       const client = createClient();
 
       await expect(client.getOcid('', '연')).rejects.toThrow(NexonBadRequestError);
@@ -87,14 +87,14 @@ describe('BaramYeonClient', () => {
   });
 
   describe('character', () => {
-    it('getBasic — GET /baramy/v1/character/basic?ocid', async () => {
+    it('getBasic: GET /baramy/v1/character/basic?ocid', async () => {
       const result = await createClient().character.getBasic({ ocid: TEST_OCID });
 
       expect(result).toEqual(baramYeonCharacterBasicFixture);
       expectRequest('/baramy/v1/character/basic', { ocid: TEST_OCID });
     });
 
-    it('getTitle — GET /baramy/v1/character/title?ocid', async () => {
+    it('getTitle: GET /baramy/v1/character/title?ocid', async () => {
       const result = await createClient().character.getTitle({ ocid: TEST_OCID });
 
       expect(result).toEqual(baramYeonCharacterTitleFixture);
@@ -102,7 +102,7 @@ describe('BaramYeonClient', () => {
       expectRequest('/baramy/v1/character/title', { ocid: TEST_OCID });
     });
 
-    it('getTitleEquipment — GET /baramy/v1/character/title-equipment?ocid', async () => {
+    it('getTitleEquipment: GET /baramy/v1/character/title-equipment?ocid', async () => {
       const result = await createClient().character.getTitleEquipment({ ocid: TEST_OCID });
 
       expect(result).toEqual(baramYeonCharacterTitleEquipmentFixture);

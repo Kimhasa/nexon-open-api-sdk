@@ -1,14 +1,16 @@
 /**
- * `yarn specs:check` — 커밋된 `specs/openapi/index.json`을 현재 포털과 비교한다.
+ * 커밋된 `specs/openapi/index.json`을 현재 포털과 비교한다 (`yarn specs:check`).
  *
- * 감지: 게임 추가/삭제, 카테고리 추가/삭제, 스펙 YAML 수정(타임스탬프·내용 해시), 오퍼레이션 추가/삭제.
+ * 찾는 변경: 게임, 카테고리, 오퍼레이션의 추가와 삭제, 게임 이름과 외부 API 주소,
+ * 스펙 YAML 수정(타임스탬프 또는 내용 해시).
  *
  * 종료 코드:
- * - 0 : 수집 성공 (변경이 있든 없든). 변경 여부는 출력으로 구분한다.
- * - 1 : 수집 실패(네트워크·파싱) 또는 기준 manifest를 읽지 못함. "변경 감지"가 아니다.
+ * - 0: 수집에 성공했다. 변경이 있어도 0이므로 변경 여부는 출력에서 읽는다.
+ * - 1: 네트워크나 파싱 문제로 수집하지 못했거나 기준 manifest를 읽지 못했다. 변경을 찾았다는 뜻이 아니다.
  *
  * 옵션:
  * - `--manifest <path>` 기준 manifest 경로 (기본: specs/openapi/index.json)
+ * - `--current <path>`  포털에서 다시 수집하지 않고 비교할 manifest 경로
  * - `--report <path>`   Markdown 보고서 저장 경로 (기본: 임시 디렉터리)
  *
  * GitHub Actions에서는 `$GITHUB_OUTPUT`에 `changes_detected`, `changes_count`,
@@ -56,7 +58,7 @@ const TYPE_LABEL: Record<ChangeType, string> = {
   operation_removed: '오퍼레이션 삭제',
 };
 
-// ─── Diff ────────────────────────────────────────────────────────────
+// 비교
 
 function byKey<T, K>(items: readonly T[], key: (item: T) => K): Map<K, T> {
   return new Map(items.map((item) => [key(item), item]));
@@ -104,18 +106,18 @@ function diffCategory(
       `제공 언어 ${before.availableLanguages.join('/')} → ${after.availableLanguages.join('/')}`,
     );
   }
-  if (reasons.length > 0) push('spec_updated', `${label} — ${reasons.join(', ')}`);
+  if (reasons.length > 0) push('spec_updated', `${label} (${reasons.join(', ')})`);
 
   const key = (op: { method: string; path: string }): string => `${op.method} ${op.path}`;
   const beforeOps = byKey(before.operations, key);
   const afterOps = byKey(after.operations, key);
   for (const [opKey, op] of afterOps) {
     if (beforeOps.has(opKey)) continue;
-    push('operation_added', `\`${opKey}\`${op.summary ? ` — ${op.summary}` : ''} (${label})`);
+    push('operation_added', `\`${opKey}\`${op.summary ? ` ${op.summary}` : ''} (${label})`);
   }
   for (const [opKey, op] of beforeOps) {
     if (afterOps.has(opKey)) continue;
-    push('operation_removed', `\`${opKey}\`${op.summary ? ` — ${op.summary}` : ''} (${label})`);
+    push('operation_removed', `\`${opKey}\`${op.summary ? ` ${op.summary}` : ''} (${label})`);
   }
   return changes;
 }
@@ -135,8 +137,8 @@ function diffManifests(before: Manifest, after: Manifest): Change[] {
       push(
         'game_added',
         game.external
-          ? `외부 API 게임 — ${game.externalUrl ?? '주소 없음'}`
-          : `[포털 문서](${portalGameUrl(game.slug)}) — 카테고리 ${game.categories.length}개, 오퍼레이션 ${operations}개`,
+          ? `외부 API 게임 (${game.externalUrl ?? '주소 없음'})`
+          : `[포털 문서](${portalGameUrl(game.slug)}), 카테고리 ${game.categories.length}개, 오퍼레이션 ${operations}개`,
       );
       continue;
     }
@@ -158,7 +160,7 @@ function diffManifests(before: Manifest, after: Manifest): Change[] {
       if (!previousCategory) {
         push(
           'category_added',
-          `${categoryLabel(game.slug, category)} — 오퍼레이션 ${category.operations.length}개`,
+          `${categoryLabel(game.slug, category)}, 오퍼레이션 ${category.operations.length}개`,
         );
         continue;
       }
@@ -168,7 +170,7 @@ function diffManifests(before: Manifest, after: Manifest): Change[] {
       if (afterCategories.has(category.id)) continue;
       push(
         'category_removed',
-        `${category.name} (id=${category.id}) — 오퍼레이션 ${category.operations.length}개`,
+        `${category.name} (id=${category.id}), 오퍼레이션 ${category.operations.length}개`,
       );
     }
   }
@@ -185,9 +187,9 @@ function diffManifests(before: Manifest, after: Manifest): Change[] {
   return changes;
 }
 
-// ─── Report ──────────────────────────────────────────────────────────
+// 보고서
 
-/** 같은 변경 집합이면 같은 값. 워크플로가 이미 보고한 변경을 다시 코멘트하지 않는 데 쓴다. */
+/** 변경 내용이 같으면 같은 값이 나온다. 이미 보고한 변경인지 가리는 데 쓴다. */
 function fingerprintOf(changes: readonly Change[]): string {
   const lines = changes.map((c) => `${c.slug}|${c.type}|${c.detail}`).sort();
   return createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 16);
@@ -195,11 +197,11 @@ function fingerprintOf(changes: readonly Change[]): string {
 
 function renderReport(changes: readonly Change[], fingerprint: string): string {
   if (changes.length === 0) {
-    return '## 넥슨 Open API 포털 변경 없음\n\n`specs/openapi/index.json`이 현재 포털과 일치합니다.\n';
+    return '## NEXON Open API 포털 변경 없음\n\n`specs/openapi/index.json`이 현재 포털과 일치합니다.\n';
   }
 
   const lines: string[] = [
-    `## 넥슨 Open API 포털 변경 감지 (${changes.length}건)`,
+    `## NEXON Open API 포털 변경 감지 (${changes.length}건)`,
     '',
     '커밋된 `specs/openapi/index.json`과 현재 포털이 다릅니다.',
     '',
@@ -217,9 +219,9 @@ function renderReport(changes: readonly Change[], fingerprint: string): string {
     '### 처리 절차',
     '',
     '- [ ] `yarn specs:fetch` 실행 후 `specs/openapi/` 변경분 커밋 (이 이슈의 차이가 사라집니다)',
-    '- [ ] `git diff specs/openapi/`로 스키마·파라미터 변경 내용 확인',
+    '- [ ] `git diff specs/openapi/`로 스키마와 파라미터의 변경 내용 확인',
     '- [ ] `yarn specs:coverage`로 SDK 누락 엔드포인트 확인',
-    '- [ ] 필요하면 SDK 타입·메서드 반영 (`SEMVER.md` 정책 참고)',
+    '- [ ] 필요하면 SDK 타입과 메서드에 반영 (`SEMVER.md` 정책 참고)',
     '',
     `<!-- specs-check-fingerprint:${fingerprint} -->`,
     '',
@@ -227,7 +229,7 @@ function renderReport(changes: readonly Change[], fingerprint: string): string {
   return lines.join('\n');
 }
 
-// ─── CLI ─────────────────────────────────────────────────────────────
+// 명령줄
 
 interface CliOptions {
   readonly manifestPath: string;
@@ -272,7 +274,7 @@ async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
   const baseline = readManifest(options.manifestPath);
 
-  console.log('넥슨 Open API 포털 변경 확인 시작');
+  console.log('NEXON Open API 포털 변경 확인 시작');
   const current = options.currentPath
     ? readManifest(options.currentPath)
     : (
@@ -305,7 +307,7 @@ async function main(): Promise<void> {
 main().catch((error: unknown) => {
   if (error instanceof CollectError) {
     console.error(
-      '수집 실패 — 포털 변경이 아니라 네트워크·파싱 문제입니다. 변경 여부는 판단하지 않았습니다.\n' +
+      '수집에 실패했습니다. 포털이 바뀐 것이 아니라 네트워크나 파싱 문제이며, 변경 여부는 판단하지 않았습니다.\n' +
         `  ${error.message}`,
     );
   } else {

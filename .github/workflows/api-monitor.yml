@@ -103,11 +103,11 @@ jobs:
           {
             printf '<!-- specs-auto-fingerprint:%s -->\n\n' "$FINGERPRINT"
             printf '[워크플로 실행 로그](%s)\n\n' "$RUN_URL"
-            printf '스키마 변경 · **MAJOR %s · DEPRECATE %s · MINOR %s**\n\n' "$MAJOR" "$DEPRECATE" "$MINOR"
+            printf '스키마 변경: **MAJOR %s, DEPRECATE %s, MINOR %s**\n\n' "$MAJOR" "$DEPRECATE" "$MINOR"
             cat "$RUNNER_TEMP/specs-gates.md"
             printf '\n## SDK 반영 체크리스트\n\n'
             printf '%s\n' \
-              '- [ ] MINOR 변경을 호환되는 타입·메서드에 반영하고 테스트한다.' \
+              '- [ ] MINOR 변경을 호환되는 타입과 메서드에 반영하고 테스트한다.' \
               '- [ ] DEPRECATE 변경에 @deprecated를 붙인다. 포털이 지운 항목은 optional로 완화하거나 메서드 호출 시 런타임 경고를 추가한다.' \
               '- [ ] 참고 절의 설명 변경과 drift의 확인 필요 항목을 SDK 설명과 타입에 반영할지 확인한다.' \
               '- [ ] MAJOR 변경의 호환성, 마이그레이션 경로와 적용 버전을 검토한다.' \
@@ -130,7 +130,7 @@ jobs:
           # GitHub PR/이슈 본문 한도 안에서 줄 단위로 줄인다. 전체 보고서는 실행 요약에 남긴다.
           if [ "$(wc -c < "$RUNNER_TEMP/specs-full-body.md")" -gt 60000 ]; then
             head -c 59000 "$RUNNER_TEMP/specs-full-body.md" | sed '$d' > "$RUNNER_TEMP/specs-body.md"
-            printf '\n전체 보고서는 위 워크플로 실행 요약을 확인하세요.\n' >> "$RUNNER_TEMP/specs-body.md"
+            printf '\n전체 보고서는 위 워크플로 실행 요약을 확인해 주세요.\n' >> "$RUNNER_TEMP/specs-body.md"
           else
             cp "$RUNNER_TEMP/specs-full-body.md" "$RUNNER_TEMP/specs-body.md"
           fi
@@ -186,10 +186,10 @@ jobs:
             exit 0
           fi
 
-          echo '::warning::PR을 게시하지 못했습니다. Settings → Actions → General의 PR 생성 권한을 확인하세요.'
+          echo '::warning::PR을 게시하지 못했습니다. Settings → Actions → General의 PR 생성 권한을 확인해 주세요.'
           compare="${GITHUB_SERVER_URL}/${GH_REPO}/compare/main...${UPDATE_BRANCH}"
           printf '\n[브랜치 비교](%s)\n' "$compare" >> "$body"
-          gh label create api-change --color D93F0B --description '넥슨 Open API 포털 스펙 변경 감지' --force
+          gh label create api-change --color D93F0B --description 'NEXON Open API 포털 스펙 변경 감지' --force
           issue=$(gh issue list --label api-change --state open --json number --jq '.[0].number // empty')
           if [ -z "$issue" ]; then
             gh issue create --title '넥슨 API 포털 변경 감지' --label api-change --body-file "$body"

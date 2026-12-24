@@ -35,7 +35,7 @@ import type {
   TfdWeaponTypeMeta,
 } from './types.js';
 
-// Nullable fields use 'any' to check that the key is present while allowing null.
+// null이 올 수 있는 필드는 'any' 로 두어 키가 있는지만 확인한다.
 export const TFD_ACQUISITION_DETAIL_META_SHAPE = arrayOf({
   expectedKeys: {
     acquisition_detail_id: 'string',

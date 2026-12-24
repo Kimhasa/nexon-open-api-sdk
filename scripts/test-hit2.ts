@@ -1,5 +1,5 @@
 /**
- * 히트2 실제 API 키로 SDK를 검증하는 스크립트.
+ * 히트2의 실제 API를 불러 SDK를 검증한다.
  *
  * 사용법:
  *   1. .env 파일에 NEXON_HIT2_API_KEY, HIT2_CHARACTER 설정
@@ -12,7 +12,7 @@ import type { Hit2OCID } from '../src/games/hit2/types.js';
 const apiKey = process.env['NEXON_HIT2_API_KEY'];
 const characterName = process.env['HIT2_CHARACTER'];
 if (!apiKey || !characterName) {
-  console.error('❌ .env 파일에 NEXON_HIT2_API_KEY, HIT2_CHARACTER 를 설정해주세요.');
+  console.error('❌ .env 파일에 NEXON_HIT2_API_KEY, HIT2_CHARACTER를 설정해 주세요.');
   process.exit(1);
 }
 
@@ -32,18 +32,18 @@ async function test(name: string, fn: () => Promise<void>): Promise<void> {
   }
 }
 
-// ─── 1. OCID ─────────────────────────────────────────────────────────────────
+// 식별자(ocid)
 console.log('\n📋 OCID');
 
 let ocid: Hit2OCID | undefined;
 
 await test('getOcid', async () => {
   ocid = await client.hit2.getOcid(characterName);
-  if (!ocid) throw new Error('ocid가 비어있음');
+  if (!ocid) throw new Error('ocid가 비어 있음');
   console.log(`    ocid: ${maskIdentifier(ocid)}`);
 });
 
-// ─── 2. Character ────────────────────────────────────────────────────────────
+// 캐릭터
 if (ocid) {
   const target = ocid;
   console.log('\n📋 Character API');
@@ -55,9 +55,9 @@ if (ocid) {
   });
 }
 
-// ─── Summary ─────────────────────────────────────────────────────────────────
-console.log(`\n${'═'.repeat(60)}`);
+// 결과
+console.log(`\n${'='.repeat(60)}`);
 console.log(`  HIT2 E2E: ${passed} passed, ${failed} failed (total ${passed + failed})`);
-console.log(`${'═'.repeat(60)}\n`);
+console.log(`${'='.repeat(60)}\n`);
 
 process.exit(failed > 0 ? 1 : 0);

@@ -1,393 +1,441 @@
 import type { OcidDateRequest } from '../../_base/maple-base-types.js';
 
-// ─── GET /maplestorysea/v1/character/basic ────────────────────────────────────
+// GET /maplestorysea/v1/character/basic
 
-/** 캐릭터 기본 정보 — `client.maplestorySEA.character.getBasic()` 의 응답. */
+/** 캐릭터 기본 정보. `client.maplestorySEA.character.getBasic()` 의 응답이다. */
 export interface SEACharacterBasic {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Character name */
+  /** 캐릭터 이름 */
   readonly character_name: string;
-  /** World name */
+  /** 월드 이름 */
   readonly world_name: string;
-  /** Character gender */
+  /** 캐릭터 성별 */
   readonly character_gender: string;
-  /** Character job */
+  /** 캐릭터 직업 */
   readonly character_class: string;
-  /** Character job advancement tier */
+  /** 전직 차수 (문자열) */
   readonly character_class_level: string;
-  /** Character level */
+  /** 캐릭터 레벨 */
   readonly character_level: number;
-  /** Experience points gained at the current level */
+  /** 현재 레벨에서 보유한 경험치 */
   readonly character_exp: number;
-  /** Percentage of experience points at the current level */
+  /** 현재 레벨의 경험치 퍼센트 (문자열로 오는 숫자) */
   readonly character_exp_rate: string;
-  /** 캐릭터의 길드 이름. 가입한 길드가 없으면 null. */
+  /** 소속 길드 이름. 가입한 길드가 없으면 null */
   readonly character_guild_name: string | null;
   /**
-   * Character appearance image URL.
+   * 캐릭터 외형 이미지 URL.
    *
-   * Query parameters can modify the character's action or expression:
-   * - `action`: A00 ~ A41 (default: A00 stand1)
-   * - `emotion`: E00 ~ E24 (default: E00)
-   * - `wmotion`: W00 ~ W04 (default: W00)
-   * - `width`: 96 ~ 1000 (default: 96)
-   * - `height`: 96 ~ 1000 (default: 96)
-   * - `x`: Horizontal coordinate (0 < x < width)
-   * - `y`: Vertical coordinate (0 < y < height)
+   * 주소 뒤에 쿼리 파라미터를 붙이면 동작과 표정을 바꿀 수 있다.
+   * 동작과 표정은 `action=A00.2` 처럼 프레임 번호를 붙여 한 장면만 볼 수도 있다.
+   *
+   * - `action`: 동작. A00~A41 (기본값 A00, stand1)
+   * - `emotion`: 표정. E00~E24 (기본값 E00, default)
+   * - `wmotion`: 무기 모션. W00~W04 (기본값 W00, 무기 종류에 맞는 모션)
+   * - `width`, `height`: 이미지의 가로와 세로 길이. 96~1000 (기본값 96)
+   * - `x`: 캐릭터의 가로 위치. 왼쪽 끝이 0이고 `width` 보다 작아야 한다
+   * - `y`: 캐릭터의 세로 위치. 위쪽 끝이 0이고 `height` 보다 작아야 한다
    */
   readonly character_image: string;
-  /** Character creation date (SGT, daily data with hours and minutes set to 0) */
+  /** 캐릭터 생성일 (싱가포르 시간). 일별 데이터라 시와 분은 0이다 */
   readonly character_date_create: string;
-  /** Login status in the past 7 days ("true": logged in, "false": not logged in) */
+  /** 최근 7일간 접속 여부 ("true": 접속함, "false": 접속하지 않음) */
   readonly access_flag: string;
   /**
-   * Liberation Quest completion status ("true": completed, "false": not completed).
+   * 해방 퀘스트 완료 여부 ("true": 완료, "false": 미완료).
    *
-   * @deprecated Will be removed from MapleStory OpenAPI after January 2026.
-   * Use {@link liberation_quest_clear} instead.
+   * @deprecated 넥슨이 2026년 1월 이후 제거한다고 안내한 필드다. {@link liberation_quest_clear} 를 사용한다.
    */
   readonly liberation_quest_clear_flag: string;
-  /** Liberation Quest completion status ("0": not completed, "1": Genesis Weapon liberated, "2": Destiny Weapon Phase 1 liberated) */
+  /** 해방 퀘스트 완료 여부 ("0": 미완료, "1": 제네시스 무기 해방, "2": 데스티니 무기 1차 해방) */
   readonly liberation_quest_clear: string;
 }
 
-// ─── GET /maplestorysea/v1/character/popularity ───────────────────────────────
+// GET /maplestorysea/v1/character/popularity
 
-/** 캐릭터 인기도 — `client.maplestorySEA.character.getPopularity()` 의 응답. */
+/** 캐릭터 인기도. `client.maplestorySEA.character.getPopularity()` 의 응답이다. */
 export interface SEACharacterPopularity {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Character popularity */
+  /** 인기도 */
   readonly popularity: number;
 }
 
-// ─── GET /maplestorysea/v1/character/stat ─────────────────────────────────────
+// GET /maplestorysea/v1/character/stat
 
-/** 캐릭터 정보창의 스탯(종합 능력치) — `client.maplestorySEA.character.getStat()` 의 응답. */
+/** 캐릭터 정보창의 스탯(종합 능력치). `client.maplestorySEA.character.getStat()` 의 응답이다. */
 export interface SEACharacterStat {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Character job */
+  /** 캐릭터 직업 */
   readonly character_class: string;
-  /** Current stat information */
+  /** 현재 스탯의 이름과 값 목록 */
   readonly final_stat: readonly SEAStatDetail[];
-  /** Remaining AP */
+  /** 남은 AP */
   readonly remain_ap: number;
-  /** Mentorship system stat information */
+  /** 사제 시스템(Mentorship)으로 얻은 스탯 목록 */
   readonly mentorship_stat?: readonly SEAStatDetail[] | undefined;
 }
 
-/** Stat detail element in final_stat array */
+/** 스탯 한 종류의 이름과 값. */
 export interface SEAStatDetail {
-  /** Stat name */
+  /** 스탯 이름 */
   readonly stat_name: string;
-  /** Stat value (null for stats without a value) */
+  /** 스탯 값 (문자열). 값이 없는 스탯이면 null */
   readonly stat_value: string | null;
 }
 
-// ─── GET /maplestorysea/v1/character/hyper-stat ───────────────────────────────
+// GET /maplestorysea/v1/character/hyper-stat
 
-/** 하이퍼 스탯 — `client.maplestorySEA.character.getHyperStat()` 의 응답. */
+/** 하이퍼 스탯 프리셋. `client.maplestorySEA.character.getHyperStat()` 의 응답이다. */
 export interface SEACharacterHyperStat {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Character job */
+  /** 캐릭터 직업 */
   readonly character_class: string;
-  /** Active preset number */
+  /** 적용 중인 하이퍼 스탯 프리셋 번호 (문자열로 오는 숫자) */
   readonly use_preset_no: string;
-  /** Maximum available Hyper Stat points */
+  /** 사용할 수 있는 최대 하이퍼 스탯 포인트 */
   readonly use_available_hyper_stat: number;
-  /** Hyper Stat information for preset 1 */
+  /** 하이퍼 스탯 프리셋 1번 */
   readonly hyper_stat_preset_1: readonly SEAHyperStatPreset[];
-  /** Remaining Hyper Stat points for preset 1 */
+  /** 프리셋 1번에 남은 하이퍼 스탯 포인트 */
   readonly hyper_stat_preset_1_remain_point: number;
-  /** Hyper Stat information for preset 2 */
+  /** 하이퍼 스탯 프리셋 2번 */
   readonly hyper_stat_preset_2: readonly SEAHyperStatPreset[];
-  /** Remaining Hyper Stat points for preset 2 */
+  /** 프리셋 2번에 남은 하이퍼 스탯 포인트 */
   readonly hyper_stat_preset_2_remain_point: number;
-  /** Hyper Stat information for preset 3 */
+  /** 하이퍼 스탯 프리셋 3번 */
   readonly hyper_stat_preset_3: readonly SEAHyperStatPreset[];
-  /** Remaining Hyper Stat points for preset 3 */
+  /** 프리셋 3번에 남은 하이퍼 스탯 포인트 */
   readonly hyper_stat_preset_3_remain_point: number;
 }
 
-/** Hyper Stat preset element */
+/** 하이퍼 스탯 프리셋에 담긴 스탯 한 종류. */
 export interface SEAHyperStatPreset {
-  /** Stat type */
+  /** 스탯 종류 */
   readonly stat_type: string;
-  /** Stat points to invest */
+  /** 투자한 하이퍼 스탯 포인트. 투자하지 않은 스탯이면 null */
   readonly stat_point: number | null;
-  /** Stat level */
+  /** 스탯 레벨 */
   readonly stat_level: number;
-  /** Stat increases */
+  /** 스탯 상승량. 투자하지 않은 스탯이면 null */
   readonly stat_increase: string | null;
 }
 
-// ─── GET /maplestorysea/v1/character/propensity ───────────────────────────────
+// GET /maplestorysea/v1/character/propensity
 
-/** 성향 — `client.maplestorySEA.character.getPropensity()` 의 응답. */
+/** 성향 6종의 레벨. `client.maplestorySEA.character.getPropensity()` 의 응답이다. */
 export interface SEACharacterPropensity {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Ambition level */
+  /** 카리스마(Ambition) 레벨 */
   readonly charisma_level: number;
-  /** Empathy level */
+  /** 감성(Empathy) 레벨 */
   readonly sensibility_level: number;
-  /** Insight level */
+  /** 통찰력(Insight) 레벨 */
   readonly insight_level: number;
-  /** Willpower level */
+  /** 의지(Willpower) 레벨 */
   readonly willingness_level: number;
-  /** Diligence level */
+  /** 손재주(Diligence) 레벨 */
   readonly handicraft_level: number;
-  /** Charm level */
+  /** 매력(Charm) 레벨 */
   readonly charm_level: number;
 }
 
-// ─── GET /maplestorysea/v1/character/ability ──────────────────────────────────
+// GET /maplestorysea/v1/character/ability
 
-/** 어빌리티 — `client.maplestorySEA.character.getAbility()` 의 응답. */
+/** 어빌리티. `client.maplestorySEA.character.getAbility()` 의 응답이다. */
 export interface SEACharacterAbility {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Ability grade */
+  /** 어빌리티 등급 */
   readonly ability_grade: string;
-  /** Ability information */
+  /** 어빌리티 옵션 목록 */
   readonly ability_info: readonly SEAAbilityInfo[];
-  /** Owned Honor EXP */
+  /** 보유 명성치(Honor EXP) */
   readonly remain_fame: number;
-  /** Active ability preset number */
+  /** 적용 중인 어빌리티 프리셋 번호. 값이 없으면 null */
   readonly preset_no: number | null;
-  /** Complete information for Ability Preset 1 */
+  /** 어빌리티 프리셋 1번. 값이 없으면 null */
   readonly ability_preset_1: SEAAbilityPreset | null;
-  /** Complete information for Ability Preset 2 */
+  /** 어빌리티 프리셋 2번. 값이 없으면 null */
   readonly ability_preset_2: SEAAbilityPreset | null;
-  /** Complete information for Ability Preset 3 */
+  /** 어빌리티 프리셋 3번. 값이 없으면 null */
   readonly ability_preset_3: SEAAbilityPreset | null;
 }
 
-/** Ability info element */
+/** 어빌리티 옵션 한 줄. */
 export interface SEAAbilityInfo {
-  /** Ability number */
+  /** 어빌리티 번호 (문자열로 오는 숫자) */
   readonly ability_no: string;
-  /** Ability grade */
+  /** 이 줄의 어빌리티 등급 */
   readonly ability_grade: string;
-  /** Ability option and value */
+  /** 어빌리티 옵션과 수치 */
   readonly ability_value: string;
 }
 
-/** Ability preset */
+/** 어빌리티 프리셋 하나. */
 export interface SEAAbilityPreset {
-  /** Ability grade for this preset */
+  /** 프리셋의 어빌리티 등급 */
   readonly ability_preset_grade: string;
-  /** Ability information for this preset */
+  /** 프리셋의 어빌리티 옵션 목록 */
   readonly ability_info: readonly SEAAbilityInfo[];
 }
 
-// ─── GET /maplestorysea/v1/character/item-equipment ───────────────────────────
+// GET /maplestorysea/v1/character/item-equipment
 
-/** Equipment total option (sum of all options) */
+/** 장비 최종 옵션. 모든 옵션을 더한 값이고, 스탯은 문자열로 오는 숫자다. */
 export interface SEAItemTotalOption {
   readonly str: string;
   readonly dex: string;
   readonly int: string;
   readonly luk: string;
+  /** 최대 HP */
   readonly max_hp: string;
+  /** 최대 MP */
   readonly max_mp: string;
+  /** 공격력 */
   readonly attack_power: string;
+  /** 마력 */
   readonly magic_power: string;
+  /** 방어력 */
   readonly armor: string;
+  /** 이동속도 */
   readonly speed: string;
+  /** 점프력 */
   readonly jump: string;
+  /** 보스 몬스터 공격 시 데미지 증가 (%) */
   readonly boss_damage: string;
+  /** 몬스터 방어율 무시 (%) */
   readonly ignore_monster_armor: string;
+  /** 올스탯 (%) */
   readonly all_stat: string;
+  /** 데미지 (%) */
   readonly damage: string;
+  /** 착용 레벨 감소 */
   readonly equipment_level_decrease: number;
+  /** 최대 HP (%) */
   readonly max_hp_rate: string;
+  /** 최대 MP (%) */
   readonly max_mp_rate: string;
 }
 
-/** Equipment base option */
+/** 장비 기본 옵션. 스탯은 문자열로 오는 숫자다. */
 export interface SEAItemBaseOption {
   readonly str: string;
   readonly dex: string;
   readonly int: string;
   readonly luk: string;
+  /** 최대 HP */
   readonly max_hp: string;
+  /** 최대 MP */
   readonly max_mp: string;
+  /** 공격력 */
   readonly attack_power: string;
+  /** 마력 */
   readonly magic_power: string;
+  /** 방어력 */
   readonly armor: string;
+  /** 이동속도 */
   readonly speed: string;
+  /** 점프력 */
   readonly jump: string;
+  /** 보스 몬스터 공격 시 데미지 증가 (%) */
   readonly boss_damage: string;
+  /** 몬스터 방어율 무시 (%) */
   readonly ignore_monster_armor: string;
+  /** 올스탯 (%) */
   readonly all_stat: string;
+  /** 최대 HP (%) */
   readonly max_hp_rate: string;
+  /** 최대 MP (%) */
   readonly max_mp_rate: string;
-  /** Base equipment level */
+  /** 기본 착용 레벨 */
   readonly base_equipment_level: number;
 }
 
-/** Equipment exceptional option */
+/** 익셉셔널 강화로 붙은 옵션. 스탯은 문자열로 오는 숫자다. */
 export interface SEAItemExceptionalOption {
   readonly str: string;
   readonly dex: string;
   readonly int: string;
   readonly luk: string;
+  /** 최대 HP */
   readonly max_hp: string;
+  /** 최대 MP */
   readonly max_mp: string;
+  /** 공격력 */
   readonly attack_power: string;
+  /** 마력 */
   readonly magic_power: string;
-  /** Exceptional upgrade count */
+  /** 익셉셔널 강화 횟수 */
   readonly exceptional_upgrade?: number | undefined;
 }
 
-/** Equipment add option (bonus stats) */
+/** 장비 추가 옵션. 스탯은 문자열로 오는 숫자다. */
 export interface SEAItemAddOption {
   readonly str: string;
   readonly dex: string;
   readonly int: string;
   readonly luk: string;
+  /** 최대 HP */
   readonly max_hp: string;
+  /** 최대 MP */
   readonly max_mp: string;
+  /** 공격력 */
   readonly attack_power: string;
+  /** 마력 */
   readonly magic_power: string;
+  /** 방어력 */
   readonly armor: string;
+  /** 이동속도 */
   readonly speed: string;
+  /** 점프력 */
   readonly jump: string;
+  /** 보스 몬스터 공격 시 데미지 증가 (%) */
   readonly boss_damage: string;
+  /** 데미지 (%) */
   readonly damage: string;
+  /** 올스탯 (%) */
   readonly all_stat: string;
+  /** 착용 레벨 감소 */
   readonly equipment_level_decrease: number;
 }
 
-/** Equipment etc option (scroll/starforce stats) */
+/** 주문서 강화 옵션 또는 스타포스 강화 옵션. 스탯은 문자열로 오는 숫자다. */
 export interface SEAItemEtcOption {
   readonly str: string;
   readonly dex: string;
   readonly int: string;
   readonly luk: string;
+  /** 최대 HP */
   readonly max_hp: string;
+  /** 최대 MP */
   readonly max_mp: string;
+  /** 공격력 */
   readonly attack_power: string;
+  /** 마력 */
   readonly magic_power: string;
+  /** 방어력 */
   readonly armor: string;
+  /** 이동속도 */
   readonly speed: string;
+  /** 점프력 */
   readonly jump: string;
 }
 
-/** Equipped item info (main equipment, uses item_equipment_slot) */
+/** 장착 중인 장비 하나. */
 export interface SEAItemEquipment {
-  /** Equipment part name */
+  /** 장비 부위 이름 */
   readonly item_equipment_part: string;
-  /** Equipment slot position */
+  /** 장비 슬롯 위치 */
   readonly item_equipment_slot: string;
-  /** Equipment name */
+  /** 장비 이름 */
   readonly item_name: string;
-  /** Equipment icon */
+  /** 장비 아이콘 이미지 URL */
   readonly item_icon: string;
-  /** 장비 설명. 설명이 없으면 null. */
+  /** 장비 설명. 설명이 없으면 null */
   readonly item_description: string | null;
-  /** Equipment appearance name */
+  /** 장비 외형 이름 */
   readonly item_shape_name: string;
-  /** Equipment appearance icon */
+  /** 장비 외형 아이콘 이미지 URL */
   readonly item_shape_icon: string;
-  /** 장비 착용 성별 제한. 제한이 없으면 null. */
+  /** 착용할 수 있는 성별. 제한이 없으면 null */
   readonly item_gender: string | null;
-  /** Total option (sum of all options) */
+  /** 최종 옵션 (모든 옵션의 합계) */
   readonly item_total_option: SEAItemTotalOption;
-  /** Base option */
+  /** 기본 옵션 */
   readonly item_base_option: SEAItemBaseOption;
-  /** Potential option seal status ("true": sealed) */
+  /** 잠재능력 봉인 여부 ("true": 봉인됨, "false": 봉인되지 않음) */
   readonly potential_option_flag: string;
-  /** Additional potential option seal status */
+  /** 에디셔널 잠재능력 봉인 여부 ("true": 봉인됨, "false": 봉인되지 않음) */
   readonly additional_potential_option_flag: string;
-  /** 잠재능력 등급. 잠재능력이 없으면 null. */
+  /** 잠재능력 등급. 잠재능력이 없으면 null */
   readonly potential_option_grade: string | null;
-  /** 에디셔널 잠재능력 등급. 에디셔널 잠재능력이 없으면 null. */
+  /** 에디셔널 잠재능력 등급. 에디셔널 잠재능력이 없으면 null */
   readonly additional_potential_option_grade: string | null;
-  /** 잠재능력 1번째 줄. 해당 줄이 없으면 null. */
+  /** 잠재능력 첫 번째 줄. 해당 줄이 없으면 null */
   readonly potential_option_1: string | null;
-  /** 잠재능력 2번째 줄. 해당 줄이 없으면 null. */
+  /** 잠재능력 두 번째 줄. 해당 줄이 없으면 null */
   readonly potential_option_2: string | null;
-  /** 잠재능력 3번째 줄. 해당 줄이 없으면 null. */
+  /** 잠재능력 세 번째 줄. 해당 줄이 없으면 null */
   readonly potential_option_3: string | null;
-  /** 에디셔널 잠재능력 1번째 줄. 해당 줄이 없으면 null. */
+  /** 에디셔널 잠재능력 첫 번째 줄. 해당 줄이 없으면 null */
   readonly additional_potential_option_1: string | null;
-  /** 에디셔널 잠재능력 2번째 줄. 해당 줄이 없으면 null. */
+  /** 에디셔널 잠재능력 두 번째 줄. 해당 줄이 없으면 null */
   readonly additional_potential_option_2: string | null;
-  /** 에디셔널 잠재능력 3번째 줄. 해당 줄이 없으면 null. */
+  /** 에디셔널 잠재능력 세 번째 줄. 해당 줄이 없으면 null */
   readonly additional_potential_option_3: string | null;
-  /** Equipment level increase */
+  /** 착용 레벨 증가 */
   readonly equipment_level_increase: number;
-  /** Exceptional option */
+  /** 익셉셔널 강화 옵션 */
   readonly item_exceptional_option: SEAItemExceptionalOption;
-  /** Add option (bonus stats) */
+  /** 추가 옵션 */
   readonly item_add_option: SEAItemAddOption;
-  /** Growth EXP */
+  /** 성장 경험치 */
   readonly growth_exp: number;
-  /** Growth level */
+  /** 성장 레벨 */
   readonly growth_level: number;
-  /** Scroll upgrade count */
+  /** 업그레이드 횟수 (문자열로 오는 숫자) */
   readonly scroll_upgrade: string;
-  /** 가위 사용 가능 횟수. 교환 불가 장비나 가위 횟수가 없는 장비는 "255". */
+  /** 가위 사용 가능 횟수 (문자열로 오는 숫자). 교환 불가 장비와 가위 횟수가 없는 장비는 "255" */
   readonly cuttable_count: string;
-  /** 황금 망치 재련 적용 여부 ("true" 적용, "false" 미적용). 포털 스펙 기준이고 실제 응답 값은 확인하지 못했다. */
+  /** 황금 망치 재련 적용 여부 ("true": 적용, "false": 미적용). 포털 스펙 기준이고 실제 응답 값은 확인하지 못했다 */
   readonly golden_hammer_flag: string;
-  /** Scroll resilience count */
+  /** 복구 가능 횟수 (문자열로 오는 숫자) */
   readonly scroll_resilience_count: string;
-  /** 업그레이드 가능 횟수. 포털 스펙의 이름. 2026-11-24 실제 응답에는 없고 scroll_upgradeable_count로 온다. */
+  /** 업그레이드 가능 횟수. 포털 스펙에 적힌 이름이지만 실제 응답에는 없고 `scroll_upgradeable_count` 로 온다 (2026-11-24 실측) */
   readonly scroll_upgradable_count?: string | undefined;
-  /** 업그레이드 가능 횟수. 실제 응답의 필드. 포털 스펙에는 scroll_upgradable_count로 적혀 있다. */
+  /** 업그레이드 가능 횟수 (문자열로 오는 숫자). 실제 응답에 오는 이름이다 (2026-11-24 실측). 포털 스펙에는 `scroll_upgradable_count` 로 적혀 있다 */
   readonly scroll_upgradeable_count?: string | undefined;
-  /** 장착한 소울 이름. 소울이 없으면 null. */
+  /** 장착한 소울 이름. 소울이 없으면 null */
   readonly soul_name: string | null;
-  /** 장착한 소울 옵션. 값이 없으면 null. */
+  /** 장착한 소울 옵션. 값이 없으면 null */
   readonly soul_option: string | null;
-  /** Etc option (scroll stats) */
+  /** 주문서 강화로 붙은 기타 옵션 */
   readonly item_etc_option: SEAItemEtcOption;
-  /** Starforce enhancement level */
+  /** 스타포스 강화 단계 (문자열로 오는 숫자) */
   readonly starforce: string;
-  /** 놀라운 장비 강화 주문서 사용 여부 ("true" 사용, "false" 미사용). 포털 스펙 기준이고 실제 응답 값은 확인하지 못했다. */
+  /** 놀라운 장비 강화 주문서(Miraculous Equip Enhancement Scroll) 사용 여부 ("true": 사용, "false": 미사용). 포털 스펙 기준이고 실제 응답 값은 확인하지 못했다 */
   readonly starforce_scroll_flag: string;
-  /** Starforce option */
+  /** 스타포스 강화로 붙은 옵션 */
   readonly item_starforce_option: SEAItemEtcOption;
-  /** Special ring level */
+  /** 특수 스킬 반지 레벨 */
   readonly special_ring_level: number;
-  /** Equipment expiry date (null = permanent) */
+  /** 장비 유효 기간 (싱가포르 시간). 기간 제한이 없으면 null */
   readonly date_expire: string | null;
-  /** 프리스타일 쿠폰 적용 여부 ("0" 미적용, "1" 적용). 적용 정보가 없으면 null. */
+  /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용). 적용 정보가 없으면 null */
   readonly freestyle_flag: string | null;
 }
 
-/** 장비 프리셋의 장비 정보. */
+/** 장비 프리셋에 등록한 장비 하나. */
 export interface SEAPresetItemEquipment extends Omit<
   SEAItemEquipment,
   'item_equipment_slot' | 'potential_option_flag' | 'additional_potential_option_flag'
 > {
-  /** 프리셋 장비 슬롯. 실제 응답의 필드. 포털 스펙에는 equipment_slot으로 적혀 있다. */
+  /** 장비 슬롯 위치. 실제 응답에 오는 이름이다 (2026-11-24 실측). 포털 스펙에는 `equipment_slot` 으로 적혀 있다 */
   readonly item_equipment_slot?: string | undefined;
-  /** 프리셋 장비 슬롯. 포털 스펙의 이름. 2026-11-24 실제 응답에는 없고 item_equipment_slot으로 온다. */
+  /** 장비 슬롯 위치. 포털 스펙에 적힌 이름이지만 실제 응답에는 없고 `item_equipment_slot` 으로 온다 (2026-11-24 실측) */
   readonly equipment_slot?: string | undefined;
-  /** 잠재능력 봉인 상태. 포털 스펙에는 없고 실제 응답에 있는 필드 (2026-11-24 실측). */
+  /** 잠재능력 봉인 여부 ("true": 봉인됨, "false": 봉인되지 않음). 포털 스펙에는 없지만 실제 응답에 온다 (2026-11-24 실측) */
   readonly potential_option_flag?: string | undefined;
-  /** 에디셔널 잠재능력 봉인 상태. 포털 스펙에는 없고 실제 응답에 있는 필드 (2026-11-24 실측). */
+  /** 에디셔널 잠재능력 봉인 여부 ("true": 봉인됨, "false": 봉인되지 않음). 포털 스펙에는 없지만 실제 응답에 온다 (2026-11-24 실측) */
   readonly additional_potential_option_flag?: string | undefined;
 }
 
-/** Exceptional options on Evan dragon or Mechanic equipment. */
+/** 에반의 드래곤 장비와 메카닉 장비의 익셉셔널 강화 옵션. */
 export interface SEAClassItemExceptionalOption extends SEAItemExceptionalOption {
-  /** @deprecated The portal omits the upgrade count for class equipment. */
+  /** @deprecated 포털 스펙의 드래곤 장비와 메카닉 장비에는 익셉셔널 강화 횟수가 없다. */
   readonly exceptional_upgrade?: number | undefined;
 }
 
 /**
- * 에반 드래곤 장비 또는 메카닉 장비 하나. `dragon_equipment`, `mechanic_equipment` 의 원소다.
+ * 에반의 드래곤 장비 또는 메카닉 장비 하나. `dragon_equipment`, `mechanic_equipment` 의 원소다.
  *
- * 장비 슬롯과 업그레이드 가능 횟수는 프리셋 장비처럼 포털 스펙의 이름과 실제 응답에서 확인한 이름을 모두 선택 필드로 둔다.
- * 직업 전용 장비의 실제 응답은 확인하지 못했으므로 둘 다 확인해서 읽는다 (예: `item_equipment_slot ?? equipment_slot`).
+ * 두 직업 전용 장비의 실제 응답은 확인하지 못했다. 프리셋 장비처럼 장비 슬롯과 업그레이드 가능 횟수가 포털 스펙과
+ * 다른 이름으로 올 수 있어 두 이름을 모두 선택 필드로 둔다. 읽을 때는 둘 다 확인한다 (예: `item_equipment_slot ?? equipment_slot`).
  */
 export interface SEAClassItemEquipment extends Omit<
   SEAPresetItemEquipment,
@@ -402,541 +450,546 @@ export interface SEAClassItemEquipment extends Omit<
   | 'additional_potential_option_2'
   | 'additional_potential_option_3'
 > {
-  /** @deprecated The portal omits potential options for class equipment. */
+  /** @deprecated 포털 스펙의 드래곤 장비와 메카닉 장비에는 잠재능력이 없다. */
   readonly potential_option_grade?: string | null | undefined;
-  /** @deprecated The portal omits potential options for class equipment. */
+  /** @deprecated 포털 스펙의 드래곤 장비와 메카닉 장비에는 잠재능력이 없다. */
   readonly additional_potential_option_grade?: string | null | undefined;
-  /** @deprecated The portal omits potential options for class equipment. */
+  /** @deprecated 포털 스펙의 드래곤 장비와 메카닉 장비에는 잠재능력이 없다. */
   readonly potential_option_1?: string | null | undefined;
-  /** @deprecated The portal omits potential options for class equipment. */
+  /** @deprecated 포털 스펙의 드래곤 장비와 메카닉 장비에는 잠재능력이 없다. */
   readonly potential_option_2?: string | null | undefined;
-  /** @deprecated The portal omits potential options for class equipment. */
+  /** @deprecated 포털 스펙의 드래곤 장비와 메카닉 장비에는 잠재능력이 없다. */
   readonly potential_option_3?: string | null | undefined;
-  /** @deprecated The portal omits potential options for class equipment. */
+  /** @deprecated 포털 스펙의 드래곤 장비와 메카닉 장비에는 잠재능력이 없다. */
   readonly additional_potential_option_1?: string | null | undefined;
-  /** @deprecated The portal omits potential options for class equipment. */
+  /** @deprecated 포털 스펙의 드래곤 장비와 메카닉 장비에는 잠재능력이 없다. */
   readonly additional_potential_option_2?: string | null | undefined;
-  /** @deprecated The portal omits potential options for class equipment. */
+  /** @deprecated 포털 스펙의 드래곤 장비와 메카닉 장비에는 잠재능력이 없다. */
   readonly additional_potential_option_3?: string | null | undefined;
+  /** 익셉셔널 강화 옵션 */
   readonly item_exceptional_option: SEAClassItemExceptionalOption;
 }
 
-/** Title info */
+/** 장착한 칭호. */
 export interface SEATitleInfo {
-  /** Title name */
+  /** 칭호 이름 */
   readonly title_name: string;
-  /** Title icon */
+  /** 칭호 아이콘 이미지 URL */
   readonly title_icon: string;
-  /** Title description */
+  /** 칭호 설명 */
   readonly title_description: string;
-  /** 칭호 유효 기간 (SGT). 값이 없으면 null. */
+  /** 칭호 유효 기간 (싱가포르 시간). 값이 없으면 null */
   readonly date_expire: string | null;
-  /** 칭호 옵션 유효 기간 (SGT). 만료되었으면 날짜 대신 "expired", 무제한이면 null. */
+  /** 칭호 옵션 유효 기간 (싱가포르 시간). 만료되었으면 날짜 대신 "expired", 무제한이면 null */
   readonly date_option_expire: string | null;
-  /** 칭호 외형 이름. 값이 없으면 null. */
+  /** 외형 설정에 등록한 칭호 이름. 값이 없으면 null */
   readonly title_shape_name: string | null;
-  /** 칭호 외형 아이콘. 값이 없으면 null. */
+  /** 외형 설정에 등록한 칭호의 아이콘 이미지 URL. 값이 없으면 null */
   readonly title_shape_icon: string | null;
-  /** 칭호 외형 설명. 값이 없으면 null. */
+  /** 외형 설정에 등록한 칭호 설명. 값이 없으면 null */
   readonly title_shape_description: string | null;
 }
 
-/** Medal shape info */
+/** 외형 설정에 등록한 훈장과, 그 훈장에 모루로 적용한 외형. */
 export interface SEAMedalShape {
+  /** 외형 설정에 등록한 훈장 이름 */
   readonly medal_shape_name: string;
+  /** 외형 설정에 등록한 훈장의 아이콘 이미지 URL */
   readonly medal_shape_icon: string;
-  /** 훈장 외형 설명. 설명이 없으면 null. */
+  /** 외형 설정에 등록한 훈장 설명. 설명이 없으면 null */
   readonly medal_shape_description: string | null;
+  /** 모루로 적용한 훈장 이름 */
   readonly medal_shape_changed_name: string;
+  /** 모루로 적용한 훈장의 아이콘 이미지 URL */
   readonly medal_shape_changed_icon: string;
-  /** 모루로 바꾼 훈장 외형의 설명. 설명이 없으면 null. */
+  /** 모루로 적용한 훈장 설명. 설명이 없으면 null */
   readonly medal_shape_changed_description: string | null;
 }
 
-/** 장착 장비(캐시 장비 제외) — `client.maplestorySEA.character.getItemEquipment()` 의 응답. */
+/** 장착 장비(캐시 장비 제외)와 칭호. `client.maplestorySEA.character.getItemEquipment()` 의 응답이다. */
 export interface SEACharacterItemEquipment {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Character gender */
+  /** 캐릭터 성별 */
   readonly character_gender: string;
-  /** Character job */
+  /** 캐릭터 직업 */
   readonly character_class: string;
-  /** Active equipment preset number */
+  /** 적용 중인 장비 프리셋 번호. 값이 없으면 null */
   readonly preset_no: number | null;
-  /** Equipped item information */
+  /** 장착 중인 장비 목록 */
   readonly item_equipment: readonly SEAItemEquipment[];
-  /** Preset 1 equipment */
+  /** 장비 프리셋 1번의 장비 목록 */
   readonly item_equipment_preset_1: readonly SEAPresetItemEquipment[];
-  /** Preset 2 equipment */
+  /** 장비 프리셋 2번의 장비 목록 */
   readonly item_equipment_preset_2: readonly SEAPresetItemEquipment[];
-  /** Preset 3 equipment */
+  /** 장비 프리셋 3번의 장비 목록 */
   readonly item_equipment_preset_3: readonly SEAPresetItemEquipment[];
-  /** 장착한 칭호 정보. 장착한 칭호가 없으면 null. */
+  /** 장착한 칭호. 칭호가 없으면 null */
   readonly title: SEATitleInfo | null;
-  /** 훈장 외형 정보. 값이 없으면 null. */
+  /** 외형 설정에 등록한 훈장. 값이 없으면 null */
   readonly medal_shape: SEAMedalShape | null;
-  /** Evan dragon equipment (only for Evan class) */
+  /** 에반의 드래곤 장비 목록. 캐릭터가 에반일 때 온다 */
   readonly dragon_equipment: readonly SEAClassItemEquipment[];
-  /** Mechanic equipment (only for Mechanic class) */
+  /** 메카닉 장비 목록. 캐릭터가 메카닉일 때 온다 */
   readonly mechanic_equipment: readonly SEAClassItemEquipment[];
 }
 
-// ─── GET /maplestorysea/v1/character/cashitem-equipment ───────────────────────
+// GET /maplestorysea/v1/character/cashitem-equipment
 
-/** Cash item option info */
+/** 캐시 장비에 붙은 옵션 하나. */
 export interface SEACashItemOption {
-  /** Option type */
+  /** 옵션 종류 */
   readonly option_type: string;
-  /** Option value */
+  /** 옵션 값 */
   readonly option_value: string;
 }
 
-/** Cash item coloring prism info */
+/** 캐시 장비에 적용한 컬러링 프리즘. */
 export interface SEACashItemColoringPrism {
-  /** Coloring prism color range */
+  /** 컬러링 프리즘 색상 범위 */
   readonly color_range: string;
-  /** Coloring prism hue */
+  /** 컬러링 프리즘 색조 */
   readonly hue: number;
-  /** Coloring prism saturation */
+  /** 컬러링 프리즘 채도 */
   readonly saturation: number;
-  /** Coloring prism brightness */
+  /** 컬러링 프리즘 명도 */
   readonly value: number;
 }
 
-/** Skill granted by a cash equipment item */
+/** 캐시 장비가 주는 스킬 하나. */
 export interface SEACashItemSkillInfo {
-  /** Skill name */
+  /** 스킬 이름 */
   readonly skill_name: string;
-  /** Skill level */
+  /** 스킬 레벨 */
   readonly skill_level: number;
 }
 
-/** Individual cash item equipment info */
+/** 캐시 장비 하나. */
 export interface SEACashItemEquipmentItem {
-  /** Cash equipment part name */
+  /** 캐시 장비 부위 이름 */
   readonly cash_item_equipment_part: string;
-  /** Cash equipment slot position */
+  /** 캐시 장비 슬롯 위치 */
   readonly cash_item_equipment_slot: string;
-  /** Cash equipment name */
+  /** 캐시 장비 이름 */
   readonly cash_item_name: string;
-  /** Cash equipment icon */
+  /** 캐시 장비 아이콘 이미지 URL */
   readonly cash_item_icon: string;
-  /** 캐시 장비 설명. 설명이 없으면 null. */
+  /** 캐시 장비 설명. 설명이 없으면 null */
   readonly cash_item_description: string | null;
-  /** Cash equipment options */
+  /** 캐시 장비 옵션 목록 */
   readonly cash_item_option: readonly SEACashItemOption[];
-  /** Cash equipment expiry date (SGT, null = permanent) */
+  /** 캐시 장비 유효 기간 (싱가포르 시간). 기간 제한이 없으면 null */
   readonly date_expire: string | null;
-  /** Cash equipment option expiry date (SGT, null = permanent) */
+  /** 캐시 장비 옵션 유효 기간 (싱가포르 시간, 분은 0). 기간 제한이 없으면 null */
   readonly date_option_expire: string | null;
-  /** 캐시 장비 라벨. 라벨이 없으면 null. */
+  /** 캐시 장비 라벨 (예: Special Label, Red Label). 라벨이 없으면 null */
   readonly cash_item_label: string | null;
-  /** Cash equipment coloring prism info (null = not applied) */
+  /** 적용한 컬러링 프리즘. 적용하지 않았으면 null */
   readonly cash_item_coloring_prism: SEACashItemColoringPrism | null;
-  /** 캐시 장비 착용 성별 제한. 제한이 없으면 null. */
+  /** 착용할 수 있는 성별. 제한이 없으면 null */
   readonly item_gender: string | null;
   /** @deprecated 넥슨이 앞으로 제거한다고 안내한 필드다. 스킬 이름과 레벨은 `skill_info` 에서 읽는다. */
   readonly skills?: readonly string[] | undefined;
-  /** Skill information granted to the cash equipment */
+  /** 캐시 장비가 주는 스킬 목록 */
   readonly skill_info?: readonly SEACashItemSkillInfo[] | undefined;
-  /** Freestyle Coupon application status ("0": not applied, "1": applied) */
+  /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용) */
   readonly freestyle_flag: string;
 }
 
-/** 장착 캐시 장비 — `client.maplestorySEA.character.getCashItemEquipment()` 의 응답. */
+/** 장착 캐시 장비. `client.maplestorySEA.character.getCashItemEquipment()` 의 응답이다. */
 export interface SEACharacterCashItemEquipment {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Character gender */
+  /** 캐릭터 성별 */
   readonly character_gender: string;
-  /** Character job */
+  /** 캐릭터 직업 */
   readonly character_class: string;
-  /** Character appearance mode ("0": Normal, "1": Beta for Zero / Dress-up for Angelic Buster) */
+  /** 캐릭터 외형 모드 ("0": 일반 모드, "1": 제로는 베타 모드, 엔젤릭버스터는 드레스업 모드) */
   readonly character_look_mode: string;
-  /** 적용 중인 캐시 장비 프리셋 번호. 적용된 프리셋이 없으면 null. */
+  /** 적용 중인 캐시 장비 프리셋 번호. 적용한 프리셋이 없으면 null */
   readonly preset_no: number | null;
-  /** Equipped cash item info */
+  /** 장착 중인 캐시 장비 목록 */
   readonly cash_item_equipment_base: readonly SEACashItemEquipmentItem[];
-  /** Preset 1 cash item info */
+  /** 캐시 장비 프리셋 1번의 장비 목록 */
   readonly cash_item_equipment_preset_1: readonly SEACashItemEquipmentItem[];
-  /** Preset 2 cash item info */
+  /** 캐시 장비 프리셋 2번의 장비 목록 */
   readonly cash_item_equipment_preset_2: readonly SEACashItemEquipmentItem[];
-  /** Preset 3 cash item info */
+  /** 캐시 장비 프리셋 3번의 장비 목록 */
   readonly cash_item_equipment_preset_3: readonly SEACashItemEquipmentItem[];
-  /** Additional equipped cash item info (Zero/Angelic Buster) */
+  /** 제로의 베타 모드 또는 엔젤릭버스터의 드레스업 모드에서 장착 중인 캐시 장비 목록 */
   readonly additional_cash_item_equipment_base: readonly SEACashItemEquipmentItem[];
-  /** Additional preset 1 cash item info (Zero/Angelic Buster) */
+  /** 제로의 베타 모드 또는 엔젤릭버스터의 드레스업 모드에서 쓰는 캐시 장비 프리셋 1번의 장비 목록 */
   readonly additional_cash_item_equipment_preset_1: readonly SEACashItemEquipmentItem[];
-  /** Additional preset 2 cash item info (Zero/Angelic Buster) */
+  /** 제로의 베타 모드 또는 엔젤릭버스터의 드레스업 모드에서 쓰는 캐시 장비 프리셋 2번의 장비 목록 */
   readonly additional_cash_item_equipment_preset_2: readonly SEACashItemEquipmentItem[];
-  /** Additional preset 3 cash item info (Zero/Angelic Buster) */
+  /** 제로의 베타 모드 또는 엔젤릭버스터의 드레스업 모드에서 쓰는 캐시 장비 프리셋 3번의 장비 목록 */
   readonly additional_cash_item_equipment_preset_3: readonly SEACashItemEquipmentItem[];
 }
 
-// ─── GET /maplestorysea/v1/character/symbol-equipment ─────────────────────────
+// GET /maplestorysea/v1/character/symbol-equipment
 
-/** Symbol info element */
+/** 장착한 심볼 하나. */
 export interface SEASymbolInfo {
-  /** Symbol name */
+  /** 심볼 이름 */
   readonly symbol_name: string;
-  /** Symbol icon */
+  /** 심볼 아이콘 이미지 URL */
   readonly symbol_icon: string;
-  /** Symbol description */
+  /** 심볼 설명 */
   readonly symbol_description: string;
-  /** Increase in stats due to the symbol (e.g., Arcane Force) */
+  /** 심볼로 늘어난 수치 (예: 아케인포스). 문자열로 오는 숫자다 */
   readonly symbol_force: string;
-  /** Symbol level */
+  /** 심볼 레벨 */
   readonly symbol_level: number;
-  /** STR increase */
+  /** 심볼로 늘어난 STR (문자열로 오는 숫자) */
   readonly symbol_str: string;
-  /** DEX increase */
+  /** 심볼로 늘어난 DEX (문자열로 오는 숫자) */
   readonly symbol_dex: string;
-  /** INT increase */
+  /** 심볼로 늘어난 INT (문자열로 오는 숫자) */
   readonly symbol_int: string;
-  /** LUK increase */
+  /** 심볼로 늘어난 LUK (문자열로 오는 숫자) */
   readonly symbol_luk: string;
-  /** HP increase */
+  /** 심볼로 늘어난 HP (문자열로 오는 숫자) */
   readonly symbol_hp: string;
-  /** Item drop rate increase (%) */
+  /** 심볼로 늘어난 아이템 드롭률 (%) */
   readonly symbol_drop_rate: string;
-  /** Meso acquisition rate increase (%) */
+  /** 심볼로 늘어난 메소 획득량 (%) */
   readonly symbol_meso_rate: string;
-  /** EXP acquisition rate increase (%) */
+  /** 심볼로 늘어난 경험치 획득량 (%) */
   readonly symbol_exp_rate: string;
-  /** Current growth points */
+  /** 현재 성장치 */
   readonly symbol_growth_count: number;
-  /** Growth points required for the next level */
+  /** 다음 레벨에 필요한 성장치 */
   readonly symbol_require_growth_count: number;
 }
 
-/** 장착 심볼 — `client.maplestorySEA.character.getSymbolEquipment()` 의 응답. */
+/** 장착 심볼. `client.maplestorySEA.character.getSymbolEquipment()` 의 응답이다. */
 export interface SEACharacterSymbolEquipment {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Character job */
+  /** 캐릭터 직업 */
   readonly character_class: string;
-  /** Symbol information */
+  /** 장착한 심볼 목록 */
   readonly symbol: readonly SEASymbolInfo[];
 }
 
-// ─── GET /maplestorysea/v1/character/set-effect ───────────────────────────────
+// GET /maplestorysea/v1/character/set-effect
 
-/** Set item effect level info */
+/** 세트 효과 한 단계. */
 export interface SEASetEffectInfo {
-  /** Set Item effect level (number of equipped items) */
+  /** 세트 효과 레벨 (장착한 장비 수) */
   readonly set_count: number;
-  /** Set Item effect */
+  /** 세트 효과 */
   readonly set_option: string;
 }
 
-/** Set item effect detail */
+/** 장비 세트 하나의 세트 효과. */
 export interface SEASetEffectDetail {
-  /** Set Item effect name */
+  /** 세트 효과 이름 */
   readonly set_name: string;
-  /** Number of Set Items (including Lucky Items) */
+  /** 세트 장비 수 (럭키 아이템 포함) */
   readonly total_set_count: number;
-  /** Active Set Item effect information */
+  /** 적용 중인 세트 효과 목록 */
   readonly set_effect_info: readonly SEASetEffectInfo[];
-  /** All Set Item effect information */
+  /** 전체 단계의 세트 효과 목록 */
   readonly set_option_full: readonly SEASetEffectInfo[];
 }
 
-/** 적용 중인 세트 효과 — `client.maplestorySEA.character.getSetEffect()` 의 응답. */
+/** 적용 중인 세트 효과. `client.maplestorySEA.character.getSetEffect()` 의 응답이다. */
 export interface SEACharacterSetEffect {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Set Item effect information */
+  /** 세트별 세트 효과 목록 */
   readonly set_effect: readonly SEASetEffectDetail[];
 }
 
-// ─── GET /maplestorysea/v1/character/beauty-equipment ─────────────────────────
+// GET /maplestorysea/v1/character/beauty-equipment
 
-/** Hair info */
+/** 헤어 정보. */
 export interface SEAHairInfo {
-  /** 헤어 이름. 값이 없으면 null. */
+  /** 헤어 이름. 값이 없으면 null */
   readonly hair_name: string | null;
-  /** 기본 헤어 색상. 값이 없으면 null. */
+  /** 헤어 기본 색상. 값이 없으면 null */
   readonly base_color: string | null;
-  /** 믹스염색 색상. 믹스염색이 없으면 null. */
+  /** 믹스염색 색상. 믹스염색을 하지 않았으면 null */
   readonly mix_color: string | null;
-  /** Dye ratio for mixed hair color */
+  /** 믹스염색 비율 (문자열로 오는 숫자) */
   readonly mix_rate: string;
-  /** 프리스타일 쿠폰 적용 여부 ("0" 미적용, "1" 적용). 적용 정보가 없으면 null. */
+  /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용). 적용 정보가 없으면 null */
   readonly freestyle_flag: string | null;
 }
 
-/** Face info */
+/** 성형 정보. */
 export interface SEAFaceInfo {
-  /** 성형 이름. 값이 없으면 null. */
+  /** 성형 이름. 값이 없으면 null */
   readonly face_name: string | null;
-  /** 기본 컬러렌즈 색상. 값이 없으면 null. */
+  /** 컬러렌즈 기본 색상. 값이 없으면 null */
   readonly base_color: string | null;
-  /** 믹스 컬러렌즈 색상. 믹스 컬러렌즈가 없으면 null. */
+  /** 믹스 컬러렌즈 색상. 믹스 컬러렌즈가 없으면 null */
   readonly mix_color: string | null;
-  /** Dye ratio for mixed face color */
+  /** 믹스 컬러렌즈 비율 (문자열로 오는 숫자) */
   readonly mix_rate: string;
-  /** 프리스타일 쿠폰 적용 여부 ("0" 미적용, "1" 적용). 적용 정보가 없으면 null. */
+  /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용). 적용 정보가 없으면 null */
   readonly freestyle_flag: string | null;
 }
 
-/** Skin info */
+/** 피부 정보. */
 export interface SEASkinInfo {
-  /** Skin name */
+  /** 피부 이름 */
   readonly skin_name: string;
-  /** 피부 색상 유형. 색상 보정 정보가 없으면 null. */
+  /** 피부 색상 계열. 색상 보정 정보가 없으면 null */
   readonly color_style: string | null;
-  /** 피부 색조. 색상 보정 정보가 없으면 null. */
+  /** 피부 색조. 색상 보정 정보가 없으면 null */
   readonly hue: number | null;
-  /** 피부 채도. 색상 보정 정보가 없으면 null. */
+  /** 피부 채도. 색상 보정 정보가 없으면 null */
   readonly saturation: number | null;
-  /** 피부 밝기. 색상 보정 정보가 없으면 null. */
+  /** 피부 명도. 색상 보정 정보가 없으면 null */
   readonly brightness: number | null;
 }
 
-/** 헤어·성형·피부 — `client.maplestorySEA.character.getBeautyEquipment()` 의 응답. */
+/** 헤어, 성형, 피부. `client.maplestorySEA.character.getBeautyEquipment()` 의 응답이다. */
 export interface SEACharacterBeautyEquipment {
-  /** 조회 기준일(싱가포르 시간). 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Character gender */
+  /** 캐릭터 성별 */
   readonly character_gender: string;
-  /** Character job */
+  /** 캐릭터 직업 */
   readonly character_class: string;
-  /** Character hair info (Normal mode / Alpha mode for Zero) */
+  /** 헤어. 제로는 알파 모드, 엔젤릭버스터는 일반 모드의 값이다 */
   readonly character_hair: SEAHairInfo;
-  /** Character face info (Normal mode / Alpha mode for Zero) */
+  /** 성형. 제로는 알파 모드, 엔젤릭버스터는 일반 모드의 값이다 */
   readonly character_face: SEAFaceInfo;
-  /** Character skin info (Normal mode / Alpha mode for Zero) */
+  /** 피부. 제로는 알파 모드, 엔젤릭버스터는 일반 모드의 값이다 */
   readonly character_skin: SEASkinInfo;
-  /** 제로 베타 모드 또는 엔젤릭버스터 드레스업 모드의 헤어. 해당 외형이 없으면 null. */
+  /** 제로의 베타 모드 또는 엔젤릭버스터의 드레스업 모드에 적용한 헤어. 해당 외형이 없으면 null */
   readonly additional_character_hair: SEAHairInfo | null;
-  /** 제로 베타 모드 또는 엔젤릭버스터 드레스업 모드의 성형. 해당 외형이 없으면 null. */
+  /** 제로의 베타 모드 또는 엔젤릭버스터의 드레스업 모드에 적용한 성형. 해당 외형이 없으면 null */
   readonly additional_character_face: SEAFaceInfo | null;
-  /** 제로 베타 모드 또는 엔젤릭버스터 드레스업 모드의 피부. 해당 외형이 없으면 null. */
+  /** 제로의 베타 모드 또는 엔젤릭버스터의 드레스업 모드에 적용한 피부. 해당 외형이 없으면 null */
   readonly additional_character_skin: SEASkinInfo | null;
 }
 
-// ─── GET /maplestorysea/v1/character/android-equipment ────────────────────────
+// GET /maplestorysea/v1/character/android-equipment
 
-/** Android cash item equipment info */
+/** 안드로이드가 장착한 캐시 장비 하나. */
 export interface SEAAndroidCashItem {
-  /** Cash item part name */
+  /** 캐시 장비 부위 이름 */
   readonly cash_item_equipment_part: string;
-  /** Cash item slot position */
+  /** 캐시 장비 슬롯 위치 */
   readonly cash_item_equipment_slot: string;
-  /** Cash item name */
+  /** 캐시 장비 이름 */
   readonly cash_item_name: string;
-  /** Cash item icon */
+  /** 캐시 장비 아이콘 이미지 URL */
   readonly cash_item_icon: string;
-  /** 캐시 장비 설명. 설명이 없으면 null. */
+  /** 캐시 장비 설명. 설명이 없으면 null */
   readonly cash_item_description: string | null;
-  /** Cash item options */
+  /** 캐시 장비 옵션 목록 */
   readonly cash_item_option: readonly SEACashItemOption[];
-  /** Cash item expiry date (SGT) */
+  /** 캐시 장비 유효 기간 (싱가포르 시간). 기간 제한이 없으면 null */
   readonly date_expire: string | null;
-  /** Cash item option expiry date (SGT) */
+  /** 캐시 장비 옵션 유효 기간 (싱가포르 시간, 분은 0). 기간 제한이 없으면 null */
   readonly date_option_expire: string | null;
-  /** 캐시 장비 라벨. 라벨이 없으면 null. */
+  /** 캐시 장비 라벨 (예: Special Label, Red Label). 라벨이 없으면 null */
   readonly cash_item_label: string | null;
-  /** Cash item coloring prism info (null = not applied) */
+  /** 적용한 컬러링 프리즘. 적용하지 않았으면 null */
   readonly cash_item_coloring_prism: SEACashItemColoringPrism | null;
-  /** 안드로이드 캐시 장비 착용 성별 제한. 제한이 없으면 null. */
+  /** 착용할 수 있는 안드로이드 성별. 제한이 없으면 null */
   readonly android_item_gender: string | null;
-  /** Freestyle Coupon application status ("0": not applied, "1": applied) */
+  /** 프리스타일 쿠폰 적용 여부 ("0": 미적용, "1": 적용) */
   readonly freestyle_flag: string;
 }
 
-/** Android preset info */
+/** 안드로이드 프리셋 하나. */
 export interface SEAAndroidPreset {
-  /** Android name */
+  /** 안드로이드 이름 */
   readonly android_name: string;
-  /** Android nickname */
+  /** 안드로이드 닉네임 */
   readonly android_nickname: string;
-  /** Android icon */
+  /** 안드로이드 아이콘 이미지 URL */
   readonly android_icon: string;
-  /** 프리셋 안드로이드 설명. 설명이 없으면 null. */
+  /** 안드로이드 아이템 설명. 설명이 없으면 null */
   readonly android_description: string | null;
-  /** Android gender */
+  /** 안드로이드 성별 */
   readonly android_gender: string;
-  /** Android grade */
+  /** 안드로이드 등급 */
   readonly android_grade: string;
-  /** 안드로이드 피부 정보. 값이 없으면 null. */
+  /** 안드로이드 피부. 값이 없으면 null */
   readonly android_skin: SEASkinInfo | null;
-  /** Android hair info */
+  /** 안드로이드 헤어 */
   readonly android_hair: SEAHairInfo;
-  /** Android face info */
+  /** 안드로이드 성형 */
   readonly android_face: SEAFaceInfo;
-  /** Whether the Android ear sensor clip is applied */
+  /** 안드로이드 이어센서 클립 적용 여부 (문자열) */
   readonly android_ear_sensor_clip_flag: string;
-  /** Whether the Android is non-humanoid */
+  /** 비인간형 안드로이드 여부 (문자열) */
   readonly android_non_humanoid_flag: string;
-  /** Whether the Android can use the general store */
+  /** 잡화상점 기능을 쓸 수 있는 안드로이드인지 여부 (문자열) */
   readonly android_shop_usable_flag: string;
 }
 
-/** 장착 안드로이드 — `client.maplestorySEA.character.getAndroidEquipment()` 의 응답. */
+/** 장착 안드로이드. `client.maplestorySEA.character.getAndroidEquipment()` 의 응답이다. */
 export interface SEACharacterAndroidEquipment {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Android name */
+  /** 안드로이드 이름. 안드로이드를 장착하지 않았으면 null */
   readonly android_name: string | null;
-  /** Android nickname */
+  /** 안드로이드 닉네임. 안드로이드를 장착하지 않았으면 null */
   readonly android_nickname: string | null;
-  /** Android icon */
+  /** 안드로이드 아이콘 이미지 URL. 안드로이드를 장착하지 않았으면 null */
   readonly android_icon: string | null;
-  /** Android item description */
+  /** 안드로이드 아이템 설명. 값이 없으면 null */
   readonly android_description: string | null;
-  /** Android hair info */
+  /** 안드로이드 헤어 */
   readonly android_hair: SEAHairInfo;
-  /** Android face info */
+  /** 안드로이드 성형 */
   readonly android_face: SEAFaceInfo;
-  /** 안드로이드 피부 정보. 값이 없으면 null. */
+  /** 안드로이드 피부. 값이 없으면 null */
   readonly android_skin: SEASkinInfo | null;
-  /** Android cash item equipment info */
+  /** 안드로이드가 장착한 캐시 장비 목록 */
   readonly android_cash_item_equipment: readonly SEAAndroidCashItem[];
-  /** Whether the Android ear sensor clip is applied */
+  /** 안드로이드 이어센서 클립 적용 여부 (문자열) */
   readonly android_ear_sensor_clip_flag: string;
-  /** Android gender */
+  /** 안드로이드 성별. 값이 없으면 null */
   readonly android_gender: string | null;
-  /** Android grade */
+  /** 안드로이드 등급. 값이 없으면 null */
   readonly android_grade: string | null;
-  /** 비인간형 안드로이드 여부. 값이 없으면 null. */
+  /** 비인간형 안드로이드 여부 (문자열). 값이 없으면 null */
   readonly android_non_humanoid_flag: string | null;
-  /** 안드로이드 잡화상점 이용 가능 여부. 값이 없으면 null. */
+  /** 잡화상점 기능을 쓸 수 있는 안드로이드인지 여부 (문자열). 값이 없으면 null */
   readonly android_shop_usable_flag: string | null;
-  /** Active equipment preset number */
+  /** 적용 중인 안드로이드 프리셋 번호 */
   readonly preset_no: number;
-  /** Android preset 1 info */
+  /** 안드로이드 프리셋 1번. 값이 없으면 null */
   readonly android_preset_1: SEAAndroidPreset | null;
-  /** Android preset 2 info */
+  /** 안드로이드 프리셋 2번. 값이 없으면 null */
   readonly android_preset_2: SEAAndroidPreset | null;
-  /** Android preset 3 info */
+  /** 안드로이드 프리셋 3번. 값이 없으면 null */
   readonly android_preset_3: SEAAndroidPreset | null;
 }
 
-// ─── GET /maplestorysea/v1/character/pet-equipment ────────────────────────────
+// GET /maplestorysea/v1/character/pet-equipment
 
-/** Pet item option */
+/** 펫 장비에 표시된 옵션 하나. */
 export interface SEAPetItemOption {
-  /** Option type */
+  /** 옵션 종류 */
   readonly option_type: string;
-  /** Option value */
+  /** 옵션 값 */
   readonly option_value: string;
 }
 
-/** Pet equipment info */
+/** 펫 장비 하나. */
 export interface SEAPetEquipmentInfo {
-  /** 펫 장비 이름. 펫 장비를 착용하지 않았으면 null. */
+  /** 펫 장비 이름. 펫 장비를 착용하지 않았으면 null */
   readonly item_name: string | null;
-  /** 펫 장비 아이콘. 펫 장비를 착용하지 않았으면 null. */
+  /** 펫 장비 아이콘 이미지 URL. 펫 장비를 착용하지 않았으면 null */
   readonly item_icon: string | null;
-  /** 펫 장비 설명. 펫 장비를 착용하지 않았으면 null. */
+  /** 펫 장비 설명. 펫 장비를 착용하지 않았으면 null */
   readonly item_description: string | null;
-  /** Displayed item options */
+  /** 펫 장비에 표시된 옵션 목록 */
   readonly item_option: readonly SEAPetItemOption[];
-  /** Number of upgrades */
+  /** 업그레이드 횟수 */
   readonly scroll_upgrade: number;
-  /** Number of upgrades available */
+  /** 업그레이드 가능 횟수 */
   readonly scroll_upgradable: number;
-  /** 펫 장비 외형 이름. 펫 장비를 착용하지 않았으면 null. */
+  /** 펫 장비 외형 이름. 펫 장비를 착용하지 않았으면 null */
   readonly item_shape: string | null;
-  /** 펫 장비 외형 아이콘. 펫 장비를 착용하지 않았으면 null. */
+  /** 펫 장비 외형 아이콘 이미지 URL. 펫 장비를 착용하지 않았으면 null */
   readonly item_shape_icon: string | null;
 }
 
-/** Pet auto buff skill info */
+/** 펫 버프 자동스킬. */
 export interface SEAPetAutoSkill {
-  /** 펫 자동 스킬 첫 번째 슬롯의 스킬 이름. 슬롯이 비어 있으면 null. */
+  /** 첫 번째 슬롯에 등록한 자동스킬 이름. 슬롯이 비어 있으면 null */
   readonly skill_1: string | null;
-  /** 펫 자동 스킬 첫 번째 슬롯의 스킬 아이콘. 슬롯이 비어 있으면 null. */
+  /** 첫 번째 슬롯에 등록한 자동스킬의 아이콘 이미지 URL. 슬롯이 비어 있으면 null */
   readonly skill_1_icon: string | null;
-  /** 펫 자동 스킬 두 번째 슬롯의 스킬 이름. 슬롯이 비어 있으면 null. */
+  /** 두 번째 슬롯에 등록한 자동스킬 이름. 슬롯이 비어 있으면 null */
   readonly skill_2: string | null;
-  /** 펫 자동 스킬 두 번째 슬롯의 스킬 아이콘. 슬롯이 비어 있으면 null. */
+  /** 두 번째 슬롯에 등록한 자동스킬의 아이콘 이미지 URL. 슬롯이 비어 있으면 null */
   readonly skill_2_icon: string | null;
 }
 
-/** 장착 펫과 펫 장비·펫 스킬 — `client.maplestorySEA.character.getPetEquipment()` 의 응답. */
+/** 장착 펫과 펫 장비, 펫 스킬. `client.maplestorySEA.character.getPetEquipment()` 의 응답이다. */
 export interface SEACharacterPetEquipment {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Name of pet 1 */
+  /** 1번 펫 이름. 펫이 없으면 null */
   readonly pet_1_name: string | null;
-  /** Nickname of pet 1 */
+  /** 1번 펫 닉네임. 펫이 없으면 null */
   readonly pet_1_nickname: string | null;
-  /** Icon of pet 1 */
+  /** 1번 펫 아이콘 이미지 URL. 펫이 없으면 null */
   readonly pet_1_icon: string | null;
-  /** Description of pet 1 */
+  /** 1번 펫 설명. 펫이 없으면 null */
   readonly pet_1_description: string | null;
-  /** Equipment info for pet 1 */
+  /** 1번 펫의 펫 장비. 값이 없으면 null */
   readonly pet_1_equipment: SEAPetEquipmentInfo | null;
-  /** Auto buff skill info for pet 1 */
+  /** 1번 펫의 버프 자동스킬. 값이 없으면 null */
   readonly pet_1_auto_skill: SEAPetAutoSkill | null;
-  /** Wonder pet type of pet 1 */
+  /** 1번 펫의 원더 펫 종류. 값이 없으면 null */
   readonly pet_1_pet_type: string | null;
-  /** Skills possessed by pet 1 */
+  /** 1번 펫이 가진 펫 스킬 목록. 값이 없으면 null */
   readonly pet_1_skill: readonly string[] | null;
-  /** Pet 1 magic time expiry (SGT) */
+  /** 1번 펫의 마법의 시간 (싱가포르 시간, 분은 0). 값이 없으면 null */
   readonly pet_1_date_expire: string | null;
-  /** Appearance of pet 1 */
+  /** 1번 펫의 외형. 값이 없으면 null */
   readonly pet_1_appearance: string | null;
-  /** Appearance icon of pet 1 */
+  /** 1번 펫 외형의 아이콘 이미지 URL. 값이 없으면 null */
   readonly pet_1_appearance_icon: string | null;
-  /** Name of pet 2 */
+  /** 2번 펫 이름. 펫이 없으면 null */
   readonly pet_2_name: string | null;
-  /** Nickname of pet 2 */
+  /** 2번 펫 닉네임. 펫이 없으면 null */
   readonly pet_2_nickname: string | null;
-  /** Icon of pet 2 */
+  /** 2번 펫 아이콘 이미지 URL. 펫이 없으면 null */
   readonly pet_2_icon: string | null;
-  /** Description of pet 2 */
+  /** 2번 펫 설명. 펫이 없으면 null */
   readonly pet_2_description: string | null;
-  /** Equipment info for pet 2 */
+  /** 2번 펫의 펫 장비. 값이 없으면 null */
   readonly pet_2_equipment: SEAPetEquipmentInfo | null;
-  /** Auto buff skill info for pet 2 */
+  /** 2번 펫의 버프 자동스킬. 값이 없으면 null */
   readonly pet_2_auto_skill: SEAPetAutoSkill | null;
-  /** Wonder pet type of pet 2 */
+  /** 2번 펫의 원더 펫 종류. 값이 없으면 null */
   readonly pet_2_pet_type: string | null;
-  /** Skills possessed by pet 2 */
+  /** 2번 펫이 가진 펫 스킬 목록. 값이 없으면 null */
   readonly pet_2_skill: readonly string[] | null;
-  /** Pet 2 magic time expiry (SGT) */
+  /** 2번 펫의 마법의 시간 (싱가포르 시간, 분은 0). 값이 없으면 null */
   readonly pet_2_date_expire: string | null;
-  /** Appearance of pet 2 */
+  /** 2번 펫의 외형. 값이 없으면 null */
   readonly pet_2_appearance: string | null;
-  /** Appearance icon of pet 2 */
+  /** 2번 펫 외형의 아이콘 이미지 URL. 값이 없으면 null */
   readonly pet_2_appearance_icon: string | null;
-  /** Name of pet 3 */
+  /** 3번 펫 이름. 펫이 없으면 null */
   readonly pet_3_name: string | null;
-  /** Nickname of pet 3 */
+  /** 3번 펫 닉네임. 펫이 없으면 null */
   readonly pet_3_nickname: string | null;
-  /** Icon of pet 3 */
+  /** 3번 펫 아이콘 이미지 URL. 펫이 없으면 null */
   readonly pet_3_icon: string | null;
-  /** Description of pet 3 */
+  /** 3번 펫 설명. 펫이 없으면 null */
   readonly pet_3_description: string | null;
-  /** Equipment info for pet 3 */
+  /** 3번 펫의 펫 장비. 값이 없으면 null */
   readonly pet_3_equipment: SEAPetEquipmentInfo | null;
-  /** Auto buff skill info for pet 3 */
+  /** 3번 펫의 버프 자동스킬. 값이 없으면 null */
   readonly pet_3_auto_skill: SEAPetAutoSkill | null;
-  /** Wonder pet type of pet 3 */
+  /** 3번 펫의 원더 펫 종류. 값이 없으면 null */
   readonly pet_3_pet_type: string | null;
-  /** Skills possessed by pet 3 */
+  /** 3번 펫이 가진 펫 스킬 목록. 값이 없으면 null */
   readonly pet_3_skill: readonly string[] | null;
-  /** Pet 3 magic time expiry (SGT) */
+  /** 3번 펫의 마법의 시간 (싱가포르 시간, 분은 0). 값이 없으면 null */
   readonly pet_3_date_expire: string | null;
-  /** Appearance of pet 3 */
+  /** 3번 펫의 외형. 값이 없으면 null */
   readonly pet_3_appearance: string | null;
-  /** Appearance icon of pet 3 */
+  /** 3번 펫 외형의 아이콘 이미지 URL. 값이 없으면 null */
   readonly pet_3_appearance_icon: string | null;
 }
 
-// ─── GET /maplestorysea/v1/character/skill ────────────────────────────────────
+// GET /maplestorysea/v1/character/skill
 
 /**
  * 스킬을 조회할 전직 차수 또는 하이퍼 스킬 종류.
  *
  * - `'0'`: 0차 스킬과 제로 공용 스킬
- * - `'1'`, `'1.5'`, `'2'`, `'2.5'`, `'3'`: 해당 차수 스킬
+ * - `'1'`, `'1.5'`, `'2'`, `'2.5'`, `'3'`: 해당 차수의 스킬
  * - `'4'`: 4차 스킬과 제로 알파/베타 스킬
- * - `'hyperpassive'`, `'hyperactive'`: 하이퍼 패시브, 하이퍼 액티브 스킬
- * - `'5'`, `'6'`: 5차, 6차 스킬
+ * - `'hyperpassive'`, `'hyperactive'`: 하이퍼 패시브 스킬, 하이퍼 액티브 스킬
+ * - `'5'`, `'6'`: 5차 스킬, 6차 스킬
  */
 export type SEASkillGrade =
   | '0'
@@ -951,217 +1004,214 @@ export type SEASkillGrade =
   | '5'
   | '6';
 
-/** Skill request parameters */
+/** 스킬 조회에 넣는 값. `client.maplestorySEA.character.getSkill()` 의 요청이다. */
 export interface SEASkillRequest extends OcidDateRequest {
-  /**
-   * 전직 차수 ("0", "1", "1.5", "2", "2.5", "3", "4", "5", "6") 또는 하이퍼 스킬 ("hyperpassive", "hyperactive").
-   * 값마다의 뜻은 {@link SEASkillGrade} 에 있다.
-   */
+  /** 전직 차수 또는 하이퍼 스킬 종류. 값마다의 뜻은 {@link SEASkillGrade} 에 있다 */
   readonly character_skill_grade: SEASkillGrade | (string & {});
 }
 
-/** Skill info element */
+/** 스킬 하나. */
 export interface SEASkillInfo {
-  /** Skill name */
+  /** 스킬 이름 */
   readonly skill_name: string;
-  /** Skill description */
+  /** 스킬 설명 */
   readonly skill_description: string;
-  /** Skill level */
+  /** 스킬 레벨 */
   readonly skill_level: number;
-  /** Effect description by skill level */
+  /** 현재 레벨의 스킬 효과 */
   readonly skill_effect: string;
-  /** 다음 레벨 스킬 효과. 다음 레벨 효과가 없으면 null. */
+  /** 다음 레벨의 스킬 효과. 다음 레벨 효과가 없으면 null */
   readonly skill_effect_next: string | null;
-  /** Skill icon */
+  /** 스킬 아이콘 이미지 URL */
   readonly skill_icon: string;
 }
 
-/** 전직 차수별 스킬 — `client.maplestorySEA.character.getSkill()` 의 응답. */
+/** 전직 차수별 스킬. `client.maplestorySEA.character.getSkill()` 의 응답이다. */
 export interface SEACharacterSkill {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Character job */
+  /** 캐릭터 직업 */
   readonly character_class: string;
-  /** 스킬의 전직 차수. 값이 없으면 null. */
+  /** 스킬의 전직 차수. 값이 없으면 null */
   readonly character_skill_grade: string | null;
-  /** Skill information */
+  /** 스킬 목록 */
   readonly character_skill: readonly SEASkillInfo[];
 }
 
-// ─── GET /maplestorysea/v1/character/link-skill ───────────────────────────────
+// GET /maplestorysea/v1/character/link-skill
 
-/** Link Skill info element (with skill_effect_next) */
+/** 장착 중인 링크 스킬 하나. */
 export interface SEALinkSkillInfo {
-  /** Skill name */
+  /** 스킬 이름 */
   readonly skill_name: string;
-  /** Skill description */
+  /** 스킬 설명 */
   readonly skill_description: string;
-  /** Skill level */
+  /** 스킬 레벨 */
   readonly skill_level: number;
-  /** Skill effect */
+  /** 현재 레벨의 스킬 효과 */
   readonly skill_effect: string;
-  /** 다음 레벨 스킬 효과. 다음 레벨 효과가 없으면 null. */
+  /** 다음 레벨의 스킬 효과. 다음 레벨 효과가 없으면 null */
   readonly skill_effect_next: string | null;
-  /** Skill icon */
+  /** 스킬 아이콘 이미지 URL */
   readonly skill_icon: string;
 }
 
-/** Link Skill preset info element (no skill_effect_next) */
+/** 프리셋에 등록한 링크 스킬 또는 내 링크 스킬 하나. 다음 레벨 효과는 오지 않는다. */
 export interface SEALinkSkillPresetInfo {
-  /** Skill name */
+  /** 스킬 이름 */
   readonly skill_name: string;
-  /** Skill description */
+  /** 스킬 설명 */
   readonly skill_description: string;
-  /** Skill level */
+  /** 스킬 레벨 */
   readonly skill_level: number;
-  /** Skill effect */
+  /** 현재 레벨의 스킬 효과 */
   readonly skill_effect: string;
-  /** Skill icon */
+  /** 스킬 아이콘 이미지 URL */
   readonly skill_icon: string;
 }
 
-/** 링크 스킬 — `client.maplestorySEA.character.getLinkSkill()` 의 응답. */
+/** 링크 스킬. `client.maplestorySEA.character.getLinkSkill()` 의 응답이다. */
 export interface SEACharacterLinkSkill {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** 링크 스킬 정보에 기록된 캐릭터 직업. 값이 없으면 null. */
+  /** 캐릭터 직업. 값이 없으면 null */
   readonly character_class: string | null;
-  /** Link Skill information */
+  /** 장착 중인 링크 스킬 목록 */
   readonly character_link_skill: readonly SEALinkSkillInfo[];
-  /** Link Skill preset 1 */
+  /** 링크 스킬 프리셋 1번의 스킬 목록 */
   readonly character_link_skill_preset_1: readonly SEALinkSkillPresetInfo[];
-  /** Link Skill preset 2 */
+  /** 링크 스킬 프리셋 2번의 스킬 목록 */
   readonly character_link_skill_preset_2: readonly SEALinkSkillPresetInfo[];
-  /** Link Skill preset 3 */
+  /** 링크 스킬 프리셋 3번의 스킬 목록 */
   readonly character_link_skill_preset_3: readonly SEALinkSkillPresetInfo[];
-  /** My Link Skill information */
+  /** 내 링크 스킬. 값이 없으면 null */
   readonly character_owned_link_skill: SEALinkSkillPresetInfo | null;
-  /** My Link Skill preset 1 */
+  /** 프리셋 1번의 내 링크 스킬. 값이 없으면 null */
   readonly character_owned_link_skill_preset_1: SEALinkSkillPresetInfo | null;
-  /** My Link Skill preset 2 */
+  /** 프리셋 2번의 내 링크 스킬. 값이 없으면 null */
   readonly character_owned_link_skill_preset_2: SEALinkSkillPresetInfo | null;
-  /** My Link Skill preset 3 */
+  /** 프리셋 3번의 내 링크 스킬. 값이 없으면 null */
   readonly character_owned_link_skill_preset_3: SEALinkSkillPresetInfo | null;
 }
 
-// ─── GET /maplestorysea/v1/character/vmatrix ──────────────────────────────────
+// GET /maplestorysea/v1/character/vmatrix
 
-/** V Matrix Node info element */
+/** V매트릭스 슬롯 하나와 거기에 장착한 V코어(Node). */
 export interface SEAVCoreInfo {
-  /** Slot index */
+  /** 슬롯 인덱스 (문자열로 오는 숫자) */
   readonly slot_id: string;
-  /** Slot level */
+  /** 슬롯 레벨 */
   readonly slot_level: number;
-  /** V코어 이름. 슬롯에 코어가 없으면 null. */
+  /** V코어 이름. 슬롯에 코어가 없으면 null */
   readonly v_core_name: string | null;
-  /** V코어 종류. 슬롯에 코어가 없으면 null. */
+  /** V코어 종류. 슬롯에 코어가 없으면 null */
   readonly v_core_type: string | null;
-  /** Node level */
+  /** V코어 레벨 */
   readonly v_core_level: number;
-  /** 코어의 첫 번째 스킬 이름. 해당 스킬이 없으면 null. */
+  /** V코어에 해당하는 스킬 이름. 스킬이 없으면 null */
   readonly v_core_skill_1: string | null;
-  /** 코어의 두 번째 스킬 이름. 해당 스킬이 없으면 null. */
+  /** 강화 코어의 두 번째 스킬 이름. 스킬이 없으면 null */
   readonly v_core_skill_2: string | null;
-  /** 코어의 세 번째 스킬 이름. 해당 스킬이 없으면 null. */
+  /** 강화 코어의 세 번째 스킬 이름. 스킬이 없으면 null */
   readonly v_core_skill_3: string | null;
 }
 
-/** V매트릭스(5차) — `client.maplestorySEA.character.getVMatrix()` 의 응답. */
+/** V매트릭스(5차). `client.maplestorySEA.character.getVMatrix()` 의 응답이다. */
 export interface SEACharacterVMatrix {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** V매트릭스에 기록된 캐릭터 직업. 값이 없으면 null. */
+  /** 캐릭터 직업. 값이 없으면 null */
   readonly character_class: string | null;
-  /** V Matrix Node information */
+  /** V매트릭스 슬롯과 V코어 목록 */
   readonly character_v_core_equipment: readonly SEAVCoreInfo[];
-  /** 남은 V매트릭스 슬롯 강화 포인트. 값이 없으면 null. */
+  /** 남은 매트릭스 강화 포인트. 값이 없으면 null */
   readonly character_v_matrix_remain_slot_upgrade_point: number | null;
 }
 
-// ─── GET /maplestorysea/v1/character/hexamatrix ───────────────────────────────
+// GET /maplestorysea/v1/character/hexamatrix
 
-/** HEXA linked skill */
+/** HEXA 코어에 연결된 스킬 하나. */
 export interface SEAHexaLinkedSkill {
-  /** HEXA Skill name */
+  /** 연결된 HEXA 스킬 이름. 필드 이름은 id지만 스킬 이름이 온다 */
   readonly hexa_skill_id: string;
 }
 
-/** HEXA Node info element */
+/** HEXA 코어(HEXA Node) 하나. */
 export interface SEAHexaCoreInfo {
-  /** Node name */
+  /** HEXA 코어 이름 */
   readonly hexa_core_name: string;
-  /** Node level */
+  /** HEXA 코어 레벨 */
   readonly hexa_core_level: number;
-  /** Node type */
+  /** HEXA 코어 종류 */
   readonly hexa_core_type: string;
-  /** Linked skills */
+  /** 연결된 스킬 목록 */
   readonly linked_skill: readonly SEAHexaLinkedSkill[];
 }
 
-/** HEXA 매트릭스(6차)의 HEXA 코어 — `client.maplestorySEA.character.getHexaMatrix()` 의 응답. */
+/** HEXA 매트릭스(6차)의 HEXA 코어. `client.maplestorySEA.character.getHexaMatrix()` 의 응답이다. */
 export interface SEACharacterHexaMatrix {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** 장착한 HEXA 코어 정보. HEXA 매트릭스 정보가 없으면 null. */
+  /** 장착한 HEXA 코어 목록. HEXA 매트릭스 정보가 없으면 null */
   readonly character_hexa_core_equipment: readonly SEAHexaCoreInfo[] | null;
 }
 
-// ─── GET /maplestorysea/v1/character/hexamatrix-stat ──────────────────────────
+// GET /maplestorysea/v1/character/hexamatrix-stat
 
-/** HEXA Stat core info element */
+/** HEXA 스탯 코어 하나. */
 export interface SEAHexaStatCoreInfo {
-  /** Slot index */
+  /** 슬롯 인덱스 (문자열로 오는 숫자) */
   readonly slot_id: string;
-  /** HEXA 스탯 코어의 메인 스탯 이름. 선택한 스탯이 없으면 null. */
+  /** 메인 스탯 이름. 선택한 스탯이 없으면 null */
   readonly main_stat_name: string | null;
-  /** HEXA 스탯 코어의 첫 번째 추가 스탯 이름. 선택한 스탯이 없으면 null. */
+  /** 첫 번째 서브 스탯 이름. 선택한 스탯이 없으면 null */
   readonly sub_stat_name_1: string | null;
-  /** HEXA 스탯 코어의 두 번째 추가 스탯 이름. 선택한 스탯이 없으면 null. */
+  /** 두 번째 서브 스탯 이름. 선택한 스탯이 없으면 null */
   readonly sub_stat_name_2: string | null;
-  /** Main Stat level */
+  /** 메인 스탯 레벨 */
   readonly main_stat_level: number;
-  /** First sub stat level */
+  /** 첫 번째 서브 스탯 레벨 */
   readonly sub_stat_level_1: number;
-  /** Second sub stat level */
+  /** 두 번째 서브 스탯 레벨 */
   readonly sub_stat_level_2: number;
-  /** Stat core level */
+  /** HEXA 스탯 코어 등급 */
   readonly stat_grade: number;
 }
 
-/** HEXA 스탯 — `client.maplestorySEA.character.getHexaMatrixStat()` 의 응답. */
+/** HEXA 스탯. `client.maplestorySEA.character.getHexaMatrixStat()` 의 응답이다. */
 export interface SEACharacterHexaMatrixStat {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** HEXA 스탯에 기록된 캐릭터 직업. 값이 없으면 null. */
+  /** 캐릭터 직업. 값이 없으면 null */
   readonly character_class: string | null;
-  /** HEXA Stat Node I information */
+  /** HEXA 스탯 코어 I */
   readonly character_hexa_stat_core: readonly SEAHexaStatCoreInfo[];
-  /** HEXA 스탯 코어 II 정보. 값이 없으면 null. */
+  /** HEXA 스탯 코어 II. 값이 없으면 null */
   readonly character_hexa_stat_core_2: readonly SEAHexaStatCoreInfo[] | null;
-  /** HEXA 스탯 코어 III 정보. 값이 없으면 null. */
+  /** HEXA 스탯 코어 III. 값이 없으면 null */
   readonly character_hexa_stat_core_3: readonly SEAHexaStatCoreInfo[] | null;
-  /** Preset HEXA Stat Node I information */
+  /** 프리셋의 HEXA 스탯 코어 I */
   readonly preset_hexa_stat_core: readonly SEAHexaStatCoreInfo[];
-  /** 프리셋의 HEXA 스탯 코어 II 정보. 값이 없으면 null. */
+  /** 프리셋의 HEXA 스탯 코어 II. 값이 없으면 null */
   readonly preset_hexa_stat_core_2: readonly SEAHexaStatCoreInfo[] | null;
-  /** 프리셋의 HEXA 스탯 코어 III 정보. 값이 없으면 null. */
+  /** 프리셋의 HEXA 스탯 코어 III. 값이 없으면 null */
   readonly preset_hexa_stat_core_3: readonly SEAHexaStatCoreInfo[] | null;
 }
 
-// ─── GET /maplestorysea/v1/character/dojang ───────────────────────────────────
+// GET /maplestorysea/v1/character/dojang
 
-/** 무릉도장 최고 기록 — `client.maplestorySEA.character.getDojang()` 의 응답. */
+/** 무릉도장 최고 기록. `client.maplestorySEA.character.getDojang()` 의 응답이다. */
 export interface SEACharacterDojang {
-  /** 조회 기준일(싱가포르 시간). 일별 데이터는 0시 0분 기준. 최신 데이터 조회 시 null일 수 있다. */
+  /** 조회 기준일 (싱가포르 시간). 일별 데이터라 시와 분은 0이고, 날짜를 생략한 최신 조회에서는 null일 수 있다 */
   readonly date: string | null;
-  /** Character job */
+  /** 캐릭터 직업 */
   readonly character_class: string;
-  /** World name */
+  /** 월드 이름 */
   readonly world_name: string;
-  /** Highest floor record in Mu Lung Garden */
+  /** 무릉도장 최고 기록 층수 */
   readonly dojang_best_floor: number;
-  /** Achievement date of the highest record (SGT) */
+  /** 무릉도장 최고 기록을 세운 날짜 (싱가포르 시간). 기록이 없으면 null */
   readonly date_dojang_record: string | null;
-  /** Time taken to clear the highest floor (in seconds) */
+  /** 최고 기록 층을 클리어하는 데 걸린 시간 (초) */
   readonly dojang_best_time: number;
 }

@@ -72,7 +72,7 @@ function datedOcidHandler(
   });
 }
 
-/** date 를 생략한 최신 조회도 받는다. 최신 데이터의 기준일은 null 로 돌려준다 */
+/** date를 생략한 최신 조회도 받는다. 이때 응답의 기준일(date)은 null로 돌려준다. */
 function latestOrDatedHandler(
   path: string,
   identifier: { readonly name: string; readonly value: string },
@@ -121,7 +121,7 @@ export const mapleStorySEAHandlers = [
     date: SEA_UNION_CHAMPION_DATE,
   }),
 
-  // OCID
+  // 식별자(ocid)
   http.get(`${BASE}/id`, ({ request }) => {
     const authError = checkApiKey(request);
     if (authError) return authError;
@@ -136,7 +136,7 @@ export const mapleStorySEAHandlers = [
     return HttpResponse.json(seaOcidFixture);
   }),
 
-  // Character Basic
+  // 캐릭터 기본 정보
   http.get(`${BASE}/character/basic`, ({ request }) => {
     const authError = checkApiKey(request);
     if (authError) return authError;
@@ -151,10 +151,10 @@ export const mapleStorySEAHandlers = [
     return HttpResponse.json(seaCharacterBasicFixture);
   }),
 
-  // Union
+  // 유니온
   latestOrDatedHandler('user/union', { name: 'ocid', value: seaOcidFixture.ocid }, seaUnionFixture),
 
-  // Guild ID
+  // 길드 식별자(oguild_id)
   http.get(`${BASE}/guild/id`, ({ request }) => {
     const authError = checkApiKey(request);
     if (authError) return authError;
@@ -170,7 +170,7 @@ export const mapleStorySEAHandlers = [
     return HttpResponse.json(seaGuildIdFixture);
   }),
 
-  // Guild Basic
+  // 길드 기본 정보
   latestOrDatedHandler(
     'guild/basic',
     { name: 'oguild_id', value: seaGuildIdFixture.oguild_id },

@@ -15,7 +15,7 @@ import { REPO_ROOT } from './lib/specs-portal.js';
 const { values } = parseArgs({ options: { summary: { type: 'boolean', default: false } } });
 
 const CODE = /\.(?:ts|mts|cts|js|mjs|cjs|yml|yaml)$/u;
-const TEXT = /\.(?:md|txt|json)$/u;
+const TEXT = /(?:\.(?:md|txt|json)|\.env\.example)$/u;
 // 포털 원문은 넥슨이 쓴 글이라 검사하지 않는다.
 const SKIP = /^specs\/openapi\//u;
 

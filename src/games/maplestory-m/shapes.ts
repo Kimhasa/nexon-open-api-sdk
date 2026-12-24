@@ -29,13 +29,12 @@ import type { MLevelRanking } from './ranking/types.js';
 import type { MUnion, MUnionRaider, MUnionStat } from './union/types.js';
 
 /**
- * 메이플스토리M 응답 shape descriptors.
+ * 메이플스토리M 응답의 최상위 키와 타입.
  *
- * 각 엔드포인트의 top-level 키와 타입을 정의합니다.
- * `responseValidation: true` 시 런타임에서 응답 shape drift를 감지하는 데 사용됩니다.
+ * `responseValidation: true` 를 켜면 실제 응답이 이 모양과 다를 때 경고한다.
  */
 
-// ─── User / ID ──────────────────────────────────────────────────────────────
+// 캐릭터 식별자
 
 export const M_OCID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -43,7 +42,7 @@ export const M_OCID_SHAPE: ShapeDescriptor = {
   },
 };
 
-// ─── Character ──────────────────────────────────────────────────────────────
+// 캐릭터 정보
 
 export const M_CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -155,7 +154,7 @@ export const M_CHARACTER_PET_EQUIPMENT_SHAPE: ShapeDescriptor = {
     pet_1_pet_type: 'any',
     pet_1_date_expire: 'any',
     pet_1_icon: 'any',
-    // 2026-12-03 포털 스펙에 추가된 필드다. 실 API로 확인하기 전이라 없어도 불일치로 보지 않는다
+    // 2026-12-03에 포털 스펙에 추가된 필드다. 실제 응답으로 확인하기 전이라 없어도 불일치로 보지 않는다
     pet_1_world_share: 'optional',
     pet_2_name: 'any',
     pet_2_pet_type: 'any',
@@ -204,7 +203,7 @@ export const M_CHARACTER_HEXAMATRIX_STAT_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<MCharacterHexaMatrixStat>,
 };
 
-// Union
+// 유니온
 export const M_UNION_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     union_level: 'number',
@@ -220,7 +219,7 @@ export const M_UNION_RAIDER_SHAPE: ShapeDescriptor = {
   >,
   deprecatedKeys: {
     use_preset_no:
-      '유니온 공격대 응답의 use_preset_no는 현재 포털 스펙에서 제거되었습니다. 스탯 프리셋은 union.getStat()으로 조회하세요.',
+      '유니온 공격대 응답의 use_preset_no는 현재 포털 스펙에서 제거되었습니다. 스탯 프리셋은 union.getStat()으로 조회해 주세요.',
     use_union_occupied_option:
       '유니온 공격대 응답의 use_union_occupied_option은 현재 포털 스펙에서 제거되었습니다.',
     battle_map: '유니온 공격대 응답의 battle_map은 현재 포털 스펙에서 제거되었습니다.',
@@ -234,7 +233,7 @@ export const M_UNION_STAT_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<MUnionStat>,
 };
 
-// Guild
+// 길드
 export const M_GUILD_ID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     oguild_id: 'string',
@@ -258,12 +257,12 @@ export const M_GUILD_BASIC_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<MGuildBasic>,
 };
 
-// Ranking
+// 랭킹
 export const M_RANKING_SHAPE: ShapeDescriptor = {
   expectedKeys: { ranking: 'array' } satisfies ExpectedKeysOf<MLevelRanking>,
 };
 
-// Notice
+// 공지
 export const M_NOTICE_LIST_SHAPE: ShapeDescriptor = {
   expectedKeys: { notice: 'array' } satisfies ExpectedKeysOf<MNoticeList>,
 };

@@ -1,7 +1,7 @@
 /**
- * 서든어택 실제 API 키로 SDK를 검증합니다.
+ * 서든어택의 실제 API를 불러 SDK를 검증한다.
  * .env에 NEXON_SUDDEN_ATTACK_API_KEY와 SUDDEN_ATTACK_USER_NAME을 설정하고
- * `yarn tsx scripts/test-sudden-attack.ts`를 실행하세요.
+ * `yarn test:sudden-attack`을 실행한다.
  */
 import 'dotenv/config';
 import { strict as assert } from 'node:assert';
@@ -11,7 +11,7 @@ import type { SuddenAttackMatchMode, SuddenAttackOuid } from '../src/index.js';
 const apiKey = process.env['NEXON_SUDDEN_ATTACK_API_KEY'];
 const userName = process.env['SUDDEN_ATTACK_USER_NAME'];
 if (!apiKey || !userName) {
-  console.error('.env에 NEXON_SUDDEN_ATTACK_API_KEY와 SUDDEN_ATTACK_USER_NAME을 설정하세요.');
+  console.error('.env에 NEXON_SUDDEN_ATTACK_API_KEY와 SUDDEN_ATTACK_USER_NAME을 설정해 주세요.');
   process.exit(1);
 }
 
@@ -67,7 +67,7 @@ if (ouid) {
   await test('match.getDetail', async () => {
     assert.ok(
       matchId,
-      '매치가 없습니다. 최근 기록이 있는 닉네임과 SUDDEN_ATTACK_MATCH_MODE를 설정하세요.',
+      '매치가 없습니다. 최근 기록이 있는 닉네임과 SUDDEN_ATTACK_MATCH_MODE를 설정해 주세요.',
     );
     const result = await suddenAttack.match.getDetail(matchId);
     assert.equal(result.match_id, matchId);

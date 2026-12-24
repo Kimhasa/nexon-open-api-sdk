@@ -4,7 +4,7 @@ import type {
   BaramYeonCharacterTitleEquipment,
 } from '../../../src/games/baram-yeon/character/types.js';
 
-// 포털 스펙(specs/openapi/baramy/7.yaml) 스키마와 example 로 합성한 값. 실 캐릭터 데이터가 아니다.
+// 포털 스펙(specs/openapi/baramy/7.yaml) 스키마와 example로 합성한 값이다. 실제 캐릭터 데이터가 아니다.
 
 export const baramYeonOcidFixture = {
   ocid: 'test-baram-yeon-ocid-0001',
@@ -25,7 +25,7 @@ export const baramYeonCharacterBasicFixture: BaramYeonCharacterBasic = {
 export const baramYeonCharacterTitleFixture: BaramYeonCharacterTitle = {
   title: [
     { title_type_name: '업적', title_name: '테스트 칭호' },
-    // 2022-03-18 이전에 획득한 칭호를 가정 (타입 미제공)
+    // 2022-03-18 이전에 얻어 타입이 제공되지 않는 칭호
     { title_type_name: null, title_name: '테스트 옛 칭호' },
   ],
 };

@@ -1,5 +1,5 @@
 /**
- * 바람의나라 실제 API 키로 SDK를 검증하는 스크립트.
+ * 바람의나라의 실제 API를 불러 SDK를 검증한다.
  *
  * 사용법:
  *   1. .env 파일에 NEXON_BARAM_API_KEY, BARAM_CHARACTER 설정 (BARAM_SERVER 생략 시 '연')
@@ -13,7 +13,7 @@ const apiKey = process.env['NEXON_BARAM_API_KEY'];
 const characterName = process.env['BARAM_CHARACTER'];
 const serverName = process.env['BARAM_SERVER'] ?? '연';
 if (!apiKey || !characterName) {
-  console.error('❌ .env 파일에 NEXON_BARAM_API_KEY, BARAM_CHARACTER 를 설정해주세요.');
+  console.error('❌ .env 파일에 NEXON_BARAM_API_KEY, BARAM_CHARACTER를 설정해 주세요.');
   process.exit(1);
 }
 
@@ -33,18 +33,18 @@ async function test(name: string, fn: () => Promise<void>): Promise<void> {
   }
 }
 
-// ─── 1. OCID ─────────────────────────────────────────────────────────────────
+// 식별자(ocid)
 console.log('\n📋 OCID');
 
 let ocid: BaramOCID | undefined;
 
 await test('getOcid', async () => {
   ocid = await client.baram.getOcid(characterName, serverName);
-  if (!ocid) throw new Error('ocid가 비어있음');
+  if (!ocid) throw new Error('ocid가 비어 있음');
   console.log(`    ocid: ${maskIdentifier(ocid)}`);
 });
 
-// ─── 2. Character ────────────────────────────────────────────────────────────
+// 캐릭터
 if (ocid) {
   const target = ocid;
   console.log('\n📋 Character API');
@@ -57,22 +57,22 @@ if (ocid) {
 
   await test('character.getTitle', async () => {
     const r = await client.baram.character.getTitle({ ocid: target });
-    if (!Array.isArray(r.title)) throw new Error('title 이 배열이 아님');
+    if (!Array.isArray(r.title)) throw new Error('title이 배열이 아님');
   });
 
   await test('character.getTitleEquipment', async () => {
     const r = await client.baram.character.getTitleEquipment({ ocid: target });
-    if (!Array.isArray(r.title_equipment)) throw new Error('title_equipment 가 배열이 아님');
+    if (!Array.isArray(r.title_equipment)) throw new Error('title_equipment가 배열이 아님');
   });
 
   await test('character.getItemEquipment', async () => {
     const r = await client.baram.character.getItemEquipment({ ocid: target });
-    if (!Array.isArray(r.item_equipment)) throw new Error('item_equipment 가 배열이 아님');
+    if (!Array.isArray(r.item_equipment)) throw new Error('item_equipment가 배열이 아님');
   });
 
   await test('character.getStat', async () => {
     const r = await client.baram.character.getStat({ ocid: target });
-    if (!Array.isArray(r.stat)) throw new Error('stat 이 배열이 아님');
+    if (!Array.isArray(r.stat)) throw new Error('stat이 배열이 아님');
   });
 
   await test('character.getGuild', async () => {
@@ -82,9 +82,9 @@ if (ocid) {
   });
 }
 
-// ─── Summary ─────────────────────────────────────────────────────────────────
-console.log(`\n${'═'.repeat(60)}`);
+// 결과
+console.log(`\n${'='.repeat(60)}`);
 console.log(`  Baram E2E: ${passed} passed, ${failed} failed (total ${passed + failed})`);
-console.log(`${'═'.repeat(60)}\n`);
+console.log(`${'='.repeat(60)}\n`);
 
 process.exit(failed > 0 ? 1 : 0);

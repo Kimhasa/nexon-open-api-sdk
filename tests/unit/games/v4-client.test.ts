@@ -52,7 +52,7 @@ describe('V4Client', () => {
 
   afterEach(() => {
     server.events.removeListener('request:start', onRequest);
-    // fixture(스펙 합성)가 shapes.ts 와 어긋나면 여기서 잡힌다
+    // 스펙으로 합성한 fixture 가 shapes.ts 와 어긋나면 여기서 드러난다
     expect(shapeMismatches).toEqual([]);
   });
 
@@ -65,7 +65,7 @@ describe('V4Client', () => {
   });
 
   describe('getOcid', () => {
-    it('GET /v4/v1/id?character_name — ocid를 반환한다', async () => {
+    it('GET /v4/v1/id?character_name: ocid를 반환한다', async () => {
       const ocid = await createClient().getOcid('테스트브이포');
 
       expect(ocid).toBe(v4OcidFixture.ocid);
@@ -84,14 +84,14 @@ describe('V4Client', () => {
   });
 
   describe('character', () => {
-    it('getBasic — GET /v4/v1/character/basic?ocid', async () => {
+    it('getBasic: GET /v4/v1/character/basic?ocid', async () => {
       const result = await createClient().character.getBasic({ ocid: TEST_OCID });
 
       expect(result).toEqual(v4CharacterBasicFixture);
       expectRequest('/v4/v1/character/basic', { ocid: TEST_OCID });
     });
 
-    it('getHonor — GET /v4/v1/character/honor?ocid', async () => {
+    it('getHonor: GET /v4/v1/character/honor?ocid', async () => {
       const result = await createClient().character.getHonor({ ocid: TEST_OCID });
 
       expect(result).toEqual(v4CharacterHonorFixture);
@@ -99,7 +99,7 @@ describe('V4Client', () => {
       expectRequest('/v4/v1/character/honor', { ocid: TEST_OCID });
     });
 
-    it('getHonorEquipment — GET /v4/v1/character/honor-equipment?ocid', async () => {
+    it('getHonorEquipment: GET /v4/v1/character/honor-equipment?ocid', async () => {
       const result = await createClient().character.getHonorEquipment({ ocid: TEST_OCID });
 
       expect(result).toEqual(v4CharacterHonorEquipmentFixture);

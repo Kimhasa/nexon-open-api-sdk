@@ -3,7 +3,7 @@ import { API_METADATA, getApiMetadata } from '../../../src/core/metadata/api-met
 import type { FcOnlineClient } from '../../../src/games/fc-online/FcOnlineClient.js';
 import { analyzeSdk } from '../../../scripts/lib/specs-sdk.js';
 
-/** SDK 범위의 넥슨 Open API path prefix (= 포털 slug, specs/openapi/index.json) */
+/** SDK가 다루는 path prefix 목록. 포털 slug와 같다 (specs/openapi/index.json) */
 const KNOWN_PREFIXES = [
   'maplestory',
   'maplestorym',
@@ -48,7 +48,7 @@ describe('api-metadata', () => {
   it('endpointCount는 게임 클라이언트의 공개 API 메서드 수와 같다', () => {
     const counts = new Map<string, number>();
     for (const { game } of analyzeSdk()) counts.set(game, (counts.get(game) ?? 0) + 1);
-    // analyzeSdk는 HttpClient로 요청을 보내는 메서드만 센다. FC 온라인의 이미지 주소 도우미는
+    // analyzeSdk는 HttpClient로 요청을 보내는 메서드만 센다. EA SPORTS FC 온라인의 이미지 주소 도우미는
     // 요청 없이 주소만 만들지만 포털의 이미지 API를 담당하므로 더한다
     const imageHelpers = ['getPlayerImageUrl', 'getActionShotUrl'] satisfies Array<
       keyof FcOnlineClient

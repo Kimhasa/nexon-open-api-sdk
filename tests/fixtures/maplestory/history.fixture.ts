@@ -5,7 +5,7 @@ import type {
   StarforceHistory,
 } from '../../../src/games/maplestory/history/types.js';
 
-/** GET /maplestory/v1/history/starforce 응답. 포털 스펙 스키마로 합성했다 */
+/** GET /maplestory/v1/history/starforce 응답. 포털 스펙 스키마로 합성했다. */
 export const starforceHistoryFixture: StarforceHistory = {
   count: 1,
   next_cursor: 'next_cursor_abc123',
@@ -41,7 +41,7 @@ export const starforceHistoryFixture: StarforceHistory = {
   ],
 };
 
-/** GET /maplestory/v1/history/potential — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/history/potential 응답. 포털 스펙 스키마로 합성했다. */
 export const historyPotentialFixture: PotentialHistory = {
   count: 1,
   next_cursor: 'next_cursor_abc123',
@@ -88,7 +88,7 @@ export const historyPotentialFixture: PotentialHistory = {
   ],
 };
 
-/** GET /maplestory/v1/history/cube — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/history/cube 응답. 포털 스펙 스키마로 합성했다. */
 export const historyCubeFixture: CubeHistory = {
   count: 1,
   next_cursor: null,
@@ -135,7 +135,7 @@ export const historyCubeFixture: CubeHistory = {
   ],
 };
 
-/** GET /maplestory/v1/history/soul-potential — 포털 스펙 스키마로 합성한 응답 */
+/** GET /maplestory/v1/history/soul-potential 응답. 포털 스펙 스키마로 합성했다. */
 export const historySoulPotentialFixture: SoulPotentialHistory = {
   count: 1,
   next_cursor: 'next_cursor_abc123',
@@ -167,7 +167,7 @@ export const historySoulPotentialFixture: SoulPotentialHistory = {
   ],
 };
 
-/** 마지막 페이지 응답 (next_cursor가 null, 결과 없음) */
+/** 결과가 없고 next_cursor가 null인 마지막 페이지 */
 export const historySoulPotentialLastPageFixture: SoulPotentialHistory = {
   count: 0,
   next_cursor: null,

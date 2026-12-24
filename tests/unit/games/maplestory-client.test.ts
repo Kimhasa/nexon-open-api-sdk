@@ -134,7 +134,7 @@ const TEST_REPLAY_ID = 'replay_0123456789abcdef';
 const DATE = '2026-11-01';
 
 /**
- * 다음 요청 1건의 URL·헤더를 기록하고 `body` 를 돌려주는 일회성 핸들러를 건다.
+ * 다음 요청 1건의 URL과 헤더를 기록하고 `body` 를 돌려주는 일회성 핸들러를 건다.
  * 선택 파라미터까지 스펙 이름 그대로 전달되는지 볼 때 쓴다.
  */
 function captureRequest(
@@ -185,11 +185,11 @@ function readSpecQueryEnum(path: string, name: string): readonly string[] {
   throw new Error(`스펙에서 쿼리 파라미터를 찾지 못했습니다: ${path} ${name}`);
 }
 
-/** [메서드 표기, 호출, 기대 응답] — public API 메서드 56개 전부 */
+/** public API 메서드 56개 전부. 원소는 [메서드 표기, 호출, 기대 응답] 이다 */
 type MethodCase = readonly [string, (client: MapleStoryClient) => Promise<unknown>, unknown];
 
 const METHOD_CASES: readonly MethodCase[] = [
-  // 계정 / 식별자 (4)
+  // 계정과 식별자 (4)
   ['getOcid', (c) => c.getOcid('테스트캐릭터'), ocidFixture.ocid],
   ['getOuid', (c) => c.getOuid(), ouidFixture.ouid],
   ['getLegacyOuid', (c) => c.getLegacyOuid('legacy-api-key'), legacyOuidFixture.ouid],
@@ -310,7 +310,7 @@ const METHOD_CASES: readonly MethodCase[] = [
   ['guild.getId', (c) => c.guild.getId('테스트길드', '스카니아'), guildIdFixture.oguild_id],
   ['guild.getBasic', (c) => c.guild.getBasic({ oguild_id: TEST_GUILD_ID }), guildBasicFixture],
 
-  // 확률 / 이력 (4)
+  // 강화 기록 (4)
   [
     'history.getStarforce',
     (c) => c.history.getStarforce({ count: 100, date: DATE }),
@@ -449,23 +449,23 @@ describe('MapleStoryClient', () => {
     });
   });
 
-  describe('성공 경로 — 모든 public 메서드', () => {
+  describe('성공 경로: 모든 public 메서드', () => {
     it('public API 메서드 56개를 모두 다룬다', () => {
       expect(METHOD_CASES).toHaveLength(56);
       expect(new Set(METHOD_CASES.map(([name]) => name)).size).toBe(56);
     });
 
-    // 기본 핸들러가 스펙의 경로·필수 파라미터·허용 파라미터를 검사하므로,
-    // 응답이 fixture와 같다는 것은 요청이 스펙 계약대로 나갔다는 뜻이다.
+    // 기본 핸들러가 스펙의 경로, 필수 파라미터, 허용 파라미터를 검사하므로
+    // 응답이 fixture와 같으면 요청도 스펙대로 나간 것이다.
     it.each(METHOD_CASES)(
-      '%s — 스펙 경로로 요청하고 응답을 그대로 반환한다',
+      '%s: 스펙 경로로 요청하고 응답을 그대로 반환한다',
       async (_n, call, expected) => {
         const client = createMapleStoryClient();
         await expect(call(client)).resolves.toEqual(expected);
       },
     );
 
-    it.each(METHOD_CASES)('%s — 응답 shape descriptor가 스펙 응답과 일치한다', async (_n, call) => {
+    it.each(METHOD_CASES)('%s: 응답 shape descriptor가 스펙 응답과 일치한다', async (_n, call) => {
       const mismatches: ShapeMismatch[] = [];
       const client = createMapleStoryClient({
         responseValidation: true,
@@ -509,8 +509,8 @@ describe('MapleStoryClient', () => {
     );
   });
 
-  describe('요청 파라미터 — 스펙 이름 그대로 전달', () => {
-    it('getOcid — character_name 과 API 키 헤더를 보낸다', async () => {
+  describe('요청 파라미터: 스펙에 적힌 이름 그대로 전달한다', () => {
+    it('getOcid: character_name 과 API Key 헤더를 보낸다', async () => {
       const captured = captureRequest('/v1/id', ocidFixture);
       await createMapleStoryClient().getOcid('테스트캐릭터');
 
@@ -519,14 +519,14 @@ describe('MapleStoryClient', () => {
       expect(captured.headers().get('x-nxopen-api-key')).toBe(TEST_API_KEY);
     });
 
-    it('character.getBasic — date 를 생략하면 쿼리에 넣지 않는다', async () => {
+    it('character.getBasic: date 를 생략하면 쿼리에 넣지 않는다', async () => {
       const captured = captureRequest('/v1/character/basic', characterBasicFixture);
       await createMapleStoryClient().character.getBasic({ ocid: TEST_OCID });
 
       expect([...captured.url().searchParams.keys()]).toEqual(['ocid']);
     });
 
-    it('character.getBasic — date 를 그대로 전달한다', async () => {
+    it('character.getBasic: date 를 그대로 전달한다', async () => {
       const captured = captureRequest('/v1/character/basic', characterBasicFixture);
       await createMapleStoryClient().character.getBasic({ ocid: TEST_OCID, date: DATE });
 
@@ -534,7 +534,7 @@ describe('MapleStoryClient', () => {
       expect(captured.url().searchParams.get('date')).toBe(DATE);
     });
 
-    it('character.getSkill — character_skill_grade 를 전달한다', async () => {
+    it('character.getSkill: character_skill_grade 를 전달한다', async () => {
       const captured = captureRequest('/v1/character/skill', characterSkillFixture);
       await createMapleStoryClient().character.getSkill({
         ocid: TEST_OCID,
@@ -544,7 +544,7 @@ describe('MapleStoryClient', () => {
       expect(captured.url().searchParams.get('character_skill_grade')).toBe('hyperpassive');
     });
 
-    it('guild.getBasic — oguild_id 와 date 를 전달한다', async () => {
+    it('guild.getBasic: oguild_id 와 date 를 전달한다', async () => {
       const captured = captureRequest('/v1/guild/basic', guildBasicFixture);
       await createMapleStoryClient().guild.getBasic({ oguild_id: TEST_GUILD_ID, date: DATE });
 
@@ -554,7 +554,7 @@ describe('MapleStoryClient', () => {
       });
     });
 
-    it('history.getSoulPotential — count 와 cursor 를 전달한다', async () => {
+    it('history.getSoulPotential: count 와 cursor 를 전달한다', async () => {
       const captured = captureRequest(
         '/v1/history/soul-potential',
         historySoulPotentialLastPageFixture,
@@ -572,7 +572,7 @@ describe('MapleStoryClient', () => {
       expect(result.soul_potential_history).toEqual([]);
     });
 
-    it('ranking.getOverall — 선택 파라미터를 모두 스펙 이름으로 전달한다', async () => {
+    it('ranking.getOverall: 선택 파라미터를 모두 스펙 이름으로 전달한다', async () => {
       const captured = captureRequest('/v1/ranking/overall', overallRankingFixture);
       await createMapleStoryClient().ranking.getOverall({
         date: DATE,
@@ -593,7 +593,7 @@ describe('MapleStoryClient', () => {
       });
     });
 
-    it('ranking.getGuild — ranking_type·guild_name·page 를 전달한다', async () => {
+    it('ranking.getGuild: ranking_type, guild_name, page 를 전달한다', async () => {
       const captured = captureRequest('/v1/ranking/guild', rankingGuildFixture);
       await createMapleStoryClient().ranking.getGuild({
         date: DATE,
@@ -612,7 +612,7 @@ describe('MapleStoryClient', () => {
       });
     });
 
-    it('ranking.getGuild — 폐지된 ocid는 서버로 보내지 않고 한 번만 경고한다', async () => {
+    it('ranking.getGuild: 폐지된 ocid는 서버로 보내지 않고 한 번만 경고한다', async () => {
       const captured = captureRequest('/v1/ranking/guild', rankingGuildFixture);
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       _resetDeprecationWarnings();
@@ -633,14 +633,14 @@ describe('MapleStoryClient', () => {
       }
     });
 
-    it('ranking.getDojang — difficulty 0 도 누락 없이 전달한다', async () => {
+    it('ranking.getDojang: difficulty 0 도 누락 없이 전달한다', async () => {
       const captured = captureRequest('/v1/ranking/dojang', rankingDojangFixture);
       await createMapleStoryClient().ranking.getDojang({ date: DATE, difficulty: 0 });
 
       expect(captured.url().searchParams.get('difficulty')).toBe('0');
     });
 
-    it('notice.getEventDetail — notice_id 를 전달한다', async () => {
+    it('notice.getEventDetail: notice_id 를 전달한다', async () => {
       const captured = captureRequest('/v1/notice-event/detail', noticeEventDetailFixture);
       await createMapleStoryClient().notice.getEventDetail(1234);
 
@@ -648,7 +648,7 @@ describe('MapleStoryClient', () => {
       expect(captured.url().searchParams.get('notice_id')).toBe('1234');
     });
 
-    it('battlePractice.getSkillTimeline — replay_id 와 page_no 를 전달한다', async () => {
+    it('battlePractice.getSkillTimeline: replay_id 와 page_no 를 전달한다', async () => {
       const captured = captureRequest(
         '/v1/battle-practice/skill-timeline',
         battlePracticeSkillTimelineFixture,
@@ -664,7 +664,7 @@ describe('MapleStoryClient', () => {
       });
     });
 
-    it('scheduler.getCharacterState — ocid 와 date 를 전달한다', async () => {
+    it('scheduler.getCharacterState: ocid 와 date 를 전달한다', async () => {
       const captured = captureRequest(
         '/v1/scheduler/character-state',
         schedulerCharacterStateFixture,
@@ -679,7 +679,7 @@ describe('MapleStoryClient', () => {
   });
 
   describe('getLegacyOuid', () => {
-    it('구 API 키를 x-nxopen-legacy-api-key 헤더로만 보낸다', async () => {
+    it('이전 API Key를 x-nxopen-legacy-api-key 헤더로만 보낸다', async () => {
       const captured = captureRequest('/legacy/ouid', legacyOuidFixture);
       const ouid = await createMapleStoryClient().getLegacyOuid('legacy-api-key');
 
@@ -700,14 +700,14 @@ describe('MapleStoryClient', () => {
       expect(captured.headers().get('x-nxopen-legacy-api-key')).toBeNull();
     });
 
-    it('기본 핸들러(구 키 헤더만 허용)에서도 성공한다', async () => {
+    it('이전 API Key 헤더만 받는 기본 핸들러에서도 성공한다', async () => {
       // 기본 핸들러는 x-nxopen-api-key 가 함께 오면 400을 돌려준다
       await expect(createMapleStoryClient().getLegacyOuid('legacy-api-key')).resolves.toBe(
         legacyOuidFixture.ouid,
       );
     });
 
-    it('공유 HttpClient의 인터셉터·로거·재시도 설정이 적용된다', async () => {
+    it('공유 HttpClient의 인터셉터, 로거, 재시도 설정이 적용된다', async () => {
       let calls = 0;
       server.use(
         http.get(`${ROOT}/legacy/ouid`, ({ request }) => {
@@ -718,7 +718,7 @@ describe('MapleStoryClient', () => {
               { status: 429 },
             );
           }
-          // 재시도 요청에도 포털 키가 섞이면 안 된다
+          // 재시도 요청에도 현재 API Key가 섞이면 안 된다
           if (request.headers.get('x-nxopen-api-key')) {
             return HttpResponse.json(
               { error: { name: 'OPENAPI00004', message: 'unexpected api key' } },
@@ -775,7 +775,7 @@ describe('MapleStoryClient', () => {
       expect(calls).toBe(1);
     });
 
-    it('구 API 키가 거부되면 NexonAuthError를 던진다', async () => {
+    it('이전 API Key가 거부되면 NexonAuthError를 던진다', async () => {
       server.use(
         http.get(`${ROOT}/legacy/ouid`, () =>
           HttpResponse.json(
@@ -792,7 +792,7 @@ describe('MapleStoryClient', () => {
   });
 
   describe('nullable 응답', () => {
-    it('character.getRingReserveSkillEquipment — 반지 미장착 시 null 필드를 그대로 반환한다', async () => {
+    it('character.getRingReserveSkillEquipment: 반지 미장착 시 null 필드를 그대로 반환한다', async () => {
       server.use(
         http.get(`${ROOT}/v1/character/ring-reserve-skill-equipment`, () =>
           HttpResponse.json(characterRingReserveSkillEquipmentEmptyFixture),
@@ -866,7 +866,7 @@ describe('MapleStoryClient', () => {
       expect(mismatches).toEqual([]);
     });
 
-    it('character.getOtherStat — 기타 능력치가 없는 캐릭터는 null을 shape 경고 없이 반환한다', async () => {
+    it('character.getOtherStat: 기타 능력치가 없는 캐릭터는 null을 shape 경고 없이 반환한다', async () => {
       server.use(
         http.get(`${ROOT}/v1/character/other-stat`, () =>
           HttpResponse.json(characterOtherStatEmptyFixture),
@@ -882,7 +882,7 @@ describe('MapleStoryClient', () => {
       expect(mismatches).toEqual([]);
     });
 
-    it('character.getItemEquipment — 실제 응답의 필드 이름과 칭호 프리셋을 그대로 반환한다', async () => {
+    it('character.getItemEquipment: 실제 응답의 필드 이름과 칭호 프리셋을 그대로 반환한다', async () => {
       const result = await createMapleStoryClient().character.getItemEquipment({ ocid: TEST_OCID });
 
       expect(result.item_equipment[0]?.scroll_upgradeable_count).toBe('10');
@@ -1115,7 +1115,7 @@ describe('MapleStoryClient', () => {
       expect(mismatches).toEqual([]);
     });
 
-    it('character.getPetEquipment — 월드 공유 펫 장비 프리셋은 배열이다', async () => {
+    it('character.getPetEquipment: 월드 공유 펫 장비 프리셋은 배열이다', async () => {
       const result = await createMapleStoryClient().character.getPetEquipment({ ocid: TEST_OCID });
 
       expect(result.world_share_pet_equipment_preset?.[0]?.preset_no).toBe(1);
@@ -1323,7 +1323,7 @@ describe('MapleStoryClient', () => {
     it('랭킹 기준일 없이 호출하면 요청 전에 입력 오류를 던진다', async () => {
       const onRequest = vi.fn();
       const { ranking } = createMapleStoryClient({ logger: { onRequest } });
-      // @ts-expect-error JavaScript callers can omit the entire request.
+      // @ts-expect-error JavaScript 호출은 요청 객체를 통째로 빠뜨릴 수 있다
       const result = ranking.getOverall();
       await expect(result).rejects.toThrow(NexonBadRequestError);
       await expect(result).rejects.toMatchObject({
@@ -1423,7 +1423,7 @@ describe('MapleStoryClient', () => {
     );
   });
 
-  describe('SDK 입력 검증 — 요청 전에 즉시 throw', () => {
+  describe('SDK 입력 검증: 요청을 보내기 전에 에러를 던진다', () => {
     /** 요청이 실제로 나가면 실패하도록, 대상 경로에 500을 돌려주는 핸들러를 건다 */
     const failIfRequested = (path: string): void => {
       server.use(
@@ -1433,7 +1433,7 @@ describe('MapleStoryClient', () => {
       );
     };
 
-    it('getOcid — 빈 캐릭터명', async () => {
+    it('getOcid: 빈 캐릭터명', async () => {
       failIfRequested('/v1/id');
       const error: unknown = await createMapleStoryClient()
         .getOcid('  ')
@@ -1444,14 +1444,14 @@ describe('MapleStoryClient', () => {
       expect((error as NexonBadRequestError).code).toBe('OPENAPI00004');
     });
 
-    it('getLegacyOuid — 빈 구 API 키', async () => {
+    it('getLegacyOuid: 비어 있는 이전 API Key', async () => {
       failIfRequested('/legacy/ouid');
       await expect(createMapleStoryClient().getLegacyOuid('')).rejects.toBeInstanceOf(
         NexonBadRequestError,
       );
     });
 
-    it('character.getRingReserveSkillEquipment — 빈 ocid', async () => {
+    it('character.getRingReserveSkillEquipment: 빈 ocid', async () => {
       failIfRequested('/v1/character/ring-reserve-skill-equipment');
       await expect(
         createMapleStoryClient().character.getRingReserveSkillEquipment({ ocid: '' as OCID }),
@@ -1528,7 +1528,7 @@ describe('MapleStoryClient', () => {
         const onRequest = vi.fn();
         const { character } = createMapleStoryClient({ logger: { onRequest } });
 
-        // @ts-expect-error JavaScript callers can omit the entire request.
+        // @ts-expect-error JavaScript 호출은 요청 객체를 통째로 빠뜨릴 수 있다
         await expectOcidError(character[method]());
         expect(onRequest).not.toHaveBeenCalled();
       },
@@ -1543,7 +1543,7 @@ describe('MapleStoryClient', () => {
         for (const ocid of ['', '   ', undefined, 12345]) {
           await expectOcidError(union[method]({ ocid: ocid as OCID }));
         }
-        // @ts-expect-error JavaScript callers can omit the entire request.
+        // @ts-expect-error JavaScript 호출은 요청 객체를 통째로 빠뜨릴 수 있다
         await expectOcidError(union[method]());
         expect(onRequest).not.toHaveBeenCalled();
       },
@@ -1762,7 +1762,7 @@ describe('MapleStoryClient', () => {
       ['getPotential', 'potential'],
       ['getCube', 'cube'],
       ['getSoulPotential', 'soul-potential'],
-    ] as const)('history.%s — date와 cursor가 모두 없음', async (method, path) => {
+    ] as const)('history.%s: date와 cursor가 모두 없음', async (method, path) => {
       failIfRequested('/v1/history/' + path);
       const result = createMapleStoryClient().history[method]({ count: 100 });
       await expect(result).rejects.toThrow(NexonBadRequestError);
@@ -1772,7 +1772,7 @@ describe('MapleStoryClient', () => {
       });
     });
 
-    it('battlePractice.getReplayId — 빈 ocid', async () => {
+    it('battlePractice.getReplayId: 빈 ocid', async () => {
       failIfRequested('/v1/battle-practice/replay-id');
       await expect(
         createMapleStoryClient().battlePractice.getReplayId({ ocid: '' as OCID }),
@@ -1783,14 +1783,14 @@ describe('MapleStoryClient', () => {
       ['getResult', '/v1/battle-practice/result'],
       ['getSkillTimeline', '/v1/battle-practice/skill-timeline'],
       ['getCharacterInfo', '/v1/battle-practice/character-info'],
-    ] as const)('battlePractice.%s — 빈 replay_id', async (method, path) => {
+    ] as const)('battlePractice.%s: 빈 replay_id', async (method, path) => {
       failIfRequested(path);
       await expect(
         createMapleStoryClient().battlePractice[method]({ replay_id: '' }),
       ).rejects.toThrow(/replay_id.*getReplayId/s);
     });
 
-    it('battlePractice.getSkillTimeline — page_no 가 1 미만', async () => {
+    it('battlePractice.getSkillTimeline: page_no 가 1 미만', async () => {
       failIfRequested('/v1/battle-practice/skill-timeline');
       await expect(
         createMapleStoryClient().battlePractice.getSkillTimeline({
@@ -1800,7 +1800,7 @@ describe('MapleStoryClient', () => {
       ).rejects.toThrow(/page_no/);
     });
 
-    it('scheduler.getCharacterState — 빈 ocid', async () => {
+    it('scheduler.getCharacterState: 빈 ocid', async () => {
       failIfRequested('/v1/scheduler/character-state');
       await expect(
         createMapleStoryClient().scheduler.getCharacterState({ ocid: '' as OCID }),

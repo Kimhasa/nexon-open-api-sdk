@@ -28,15 +28,15 @@ const GAME_NAMES_BY_PATH_PREFIX = new Map([
 ]);
 
 /**
- * HTTP 상태 코드와 넥슨 에러 코드를 기반으로 적절한 에러 인스턴스를 반환한다.
+ * 넥슨이 돌려준 에러 응답에 맞는 SDK 에러를 만든다.
  *
- * 코드의 의미는 넥슨 포털의 응답코드 표를 따른다 (`error-codes.ts`).
+ * HTTP 상태보다 넥슨 에러 코드를 먼저 보고, 코드의 의미는 포털의 응답코드 표를 따른다 ({@link NEXON_ERROR_CODES}).
  * 메시지는 `[코드] 서버 원문` 뒤에 "무엇이 틀렸고 어떻게 고치는지"를 `→` 로 덧붙인다.
  *
  * @param status - HTTP 상태 코드
- * @param payload - NEXON Open API 에러 응답 페이로드 (파싱 실패 시 undefined)
+ * @param payload - NEXON Open API의 에러 응답 본문. 읽지 못했으면 undefined
  * @param retryAfterMs - Retry-After 헤더에서 읽은 대기 시간 (밀리초). 헤더가 없거나 읽을 수 없으면 undefined
- * @param context - 요청 URL을 넘기면 `OPENAPI00006` 안내에 조회하려던 게임 이름을 표시합니다.
+ * @param context - 요청 URL을 넘기면 `OPENAPI00006` 안내에 조회하려던 게임 이름을 표시한다
  *
  * @example
  * ```ts
@@ -58,9 +58,8 @@ export function classifyError(
   context?: { readonly url?: string | undefined },
 ): NexonError {
   const code = payload?.error?.name;
-  // 서버가 준 원문. 응답 본문을 읽지 못했으면 undefined
   const rawMessage = payload?.error?.message;
-  // 대체 문구는 사람이 읽는 message 에만 쓴다. nexonMessage 필드에는 서버 원문(rawMessage)만 넣는다
+  // 대체 문구는 사람이 읽는 message 에만 쓴다. nexonMessage 에는 서버 원문만 넣고, 원문이 없으면 undefined 로 둔다
   const baseMessage = `[${code ?? status}] ${rawMessage ?? 'Unknown error'}`;
 
   if (code === NEXON_ERROR_CODES.INVALID_GAME_OR_PATH) {
@@ -70,95 +69,90 @@ export function classifyError(
     return new NexonAuthError(
       `${baseMessage}\n→ 이 API Key로는 ${api}를 부를 수 없습니다. ` +
         'API Key는 NEXON Open API에서 게임마다 따로 발급됩니다. ' +
-        `${application}의 API Key인지 확인하세요 (https://openapi.nexon.com/ko/my-application/). ` +
-        'API Key가 맞다면 넥슨이 이 API 제공을 중단했을 수 있으니 nexon-open-api를 최신 버전으로 올리세요.',
+        `${application}의 API Key인지 확인해 주세요 (https://openapi.nexon.com/ko/my-application/). ` +
+        'API Key가 맞다면 넥슨이 이 API 제공을 중단했을 수 있으니 nexon-open-api를 최신 버전으로 올려 주세요.',
       { status, code, nexonMessage: rawMessage },
     );
   }
 
-  // 호출량 초과
   if (status === 429 || code === NEXON_ERROR_CODES.RATE_LIMIT) {
     return new NexonRateLimitError(
-      `${baseMessage}\n→ API 호출 허용량을 초과했습니다. 잠시 뒤 다시 조회하세요. ` +
+      `${baseMessage}\n→ API 호출 허용량을 초과했습니다. 잠시 뒤 다시 조회해 주세요. ` +
         '같은 조회 결과는 저장해 두고 다시 쓰면 호출량을 줄일 수 있습니다.',
       { retryAfterMs, nexonMessage: rawMessage },
     );
   }
 
-  // API Key
   if (code === NEXON_ERROR_CODES.INVALID_API_KEY) {
     return new NexonAuthError(
       `${baseMessage}\n→ API Key가 올바르지 않습니다. ` +
-        '입력한 API Key를 https://openapi.nexon.com/ 의 애플리케이션 상세 페이지에 표시된 값과 비교하세요. ' +
-        '앞뒤 공백이나 따옴표가 붙지 않았는지 확인하고, API Key가 노출됐다면 새로 발급받으세요.',
+        '입력한 API Key를 https://openapi.nexon.com/ 의 애플리케이션 상세 페이지에 표시된 값과 비교해 주세요. ' +
+        '앞뒤에 공백이나 따옴표가 붙지 않았는지 확인하고, API Key가 노출됐다면 새로 발급받아 주세요.',
       { status, code, nexonMessage: rawMessage },
     );
   }
   if (code === NEXON_ERROR_CODES.UNAUTHORIZED) {
     return new NexonAuthError(
       `${baseMessage}\n→ 이 API Key로는 이 API를 쓸 수 없습니다. ` +
-        'API Key는 게임마다 따로 발급됩니다. API Key를 발급받은 게임과 조회하려는 게임이 같은지 확인하세요.',
+        'API Key는 게임마다 따로 발급됩니다. API Key를 발급받은 게임과 조회하려는 게임이 같은지 확인해 주세요.',
       { status, code, nexonMessage: rawMessage },
     );
   }
 
-  // 없는 캐릭터·길드·계정
   if (code === NEXON_ERROR_CODES.NOT_FOUND) {
     return new NexonNotFoundError(
-      `${baseMessage}\n→ 캐릭터·길드·계정을 찾을 수 없습니다. 이름과 월드·서버가 맞는지 확인하세요. ` +
-        '저장해 둔 식별자(ocid·ouid)로 조회했다면 식별자가 바뀌었을 수 있으니 이름으로 다시 조회하세요.',
+      `${baseMessage}\n→ 캐릭터, 길드, 계정을 찾을 수 없습니다. 이름이 맞는지, 월드와 서버를 바르게 골랐는지 확인해 주세요. ` +
+        '저장해 둔 식별자(ocid, ouid)로 조회했다면 식별자가 바뀌었을 수 있으니 이름으로 다시 조회해 주세요.',
       { nexonMessage: rawMessage },
     );
   }
 
-  // 점검 — 00011은 HTTP 503으로 오므로 일반 서버 에러 분기보다 먼저 검사한다
+  // 00011은 HTTP 503으로 오므로 일반 서버 에러 분기보다 점검을 먼저 검사한다
   if (code === NEXON_ERROR_CODES.GAME_MAINTENANCE) {
     return new NexonMaintenanceError(
-      `${baseMessage}\n→ 게임이 점검 중이라 조회할 수 없습니다. 점검이 끝난 뒤 다시 조회하세요.`,
+      `${baseMessage}\n→ 게임이 점검 중이라 조회할 수 없습니다. 점검이 끝난 뒤 다시 조회해 주세요.`,
       { status, code, nexonMessage: rawMessage },
     );
   }
   if (code === NEXON_ERROR_CODES.API_MAINTENANCE) {
     return new NexonMaintenanceError(
-      `${baseMessage}\n→ NEXON Open API가 점검 중입니다. 점검이 끝난 뒤 다시 조회하세요. ` +
+      `${baseMessage}\n→ NEXON Open API가 점검 중입니다. 점검이 끝난 뒤 다시 조회해 주세요. ` +
         '점검 공지는 client.platform.getNoticeList() 로 확인할 수 있습니다.',
       { status, code, nexonMessage: rawMessage },
     );
   }
 
-  // 데이터 준비 중
   if (code === NEXON_ERROR_CODES.DATA_NOT_READY) {
     return new NexonDataNotReadyError(
       `${baseMessage}\n→ 조회한 날짜의 데이터가 아직 준비되지 않았습니다. ` +
-        '날짜를 하루 전으로 바꾸거나 잠시 뒤 다시 조회하세요. ' +
+        '날짜를 하루 전으로 바꾸거나 잠시 뒤 다시 조회해 주세요. ' +
         '예: 메이플스토리의 지난 날짜 데이터는 다음날 오전 2시(KST)부터, ' +
-        '오늘의 랭킹은 오전 9시 30분경부터 조회할 수 있습니다.',
+        '메이플스토리의 오늘 랭킹은 오전 9시 30분경부터 조회할 수 있습니다.',
       { code, nexonMessage: rawMessage },
     );
   }
 
-  // 잘못된 입력
   if (status === 400 && code === NEXON_ERROR_CODES.BAD_REQUEST) {
     return new NexonBadRequestError(
       `${baseMessage}\n→ 빠졌거나 형식이 틀린 값이 있습니다. ` +
-        '이름이 비어 있지 않은지, 날짜가 YYYY-MM-DD 형식인지, 번호와 선택값이 허용 범위 안인지 확인하세요.',
+        '이름이 비어 있지 않은지, 날짜가 YYYY-MM-DD 형식인지, 번호와 선택값이 허용 범위 안인지 확인해 주세요.',
       { code, nexonMessage: rawMessage },
     );
   }
 
-  // 서버 오류 (5xx, 서버 내부 오류). 00008은 포털 표에 없어 점검이라고 단정하지 않는다
+  // 00008은 포털 표에 없는 코드라 점검이라고 단정하지 않고 서버 오류로 알린다
   if (
     status >= 500 ||
     code === NEXON_ERROR_CODES.SERVER_ERROR ||
     code === NEXON_ERROR_CODES.MAINTENANCE
   ) {
     return new NexonServerError(
-      `${baseMessage}\n→ NEXON Open API 서버에 문제가 발생했습니다. 잠시 뒤 다시 조회하세요.`,
+      `${baseMessage}\n→ NEXON Open API 서버에 문제가 발생했습니다. 잠시 뒤 다시 조회해 주세요.`,
       { status, ...(code !== undefined ? { code } : {}), nexonMessage: rawMessage },
     );
   }
 
-  // 표에 없는 응답
+  // 포털 표에 없는 응답은 원인을 단정할 수 없으므로 서버 원문만 전한다
   return new NexonError(baseMessage, { status, code, nexonMessage: rawMessage });
 }
 

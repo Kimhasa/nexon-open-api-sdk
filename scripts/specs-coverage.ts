@@ -1,12 +1,12 @@
 /**
- * `yarn specs:coverage` — 포털 스펙(manifest)의 오퍼레이션과 SDK가 호출하는 경로를 대조한다.
+ * 포털 스펙(manifest)의 오퍼레이션과 SDK가 호출하는 경로를 대조한다 (`yarn specs:coverage`).
  *
  * 옵션:
  * - `--json`         표 대신 JSON 출력
  * - `--game <slug>`  한 게임만 출력
  *
- * SDK 경로는 `src/games/**` 소스를 정적으로(정규식) 훑어 추출한다. TypeScript를 실제로
- * 해석하지 않으므로 휴리스틱이며, 한계는 출력의 "한계" 절에 그대로 적는다.
+ * SDK 경로는 `src/games/**` 소스를 정규식으로 훑어 뽑는다. TypeScript를 실제로 해석하지
+ * 않아 놓치는 경로가 있을 수 있으며, 그 한계는 출력의 "한계" 절에 적는다.
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -18,7 +18,7 @@ const GAMES_DIR = resolve(REPO_ROOT, 'src', 'games');
 
 const LIMITATIONS: readonly string[] = [
   "정규식 기반 정적 추출입니다. 문자열 리터럴/템플릿 리터럴로 쓴 URL, `buildUrl('리터럴')`, " +
-    '`BASE`류 문자열 상수, `endpoints.ts`의 `as const` 객체만 인식합니다. 변수·함수로 조립한 경로는 놓칩니다.',
+    '`BASE`류 문자열 상수, `endpoints.ts`의 `as const` 객체만 인식합니다. 변수나 함수로 조립한 경로는 놓칩니다.',
   '"구현"은 소스에 경로가 정의돼 있다는 뜻입니다. public 메서드에서 실제로 호출되는지, 파라미터와 응답 타입이 ' +
     '스펙과 맞는지는 확인하지 않습니다 (예: `endpoints.ts`에만 있고 호출되지 않는 상수도 구현으로 셉니다).',
   'HTTP 메서드는 구분하지 않고 SDK 호출을 모두 GET으로 가정합니다.',
@@ -28,7 +28,7 @@ const LIMITATIONS: readonly string[] = [
   '게임 귀속은 `src/games/{dir}` 안의 `pathPrefix` 값으로 정합니다. `_base/`는 건너뜁니다.',
 ];
 
-// ─── SDK path extraction ─────────────────────────────────────────────
+// SDK 경로 추출
 
 interface SdkEndpoint {
   /** 경로 변수를 `{}`로 정규화한 경로 */
@@ -55,7 +55,7 @@ function listTsFiles(dir: string): string[] {
   return files.sort();
 }
 
-/** JSDoc `@example` 안의 URL·buildUrl 예시가 잡히지 않도록 주석을 지운다. `https://`는 보존한다. */
+/** JSDoc `@example` 안의 URL이나 buildUrl 예시가 잡히지 않도록 주석을 지운다. `https://`는 남긴다. */
 function stripComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
 }
@@ -73,8 +73,8 @@ function splitUrl(url: string): { origin: string; path: string } | null {
 /**
  * 한 게임 디렉터리에서 SDK가 쓰는 URL을 모은다.
  *
- * 1) 문자열 상수(`const BASE = '…'`, `static readonly BASE = '…'`)와 `as const` 객체 멤버를 수집
- * 2) 모든 문자열/템플릿 리터럴에서 `${상수}`를 치환해 `https://…`로 시작하는 것을 URL 후보로 채택
+ * 1) 문자열 상수(`const BASE = '…'`, `static readonly BASE = '…'`)와 `as const` 객체 멤버를 모은다
+ * 2) 모든 문자열/템플릿 리터럴에서 `${상수}`를 치환해 `https://…`로 시작하는 것을 URL 후보로 삼는다
  * 3) `buildUrl('path', 'version'?)`은 `pathPrefix`와 합쳐 URL로 만든다
  * 4) 다른 템플릿의 접두사로만 쓰인 상수(BASE 상수 자체 등)는 엔드포인트로 세지 않는다
  */
@@ -182,7 +182,7 @@ function resolveTemplate(
   });
 }
 
-// ─── Coverage ────────────────────────────────────────────────────────
+// 커버리지 계산
 
 interface MissingOperation {
   readonly method: string;
@@ -255,7 +255,7 @@ function coverageFor(game: ManifestGame, sdk: SdkGame | undefined): GameCoverage
   };
 }
 
-// ─── Output ──────────────────────────────────────────────────────────
+// 출력
 
 function renderText(rows: readonly GameCoverage[], orphanSdkDirs: readonly SdkGame[]): string {
   const lines: string[] = ['# 포털 스펙 대비 SDK 커버리지', ''];
@@ -284,12 +284,12 @@ function renderText(rows: readonly GameCoverage[], orphanSdkDirs: readonly SdkGa
       row.sdkDir !== null &&
       (row.missing.length > 0 || row.sdkOnly.length > 0 || row.hostMismatches.length > 0);
     if (!hasDetail && row.unresolvedBuildUrlCalls === 0) continue;
-    lines.push(`## ${row.name} (${row.slug}) — ${row.implemented} / ${row.total}`, '');
+    lines.push(`## ${row.name} (${row.slug}): ${row.implemented} / ${row.total}`, '');
     if (row.missing.length > 0) {
       lines.push('누락 (포털에 있고 SDK에 없음):');
       for (const op of row.missing) {
         lines.push(
-          `- ${op.method} ${op.path}${op.summary ? ` — ${op.summary}` : ''} [${op.category}]`,
+          `- ${op.method} ${op.path}${op.summary ? `: ${op.summary}` : ''} [${op.category}]`,
         );
       }
       lines.push('');
@@ -302,13 +302,13 @@ function renderText(rows: readonly GameCoverage[], orphanSdkDirs: readonly SdkGa
     if (row.hostMismatches.length > 0) {
       lines.push('호스트 불일치 (경로는 같지만 SDK가 스펙과 다른 호스트를 씀):');
       for (const m of row.hostMismatches) {
-        lines.push(`- ${m.path} — SDK ${m.sdkOrigin}, 스펙 ${m.specServers.join(', ')}`);
+        lines.push(`- ${m.path}: SDK ${m.sdkOrigin}, 스펙 ${m.specServers.join(', ')}`);
       }
       lines.push('');
     }
     if (row.unresolvedBuildUrlCalls > 0) {
       lines.push(
-        `해석하지 못한 buildUrl 호출 ${row.unresolvedBuildUrlCalls}건 (인자가 리터럴이 아님) — 위 수치에서 빠져 있습니다.`,
+        `인자가 리터럴이 아니어서 해석하지 못한 buildUrl 호출 ${row.unresolvedBuildUrlCalls}건은 위 수치에서 빠져 있습니다.`,
         '',
       );
     }

@@ -22,15 +22,13 @@ import type {
 } from './notice/types.js';
 
 /**
- * 마비노기 영웅전 응답 shape descriptors.
+ * 마비노기 영웅전 응답의 최상위 키와 값의 종류.
  *
- * 각 엔드포인트의 top-level 키와 타입을 정의합니다.
- * `responseValidation: true` 시 런타임에서 응답 shape drift를 감지하는 데 사용됩니다.
- *
- * - null이 올 수 있는 문자열 키는 `'any'` 로 둔다 (validator가 null을 `'object'` 로만 허용하기 때문).
+ * `responseValidation: true` 로 켜는 응답 검사가 실제 응답과 비교할 기준으로 쓴다.
+ * 검사기는 `'object'` 로 적은 키에만 null을 허용하므로, null이 올 수 있는 문자열 키는 `'any'` 로 둔다.
  */
 
-// ─── ID ─────────────────────────────────────────────────────────────────────
+// 캐릭터 식별자
 
 export const HEROES_OCID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -38,15 +36,17 @@ export const HEROES_OCID_SHAPE: ShapeDescriptor = {
   },
 };
 
-// 포털 스펙은 최상위를 배열로 적지만 실제 응답은 `{ ranking: [...] }` 객체다 (2026-11-24 실측).
-// 스펙 형태(배열)가 오면 불일치로 보고되고, 클라이언트는 그 배열을 그대로 돌려준다.
+// 랭킹
+
+// 포털 스펙에는 배열로 적혀 있지만 실제 응답은 `{ ranking: [...] }` 객체다 (2026-11-24 실측).
+// 스펙대로 배열이 오면 응답 검사는 불일치로 알리고, 클라이언트는 그 배열을 그대로 돌려준다.
 export const HEROES_RANKING_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     ranking: 'array',
   },
 };
 
-// ─── Character ──────────────────────────────────────────────────────────────
+// 캐릭터
 
 export const HEROES_CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -97,7 +97,7 @@ export const HEROES_CHARACTER_GUILD_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<HeroesCharacterGuild>,
 };
 
-// ─── Meta ───────────────────────────────────────────────────────────────────
+// 인챈트
 
 export const HEROES_ENCHANT_META_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -107,7 +107,7 @@ export const HEROES_ENCHANT_META_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<HeroesEnchantMeta>,
 };
 
-// ─── Notice ─────────────────────────────────────────────────────────────────
+// 공지
 
 export const HEROES_NOTICE_LIST_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -147,7 +147,7 @@ export const HEROES_EVENT_NOTICE_DETAIL_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<HeroesEventNoticeDetail>,
 };
 
-// ─── Marketplace ────────────────────────────────────────────────────────────
+// 거래소
 
 export const HEROES_MARKET_HISTORY_SHAPE: ShapeDescriptor = {
   expectedKeys: {

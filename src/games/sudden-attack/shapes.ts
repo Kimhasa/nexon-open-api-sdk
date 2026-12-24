@@ -15,9 +15,19 @@ import type {
   SuddenAttackUserTier,
 } from './user/types.js';
 
+/**
+ * 서든어택 응답의 최상위 키와 값의 종류.
+ *
+ * `responseValidation: true` 로 켜는 응답 검사가 실제 응답과 비교할 기준으로 쓴다.
+ */
+
+// 계정 식별자
+
 export const SUDDEN_ATTACK_OUID_SHAPE: ShapeDescriptor = {
   expectedKeys: { ouid: 'string' } satisfies ExpectedKeysOf<SuddenAttackOuidResponse>,
 };
+
+// 계정 정보
 
 export const SUDDEN_ATTACK_USER_BASIC_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -62,6 +72,8 @@ export const SUDDEN_ATTACK_USER_RECENT_INFO_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<SuddenAttackUserRecentInfo>,
 };
 
+// 매치
+
 export const SUDDEN_ATTACK_MATCH_LIST_SHAPE: ShapeDescriptor = {
   expectedKeys: { match: 'array' } satisfies ExpectedKeysOf<SuddenAttackMatchList>,
 };
@@ -76,6 +88,8 @@ export const SUDDEN_ATTACK_MATCH_DETAIL_SHAPE: ShapeDescriptor = {
     match_detail: 'array',
   } satisfies ExpectedKeysOf<SuddenAttackMatchDetail>,
 };
+
+// 로고와 배지 이미지
 
 export const SUDDEN_ATTACK_LOGO_SHAPE: ShapeDescriptor = {
   expectedKeys: { logo_image: 'string' } satisfies ExpectedKeysOf<SuddenAttackLogo>,

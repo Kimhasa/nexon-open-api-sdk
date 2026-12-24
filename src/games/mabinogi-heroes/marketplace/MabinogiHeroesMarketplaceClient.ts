@@ -13,17 +13,19 @@ import type {
 } from './types.js';
 
 /**
- * 마비노기 영웅전 거래소 API 클라이언트 (V2).
+ * 마비노기 영웅전 거래소 클라이언트. `client.mabinogiHeroes.marketplace` 로 쓴다.
  *
- * 최근 1주 데이터만 제공합니다. 게임 데이터는 평균 10분 뒤 반영됩니다.
+ * 최근 1주 데이터만 조회할 수 있고, 게임 데이터는 평균 10분 후 확인할 수 있다.
  *
  * @example
  * ```ts
  * import { NexonClient } from 'nexon-open-api';
  *
  * const apiKey = process.env['NEXON_API_KEY'];
- * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+ * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
  * const client = new NexonClient({ apiKey });
+ *
+ * // 거래소 주간 리포트에 시세와 골드 구매 상위권을 함께 표시할 때
  * const history = await client.mabinogiHeroes.marketplace.listHistory({ item_name: '인챈트 스크롤' });
  * const buyers = await client.mabinogiHeroes.marketplace.getGoldBuyTop30();
  * ```
@@ -34,16 +36,16 @@ export class MabinogiHeroesMarketplaceClient {
   constructor(private readonly http: HttpClient) {}
 
   /**
-   * 거래소에서 최근 1주간의 아이템 거래가를 한 페이지 조회한다.
+   * 거래소에서 아이템 하나의 최근 1주 거래 기록을 한 페이지 조회한다.
    *
-   * - 최근 24시간 내 10건 이상 거래된 아이템만 조회됩니다.
-   * - 현재 평균가는 마지막으로 갱신된 기록의 `average_price` 입니다.
-   * - 골드 거래소 내역도 포함되며 100만 골드당 가격 기준입니다.
-   * - 다음 페이지는 응답의 `next_cursor` 를 `cursor` 로 넘겨 조회합니다 (자동 순회 없음).
+   * - 최근 24시간 안에 10건 이상 거래된 아이템만 조회할 수 있다.
+   * - 현재 평균가는 마지막으로 갱신된 기록의 `average_price` 다.
+   * - 골드 거래소의 거래 내역도 들어 있고, 100만 골드당 가격으로 나온다.
+   * - 한 페이지에 최대 500개를 돌려준다. 다음 페이지가 필요하면 같은 아이템 이름에 응답의 `next_cursor` 를 `cursor` 로 넣어 다시 조회한다.
    *
-   * @param params.item_name - 거래소에서 찾을 아이템 이름. 인챈트 스크롤은 `'인챈트 스크롤'` / `'인챈트 스크롤 (무기한)'` 으로 검색
-   * @param params.cursor - 다음 거래 기록 페이지를 여는 값. 첫 페이지는 생략하고 다음부터 직전 응답의 `next_cursor`를 넣는다.
-   * @throws {NexonBadRequestError} item_name이 비어 있을 때 (요청 전에 SDK가 throw) 또는 cursor가 잘못됐을 때
+   * @param params.item_name - 거래소에서 찾을 아이템 이름. 인챈트 스크롤은 `'인챈트 스크롤'` 이나 `'인챈트 스크롤 (무기한)'` 으로 찾는다
+   * @param params.cursor - 다음 페이지를 열 때 넣는 값. 첫 페이지에서는 빼고, 그다음부터는 이전 응답의 `next_cursor` 를 넣는다
+   * @throws {NexonBadRequestError} `item_name` 이 비어 있거나, `cursor` 가 잘못됐을 때
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *
@@ -52,7 +54,7 @@ export class MabinogiHeroesMarketplaceClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 거래소 시세 차트에 가격 기록을 가져올 때
@@ -61,7 +63,7 @@ export class MabinogiHeroesMarketplaceClient {
    *   console.log(record.date_update, record.average_price, record.item_option?.prefix_enchant_preset_1);
    * }
    *
-   * // 다음 페이지
+   * // 기록이 더 있으면 다음 페이지까지 이어서 가져올 때
    * if (first.next_cursor) {
    *   const next = await client.mabinogiHeroes.marketplace.listHistory({
    *     item_name: '인챈트 스크롤',
@@ -75,7 +77,7 @@ export class MabinogiHeroesMarketplaceClient {
     assertNonEmptyString(
       (params as HeroesMarketHistoryRequest | undefined)?.item_name,
       'item_name',
-      "조회할 아이템 명을 넘겨주세요 (예: { item_name: '인챈트 스크롤' }).",
+      "{ item_name: '인챈트 스크롤' } 처럼 조회할 아이템 이름을 넣어 주세요.",
     );
     return this.http.get<HeroesMarketHistory>(
       `${MabinogiHeroesMarketplaceClient.BASE}/marketplace/market-history`,
@@ -85,7 +87,7 @@ export class MabinogiHeroesMarketplaceClient {
   }
 
   /**
-   * 골드 거래소에서 최근 1주간 구매량 상위 30명의 기록을 조회한다.
+   * 골드 거래소에서 최근 1주 동안 골드를 가장 많이 구매한 30명을 조회한다.
    *
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
@@ -95,7 +97,7 @@ export class MabinogiHeroesMarketplaceClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 골드 거래소 주간 리포트에 구매 상위권을 표시할 때
@@ -114,7 +116,7 @@ export class MabinogiHeroesMarketplaceClient {
   }
 
   /**
-   * 골드 거래소에서 최근 1주간 판매량 상위 30명의 기록을 조회한다.
+   * 골드 거래소에서 최근 1주 동안 골드를 가장 많이 판매한 30명을 조회한다.
    *
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
@@ -124,7 +126,7 @@ export class MabinogiHeroesMarketplaceClient {
    * import { NexonClient } from 'nexon-open-api';
    *
    * const apiKey = process.env['NEXON_API_KEY'];
-   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정하세요.');
+   * if (!apiKey) throw new Error('NEXON_API_KEY를 설정해 주세요.');
    * const client = new NexonClient({ apiKey });
    *
    * // 골드 거래소 주간 리포트에 판매 상위권을 표시할 때

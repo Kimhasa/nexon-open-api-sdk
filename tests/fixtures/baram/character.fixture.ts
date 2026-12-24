@@ -7,7 +7,7 @@ import type {
   BaramCharacterTitleEquipment,
 } from '../../../src/games/baram/character/types.js';
 
-// 포털 스펙(specs/openapi/baram/13.yaml) 스키마와 example 로 합성한 값. 실 캐릭터 데이터가 아니다.
+// 포털 스펙(specs/openapi/baram/13.yaml) 스키마와 example로 합성한 값이다. 실제 캐릭터 데이터가 아니다.
 
 export const baramOcidFixture = {
   ocid: 'test-baram-ocid-0001',
@@ -57,7 +57,7 @@ export const baramCharacterGuildFixture: BaramCharacterGuild = {
   guild_name: '테스트문파',
 };
 
-/** 문파 미가입 캐릭터를 가정한 응답 (nullable 경로) */
+/** 문파에 가입하지 않아 guild_name이 null인 캐릭터의 응답 */
 export const baramCharacterNoGuildFixture: BaramCharacterGuild = {
   guild_name: null,
 };

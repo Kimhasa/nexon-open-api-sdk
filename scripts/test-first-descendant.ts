@@ -1,12 +1,12 @@
 /**
- * 퍼스트 디센던트 실제 API로 SDK를 검증하는 스크립트.
+ * 퍼스트 디센던트의 실제 API를 불러 SDK를 검증한다.
  *
  * 사용법:
  *   1. .env 파일에 NEXON_TFD_API_KEY, TFD_USER_NAME (예: 닉네임#1234) 설정
- *   2. tsx scripts/test-first-descendant.ts 실행
+ *   2. yarn test:first-descendant 실행
  *
- * 메타데이터는 API 키가 필요 없는 정적 파일이라, 키가 없으면 메타데이터 32개만 확인한다.
- * TFD_LANGUAGE 로 메타데이터 언어를 바꿀 수 있다 (기본값 ko).
+ * 메타데이터는 API Key가 필요 없는 정적 파일이라, API Key가 없으면 메타데이터 32개만 확인한다.
+ * TFD_LANGUAGE로 메타데이터 언어를 바꿀 수 있다 (기본값 ko).
  */
 import 'dotenv/config';
 import { NexonClient, TFD_LANGUAGE_CODES, maskIdentifiers } from '../src/index.js';
@@ -24,7 +24,7 @@ if (LANGUAGE === undefined) {
 }
 const language: TfdLanguageCode = LANGUAGE;
 
-// 메타데이터는 키를 검증하지 않으므로 키가 없어도 자리표시자로 클라이언트를 만든다
+// 메타데이터는 API Key를 검사하지 않으므로 API Key가 없으면 임시 값으로 클라이언트를 만든다
 const client = new NexonClient({
   apiKey: apiKey || 'no-api-key',
   responseValidation: true,
@@ -49,7 +49,7 @@ async function test(name: string, fn: () => Promise<void>): Promise<void> {
   }
 }
 
-// ─── 1. Meta (키 불필요) ─────────────────────────────────────────────────────
+// 메타데이터 (API Key 불필요)
 console.log(`\n📋 Meta API (${language})`);
 
 const metaCalls: ReadonlyArray<readonly [string, () => Promise<readonly unknown[]>]> = [
@@ -96,19 +96,21 @@ for (const [name, call] of metaCalls) {
 }
 
 if (!apiKey || !userName) {
-  console.log('\n⏭️  계정·추천 모듈·리더보드 API — NEXON_TFD_API_KEY, TFD_USER_NAME 미설정, 스킵');
+  console.log(
+    '\n⏭️  NEXON_TFD_API_KEY 또는 TFD_USER_NAME이 없어 계정, 추천 모듈, 리더보드 API 생략',
+  );
 } else {
-  // ─── 2. OUID ───────────────────────────────────────────────────────────────
+  // 식별자(ouid)
   console.log('\n📋 OUID');
 
   let ouid: TfdOuid | undefined;
 
   await test('getOuid', async () => {
     ouid = await tfd.getOuid(userName);
-    if (!ouid) throw new Error('ouid가 비어있음');
+    if (!ouid) throw new Error('ouid가 비어 있음');
   });
 
-  // ─── 3. User ───────────────────────────────────────────────────────────────
+  // 계정 정보
   let descendantId: string | undefined;
   let weaponId: string | undefined;
 
@@ -160,7 +162,7 @@ if (!apiKey || !userName) {
     });
   }
 
-  // ─── 4. Recommendation ─────────────────────────────────────────────────────
+  // 추천 모듈
   console.log('\n📋 Recommendation API');
 
   await test('recommendation.getModule', async () => {
@@ -179,7 +181,7 @@ if (!apiKey || !userName) {
     );
   });
 
-  // ─── 5. Leaderboard ────────────────────────────────────────────────────────
+  // 리더보드
   console.log('\n📋 Leaderboard API');
 
   // 솔로 리더보드는 계승자 번호가 필수다. 장착 계승자를 못 읽었으면 도감의 첫 계승자를 쓴다.
@@ -222,11 +224,11 @@ if (!apiKey || !userName) {
   });
 }
 
-// ─── Summary ─────────────────────────────────────────────────────────────────
-console.log(`\n${'═'.repeat(60)}`);
+// 결과
+console.log(`\n${'='.repeat(60)}`);
 console.log(
   `  First Descendant E2E: ${passed} passed, ${failed} failed (total ${passed + failed})`,
 );
-console.log(`${'═'.repeat(60)}\n`);
+console.log(`${'='.repeat(60)}\n`);
 
 process.exit(failed > 0 ? 1 : 0);

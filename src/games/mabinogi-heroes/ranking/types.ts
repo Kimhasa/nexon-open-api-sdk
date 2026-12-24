@@ -1,32 +1,32 @@
-/** 랭킹 유형. `"0"`: 공격력 기준 순위, `"1"`: 마법 공격력 기준 순위 (숫자가 아닌 문자열) */
+/** 순위 기준. 숫자가 아닌 문자열이다 (`'0'`: 공격력, `'1'`: 마법 공격력). */
 export type HeroesRankingType = '0' | '1';
 
-// ─── GET /heroes/v2/ranking/hall-of-honor ───────────────────────────────────
+// GET /heroes/v2/ranking/hall-of-honor
 
-/** 명예의 전당 랭킹 조회 요청 파라미터 */
+/** 명예의 전당에서 볼 순위를 고르는 요청. `client.mabinogiHeroes.ranking.getHallOfHonor()` 에 넣는다. */
 export interface HeroesHallOfHonorRankingRequest {
-  /** 랭킹 유형. `"0"`: 공격력 (200위까지), `"1"`: 마법 공격력 (100위까지) */
+  /** 순위 기준 (`'0'`: 공격력 200위까지, `'1'`: 마법 공격력 100위까지) */
   readonly ranking_type: HeroesRankingType;
 }
 
-// ─── GET /heroes/v2/ranking/real-time ───────────────────────────────────────
+// GET /heroes/v2/ranking/real-time
 
-/** 실시간 랭킹 조회 요청 파라미터 */
+/** 실시간 랭킹에서 볼 순위와 페이지를 고르는 요청. `client.mabinogiHeroes.ranking.getRealTime()` 에 넣는다. */
 export interface HeroesRealTimeRankingRequest {
-  /** 랭킹 유형. `"0"`: 공격력 (4000위까지), `"1"`: 마법 공격력 (2000위까지) */
+  /** 순위 기준 (`'0'`: 공격력 4,000위까지, `'1'`: 마법 공격력 2,000위까지) */
   readonly ranking_type: HeroesRankingType;
-  /** 페이지 번호 (1부터, 한 페이지당 최대 500개) */
+  /** 페이지 번호. 1부터 시작하고, 한 페이지에 최대 500명이 나온다. */
   readonly page_no: number;
 }
 
-/** 랭킹 항목 (명예의 전당·실시간 공통). 두 랭킹 메서드는 이 항목의 배열을 돌려준다 */
+/** 순위 한 줄. `client.mabinogiHeroes.ranking` 의 두 메서드가 이 배열을 돌려준다. */
 export interface HeroesRankingEntry {
-  /** 순위 기준. 문자열 "0"은 공격력, "1"은 마법 공격력이다. */
+  /** 순위 기준 (`"0"`: 공격력, `"1"`: 마법 공격력) */
   readonly ranking_type: string;
-  /** 랭킹 순위 */
+  /** 순위 */
   readonly ranking: number;
-  /** 캐릭터 명 */
+  /** 캐릭터 이름 */
   readonly character_name: string;
-  /** 공격력 또는 마법 공격력 점수. 조회할 때 고른 순위 기준으로 결정된다. */
+  /** 점수. 요청한 순위 기준에 따라 공격력 또는 마법 공격력이다. */
   readonly score: number;
 }

@@ -13,13 +13,12 @@ import type { FcRankerStats } from './ranker/types.js';
 import type { FcMaxDivision, FcTradeRecord, FcUserBasic } from './user/types.js';
 
 /**
- * EA SPORTS FC 온라인 응답 shape descriptors.
+ * EA SPORTS FC 온라인 응답의 최상위 키와 타입.
  *
- * 각 엔드포인트의 top-level 키와 타입을 정의합니다.
- * `responseValidation: true` 시 런타임에서 응답 shape drift를 감지하는 데 사용됩니다.
+ * `responseValidation: true` 로 만든 클라이언트가 응답이 이 모양과 다르면 경고를 남긴다.
  */
 
-// ─── User / ID ──────────────────────────────────────────────────────────────
+// 계정
 
 export const FC_OUID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -56,7 +55,7 @@ export const FC_TRADE_LIST_SHAPE = arrayOf({
   } satisfies ExpectedKeysOf<FcTradeRecord>,
 });
 
-// ─── Match ──────────────────────────────────────────────────────────────────
+// 매치
 
 export const FC_MATCH_ID_LIST_SHAPE = arrayOf('string');
 
@@ -69,7 +68,7 @@ export const FC_MATCH_DETAIL_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<FcMatchDetail>,
 };
 
-// ─── Ranker ─────────────────────────────────────────────────────────────────
+// 랭커
 
 export const FC_RANKER_STATS_SHAPE = arrayOf({
   expectedKeys: {
@@ -81,7 +80,7 @@ export const FC_RANKER_STATS_SHAPE = arrayOf({
   } satisfies ExpectedKeysOf<FcRankerStats>,
 });
 
-// ─── Metadata ───────────────────────────────────────────────────────────────
+// 메타데이터
 
 export const FC_MATCH_TYPE_META_SHAPE = arrayOf({
   expectedKeys: { matchtype: 'number', desc: 'string' } satisfies ExpectedKeysOf<FcMatchTypeMeta>,
@@ -111,7 +110,7 @@ export const FC_DIVISION_META_SHAPE = arrayOf({
 });
 
 export const FC_SEASON_META_SHAPE = arrayOf({
-  // 포털 스펙과 실제 정적 응답의 시즌 ID 키 및 타입이 다릅니다.
+  // 포털 스펙은 seasonId 정수, 실제 정적 응답은 seasonid 문자열이라 어느 쪽이 와도 경고하지 않는다.
   expectedKeys: { matchtype: 'number', seasonId: 'optional', seasonid: 'optional' },
 });
 

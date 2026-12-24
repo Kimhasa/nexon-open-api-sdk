@@ -41,7 +41,7 @@ describe('validateShape', () => {
       character_skills: [],
       extra_info: {},
     };
-    // guild_name은 optional이므로 없어도 OK
+    // guild_name은 optional이라 없어도 된다
     expect(validateShape(TEST_URL, data, basicShape)).toBeNull();
   });
 
@@ -75,7 +75,7 @@ describe('validateShape', () => {
   it('타입이 다르면 typeMismatches에 포함된다', () => {
     const data = {
       character_name: '테스트',
-      character_level: '250', // string이지만 number 예상
+      character_level: '250', // number가 와야 할 자리의 string
       world_name: '스카니아',
       character_skills: [],
       extra_info: {},
@@ -92,7 +92,7 @@ describe('validateShape', () => {
       character_name: '테스트',
       character_level: 250,
       world_name: '스카니아',
-      character_skills: 'not-an-array', // string이지만 array 예상
+      character_skills: 'not-an-array', // array가 와야 할 자리의 string
       extra_info: {},
     };
     const result = validateShape(TEST_URL, data, basicShape);
@@ -108,7 +108,7 @@ describe('validateShape', () => {
       character_level: 250,
       world_name: '스카니아',
       character_skills: [],
-      extra_info: null, // null이지만 object 예상 → OK
+      extra_info: null, // object로 선언한 키의 null은 허용한다
     };
     expect(validateShape(TEST_URL, data, basicShape)).toBeNull();
   });
@@ -196,7 +196,7 @@ describe('validateShape', () => {
     };
     const data = { name: '테스트', old_field: 'value' };
     const result = validateShape(TEST_URL, data, shape);
-    // old_field는 deprecated이므로 unexpectedKeys에 포함되지 않음
+    // old_field는 deprecated로 선언해 unexpectedKeys에 들어가지 않는다
     expect(result).toBeNull();
     expect(spy).toHaveBeenCalledWith('[nexon-sdk] DEPRECATED: old_field는 제거 예정입니다.');
   });
@@ -260,12 +260,12 @@ describe('validateShape', () => {
 
   it('복합 불일치를 모두 감지한다', () => {
     const data = {
-      character_name: 123, // type mismatch
+      character_name: 123, // 타입 불일치
       // character_level 누락
       world_name: '스카니아',
       character_skills: [],
       extra_info: {},
-      bonus: true, // unexpected
+      bonus: true, // 예상에 없는 키
     };
     const result = validateShape(TEST_URL, data, basicShape);
     expect(result).not.toBeNull();

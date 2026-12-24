@@ -52,13 +52,15 @@ import type { Union, UnionArtifact, UnionChampion, UnionRaider } from './union/t
 import type { Achievement } from './user-types.js';
 
 /**
- * 메이플스토리 KMS 응답 shape descriptors.
+ * 메이플스토리(KMS) 응답마다 최상위에 있어야 할 키와 타입.
  *
- * 각 엔드포인트의 top-level 키와 타입을 정의합니다.
- * `responseValidation: true` 시 런타임에서 응답 shape drift를 감지하는 데 사용됩니다.
+ * `responseValidation: true` 로 켜면 실제 응답과 비교해, 키가 빠지거나 타입이 달라졌을 때 경고한다.
+ *
+ * 날짜를 생략하고 최근 데이터를 조회하면 기준일(`date`)에 null이 오고, 강화 기록의 마지막 페이지에서는
+ * `next_cursor` 에 null이 온다. 그래서 두 키는 있는지만 확인한다(`'any'`).
  */
 
-// ─── User / ID ──────────────────────────────────────────────────────────────
+// 식별자와 업적
 
 export const OCID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -78,7 +80,7 @@ export const ACHIEVEMENT_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<Achievement>,
 };
 
-// ─── Character ──────────────────────────────────────────────────────────────
+// 캐릭터
 
 export const CHARACTER_LIST_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -88,7 +90,6 @@ export const CHARACTER_LIST_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     character_name: 'string',
     world_name: 'string',
@@ -109,7 +110,6 @@ export const CHARACTER_BASIC_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_POPULARITY_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     popularity: 'number',
   } satisfies ExpectedKeysOf<CharacterPopularity>,
@@ -117,7 +117,6 @@ export const CHARACTER_POPULARITY_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_STAT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     character_class: 'string',
     final_stat: 'array',
@@ -127,7 +126,6 @@ export const CHARACTER_STAT_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_HYPER_STAT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     character_class: 'string',
     use_preset_no: 'string',
@@ -143,7 +141,6 @@ export const CHARACTER_HYPER_STAT_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_PROPENSITY_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     charisma_level: 'number',
     sensibility_level: 'number',
@@ -156,7 +153,6 @@ export const CHARACTER_PROPENSITY_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_ABILITY_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     ability_grade: 'string',
     ability_info: 'array',
@@ -171,7 +167,6 @@ export const CHARACTER_ABILITY_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_ITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     character_gender: 'string',
     character_class: 'string',
@@ -181,9 +176,9 @@ export const CHARACTER_ITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
     item_equipment_preset_1: 'array',
     item_equipment_preset_2: 'array',
     item_equipment_preset_3: 'array',
-    // 칭호를 장착하지 않았으면 null이 온다 (object 검사는 null을 통과시킨다)
+    // 칭호를 장착하지 않았으면 null이 온다. 'object' 검사는 null도 통과시킨다
     title: 'object',
-    // 포털 스펙에는 없고 실제 응답에 있는 칭호 프리셋 (2026-11-24 실측)
+    // 포털 스펙에는 없지만 실제 응답에 오는 칭호 프리셋이다 (2026-11-24 실측)
     title_preset1: 'optional',
     title_preset2: 'optional',
     title_preset3: 'optional',
@@ -196,11 +191,10 @@ export const CHARACTER_ITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_CASHITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     character_gender: 'string',
     character_class: 'string',
-    // 응답 타입에서 필수인 키라 있는지만 본다. 값 형식은 강제하지 않는다
+    // 응답 타입에서 필수인 키라 있는지만 확인하고 값의 타입은 보지 않는다
     character_look_mode: 'any',
     // 적용 중인 프리셋 번호가 없으면 null이 온다
     preset_no: 'any',
@@ -219,7 +213,6 @@ export const CHARACTER_CASHITEM_EQUIPMENT_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_SYMBOL_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     character_class: 'string',
     symbol: 'array',
@@ -228,7 +221,6 @@ export const CHARACTER_SYMBOL_EQUIPMENT_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_SET_EFFECT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     set_effect: 'array',
   } satisfies ExpectedKeysOf<CharacterSetEffect>,
@@ -236,14 +228,13 @@ export const CHARACTER_SET_EFFECT_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_BEAUTY_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     character_gender: 'string',
     character_class: 'string',
     character_hair: 'object',
     character_face: 'object',
     character_skin: 'object',
-    // 제로, 엔젤릭버스터가 아니면 null이 온다
+    // 제로나 엔젤릭버스터가 아니면 null이 온다
     additional_character_hair: 'object',
     additional_character_face: 'object',
     additional_character_skin: 'object',
@@ -252,7 +243,6 @@ export const CHARACTER_BEAUTY_EQUIPMENT_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_ANDROID_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     // 안드로이드를 장착하지 않은 캐릭터는 이름부터 잡화상점 이용 여부까지 null이 온다
     android_name: 'any',
@@ -278,7 +268,6 @@ export const CHARACTER_ANDROID_EQUIPMENT_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_PET_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     // 펫을 장착하지 않은 칸은 null이 온다
     pet_1_name: 'any',
@@ -391,7 +380,7 @@ export const CHARACTER_PET_EQUIPMENT_SHAPE: ShapeDescriptor = {
     world_link_pet_3_date_expire: 'optional',
     world_link_pet_3_appearance: 'optional',
     world_link_pet_3_appearance_icon: 'optional',
-    // 포털 스펙은 객체, 스펙 정의가 같은 world_share_pet_equipment_preset 은 실측에서 배열이라 타입을 강제하지 않는다
+    // 포털 스펙에는 객체로 적혀 있지만, 정의가 같은 world_share_pet_equipment_preset 이 실측에서 배열로 와서 타입은 보지 않는다
     world_link_pet_equipment_preset: 'optional',
     world_link_petite_luna_pet_skill: 'optional',
     pet_look_slot_activate_flag: 'optional',
@@ -404,7 +393,6 @@ export const CHARACTER_PET_EQUIPMENT_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_SKILL_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     character_class: 'string',
     // 값이 없으면 null이 온다
@@ -415,7 +403,6 @@ export const CHARACTER_SKILL_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_LINK_SKILL_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     // 직업 정보가 없으면 null이 온다
     character_class: 'any',
@@ -433,7 +420,6 @@ export const CHARACTER_LINK_SKILL_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_VMATRIX_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     // 직업 정보가 없으면 null이 온다
     character_class: 'any',
@@ -450,7 +436,6 @@ export const CHARACTER_VMATRIX_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_HEXAMATRIX_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     // HEXA 코어 정보가 없으면 null이 온다
     character_hexa_core_equipment: 'any',
@@ -459,7 +444,6 @@ export const CHARACTER_HEXAMATRIX_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_HEXAMATRIX_STAT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     // 직업 정보가 없으면 null이 온다
     character_class: 'any',
@@ -477,7 +461,6 @@ export const CHARACTER_HEXAMATRIX_STAT_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_DOJANG_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     character_class: 'string',
     world_name: 'string',
@@ -490,7 +473,6 @@ export const CHARACTER_DOJANG_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_OTHER_STAT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     // 기타 능력치가 없는 캐릭터는 null이 온다
     other_stat: 'any',
@@ -511,9 +493,9 @@ export const CHARACTER_RING_EXCHANGE_SKILL_EQUIPMENT_SHAPE: ShapeDescriptor = {
 
 export const CHARACTER_RING_RESERVE_SKILL_EQUIPMENT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 반지 미장착 시 null이 올 수 있어 문자열 필드는 타입을 강제하지 않는다
     date: 'any',
     character_class: 'string',
+    // 예비 특수 반지를 장착하지 않았으면 null이 온다
     special_ring_reserve_name: 'any',
     special_ring_reserve_level: 'any',
     special_ring_reserve_icon: 'any',
@@ -521,32 +503,30 @@ export const CHARACTER_RING_RESERVE_SKILL_EQUIPMENT_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<CharacterRingReserveSkillEquipment>,
 };
 
-// ─── Union ──────────────────────────────────────────────────────────────────
+// 유니온
 
 export const UNION_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     union_level: 'number',
     union_grade: 'string',
     // 아티팩트가 생기기 전 날짜의 값은 실 API로 확인하지 못해, 빠지거나 null이어도 알리지 않는다
     union_artifact_level: 'optional',
     union_artifact_exp: 'optional',
-    // 2026년 12월 17일 점검 이후 데이터는 null이 온다 (포털 스펙 설명)
+    // 포털 스펙에 따르면 2026년 12월 17일 점검 이후 데이터는 null이 온다
     union_artifact_point: 'optional',
   } satisfies ExpectedKeysOf<Union>,
 };
 
 export const UNION_RAIDER_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     union_raider_stat: 'array',
     union_occupied_stat: 'array',
     union_inner_stat: 'array',
     union_block: 'array',
     use_preset_no: 'number',
-    // 응답 타입이 받는 null은 object 검사도 통과한다
+    // 프리셋은 null일 수 있고, 'object' 검사는 null도 통과시킨다
     union_raider_preset_1: 'object',
     union_raider_preset_2: 'object',
     union_raider_preset_3: 'object',
@@ -560,7 +540,6 @@ export const UNION_RAIDER_SHAPE: ShapeDescriptor = {
 
 export const UNION_ARTIFACT_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     union_artifact_effect: 'array',
     union_artifact_crystal: 'array',
@@ -575,25 +554,23 @@ export const UNION_ARTIFACT_SHAPE: ShapeDescriptor = {
 
 export const UNION_CHAMPION_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     union_champion: 'array',
     champion_badge_total_info: 'array',
   } satisfies ExpectedKeysOf<UnionChampion>,
 };
 
-// ─── Guild ──────────────────────────────────────────────────────────────────
+// 길드
 
 export const GUILD_ID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 없는 길드면 넥슨이 200과 null 을 준다 (2026-11-24 실측). SDK가 NexonNotFoundError 로 바꾼다
+    // 없는 길드를 찾으면 넥슨이 200과 null을 돌려준다 (2026-11-24 실측). SDK는 이를 NexonNotFoundError 로 바꾼다
     oguild_id: 'any',
   } satisfies ExpectedKeysOf<GuildIdResponse>,
 };
 
 export const GUILD_BASIC_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 최근 데이터 조회(date 생략)에서는 null이 온다
     date: 'any',
     world_name: 'string',
     guild_name: 'string',
@@ -609,7 +586,7 @@ export const GUILD_BASIC_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<GuildBasic>,
 };
 
-// ─── Ranking ────────────────────────────────────────────────────────────────
+// 랭킹
 
 export const RANKING_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -617,13 +594,12 @@ export const RANKING_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<OverallRanking>,
 };
 
-// ─── History ────────────────────────────────────────────────────────────────
+// 강화 기록
 
 export const STARFORCE_HISTORY_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     count: 'number',
     starforce_history: 'array',
-    // 마지막 페이지에서는 null이 온다
     next_cursor: 'any',
   } satisfies ExpectedKeysOf<StarforceHistory>,
 };
@@ -632,7 +608,6 @@ export const POTENTIAL_HISTORY_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     count: 'number',
     potential_history: 'array',
-    // 마지막 페이지에서는 null이 온다
     next_cursor: 'any',
   } satisfies ExpectedKeysOf<PotentialHistory>,
 };
@@ -641,7 +616,6 @@ export const CUBE_HISTORY_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     count: 'number',
     cube_history: 'array',
-    // 마지막 페이지에서는 null이 온다
     next_cursor: 'any',
   } satisfies ExpectedKeysOf<CubeHistory>,
 };
@@ -650,12 +624,11 @@ export const SOUL_POTENTIAL_HISTORY_SHAPE: ShapeDescriptor = {
   expectedKeys: {
     count: 'number',
     soul_potential_history: 'array',
-    // 마지막 페이지에서는 null이 온다
     next_cursor: 'any',
   } satisfies ExpectedKeysOf<SoulPotentialHistory>,
 };
 
-// ─── Notice ─────────────────────────────────────────────────────────────────
+// 공지
 
 export const NOTICE_LIST_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -707,14 +680,14 @@ export const CASHSHOP_NOTICE_DETAIL_SHAPE: ShapeDescriptor = {
     url: 'string',
     contents: 'string',
     date: 'string',
-    // 상시 판매 공지는 null이 올 수 있다 (목록 응답에서 실측)
+    // 상시 판매 공지는 null일 수 있다 (목록 응답에서 실측)
     date_sale_start: 'any',
     date_sale_end: 'any',
     ongoing_flag: 'string',
   } satisfies ExpectedKeysOf<CashshopNoticeDetail>,
 };
 
-// ─── Battle Practice ────────────────────────────────────────────────────────
+// 연무장
 
 export const BATTLE_PRACTICE_REPLAY_ID_SHAPE: ShapeDescriptor = {
   expectedKeys: {
@@ -764,11 +737,11 @@ export const BATTLE_PRACTICE_CHARACTER_INFO_SHAPE: ShapeDescriptor = {
   } satisfies ExpectedKeysOf<BattlePracticeCharacterInfo>,
 };
 
-// ─── Scheduler ──────────────────────────────────────────────────────────────
+// 스케줄러
 
 export const SCHEDULER_CHARACTER_STATE_SHAPE: ShapeDescriptor = {
   expectedKeys: {
-    // 기준일에 접속하지 않은 캐릭터는 값이 비어 올 수 있다
+    // 기준일에 접속하지 않은 캐릭터는 값이 비어 있을 수 있다
     date: 'any',
     character_name: 'string',
     world_name: 'string',
