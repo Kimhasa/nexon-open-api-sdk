@@ -40,7 +40,7 @@ export interface MabinogiNpcShopListRequest {
   readonly channel: number;
 }
 
-/** 상점 아이템의 판매 가격. 화폐 종류마다 하나씩 온다. */
+/** 상점 아이템의 판매 가격 한 건. 화폐 종류와 수량을 담는다. */
 export interface MabinogiNpcShopPrice {
   /** 화폐 종류 */
   readonly price_type: string;

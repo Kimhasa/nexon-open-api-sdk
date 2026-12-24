@@ -134,7 +134,8 @@ for (const part of gear.external_component) {
   - 커스터마이징의 진화 단계인 `customizing_item_evolution_stage`와 `customizing_item_current_evolution_stage`
   - 장착 무기의 `module_max_capacity`, `module_capacity`, `energy_activator_use_count`, `perk_ability_enchant_level`, `core_unlock_flag`
   - 아르케 조율을 하지 않은 계승자의 `arche_tuning_board_group_id`
-- 옵션 값인 `additional_stat_value`와 `core_option_value`, 아르케 조율 노드의 좌표인 `position_row`와 `position_column`은 문자열입니다. 계산할 때는 `Number()`로 바꿔 주세요.
+- 옵션 값인 `additional_stat_value`와 `core_option_value`는 문자열입니다.
+- 아르케 조율 노드의 좌표인 `position_row`와 `position_column`도 문자열입니다. `meta.getArcheTuningBoard()`의 좌표는 숫자이므로, 비교할 때는 `Number()`로 바꿔 주세요.
 - 아르케 조율을 조회할 때 넣는 `descendant_group_id`는 `meta.getDescendantGroup()`에서 찾습니다.
 
 ### 계승자, 무기, 모듈 도감

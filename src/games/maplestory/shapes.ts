@@ -54,10 +54,11 @@ import type { Achievement } from './user-types.js';
 /**
  * 메이플스토리(KMS) 응답마다 최상위에 있어야 할 키와 타입.
  *
- * `responseValidation: true` 로 켜면 실제 응답과 비교해, 키가 빠지거나 타입이 달라졌을 때 경고한다.
+ * `responseValidation: true` 로 켜면 실제 응답과 비교해, 키가 빠졌거나 타입이 달라졌거나 여기에 없는 키가 왔을 때 경고한다.
  *
  * 날짜를 생략하고 최근 데이터를 조회하면 기준일(`date`)에 null이 오고, 강화 기록의 마지막 페이지에서는
  * `next_cursor` 에 null이 온다. 그래서 두 키는 있는지만 확인한다(`'any'`).
+ * 다만 날짜를 꼭 넣어야 하는 링 익스체인지는 `date` 가 문자열인지도 확인한다(`'string'`).
  */
 
 // 식별자와 업적

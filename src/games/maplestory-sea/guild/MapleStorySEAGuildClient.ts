@@ -82,7 +82,7 @@ export class MapleStorySEAGuildClient {
   // GET /maplestorysea/v1/guild/basic
 
   /**
-   * 길드 기본 정보(Guild basic information)로 레벨, 길드 마스터, 길드원 목록, 길드 스킬을 조회한다.
+   * 길드 기본 정보(Guild basic information)의 레벨, 길드 마스터, 길드원 목록, 길드 스킬을 조회한다.
    *
    * 2025년 4월 20일 데이터부터 조회할 수 있다. 게임에서 바뀐 내용은 약 15분 뒤 반영되고,
    * 지난 날짜의 데이터는 다음날 오전 2시부터 조회할 수 있다.

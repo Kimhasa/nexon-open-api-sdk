@@ -889,7 +889,6 @@ export class MapleStoryCharacterClient {
    *
    * @throws {NexonBadRequestError} ocid가 비어 있거나, 날짜 형식이 잘못되었거나, 2025-08-21부터 2026-03-18까지의 범위를 벗어났을 때
    * @throws {NexonNotFoundError} 유효하지 않은 식별자일 때. 게임 콘텐츠 변경으로 ocid가 바뀌었을 수 있으니 `getOcid()` 로 다시 조회한다
-   * @throws {NexonDataNotReadyError} 넣은 날짜의 데이터가 아직 준비되지 않았을 때
    * @throws {NexonAuthError} API Key가 유효하지 않을 때
    * @throws {NexonRateLimitError} 호출 허용량을 초과했을 때
    *

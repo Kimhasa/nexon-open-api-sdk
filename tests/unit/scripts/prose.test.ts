@@ -14,10 +14,12 @@ const rules = (text: string, code = true): string[] =>
 describe('findBannedPunctuation', () => {
   it.each([
     ['가운뎃점', `월드${DOT}서버`],
+    ['가운뎃점', '월드\u318D서버'],
     ['줄표', `기본 정보 ${EM_DASH} 응답`],
     ['줄표', `1${EN_DASH}200`],
     ['낱말 사이 붙임표', `보이드 침식 정화${HYPHEN}도전`],
     ['낱말 사이 붙임표', `getBasic${HYPHEN}기본 정보`],
+    ['낱말 사이 붙임표', `\`\${name}${HYPHEN}\${level}\``],
     ['줄표로 쓴 한글 자모', '이름 \u3161 설명'],
     ['구분선 장식', `// ${RULER} GET /path ${RULER}`],
   ])('%s: %s', (rule, text) => {

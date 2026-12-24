@@ -18,7 +18,9 @@ export function computeRetryDelay(attempt: number, baseDelayMs: number): number 
 /**
  * 자동으로 다시 시도할 HTTP 상태인지 확인한다.
  *
- * 호출량 초과(429)와 서버 오류(500~599)만 다시 시도한다. 잘못된 입력 같은 나머지 에러는 다시 보내도 결과가 같으므로 바로 알린다.
+ * 호출량 초과(429)와 서버 오류(500~599)만 다시 시도한다. 잘못된 입력은 다시 보내도 결과가 같으므로 바로 알린다.
+ * HTTP 400으로 오는 게임 점검 중과 데이터 준비 중도 바로 알린다. 점검은 몇 초 안에 끝나지 않고,
+ * 데이터 준비 중은 날짜를 잘못 넣었을 때도 오기 때문이다.
  */
 export function isRetryableStatus(status: number): boolean {
   return status === 429 || (status >= 500 && status < 600);

@@ -13,7 +13,10 @@ export interface GameApiMetadata {
   readonly lastVerifiedAt: string;
   /** 그 대조 결과가 처음 들어간 SDK 버전 (npm에 게시된 버전) */
   readonly sdkVersionAtVerification: string;
-  /** SDK가 지원하는 API 수. 게임 클라이언트에서 API를 조회하는 공개 메서드의 수와 같다 */
+  /**
+   * SDK가 지원하는 API 수. 게임 클라이언트의 공개 API 메서드 수와 같다.
+   * EA SPORTS FC 온라인은 요청 없이 이미지 주소만 만드는 메서드 2개도 센다.
+   */
   readonly endpointCount: number;
   /** 검증 방식과 범위 (영어로 적는다) */
   readonly note?: string | undefined;

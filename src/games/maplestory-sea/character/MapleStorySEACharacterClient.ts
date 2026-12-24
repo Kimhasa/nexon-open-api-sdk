@@ -79,7 +79,7 @@ export class MapleStorySEACharacterClient {
   // GET /maplestorysea/v1/character/basic
 
   /**
-   * 캐릭터 기본 정보(Basic character information)로 레벨, 직업, 월드, 소속 길드, 외형 이미지를 조회한다.
+   * 캐릭터 기본 정보(Basic character information)의 레벨, 직업, 월드, 소속 길드, 외형 이미지를 조회한다.
    *
    * 외형 이미지 주소에 쿼리 파라미터를 붙이면 동작과 표정을 바꿀 수 있다.
    *

@@ -148,7 +148,7 @@ export class MabinogiHeroesCharacterClient {
   /**
    * 장착소지품과 캐시소지품에 장착한 아이템을 강화, 인챈트, 색상 프리셋과 함께 조회한다.
    *
-   * 응답에는 인챈트 이름만 들어 있다. 인챈트의 등급과 능력치는 `client.mabinogiHeroes.meta.getEnchant()` 로 조회한다.
+   * 인챈트의 등급과 능력치는 응답에 없다. 접두인지 접미인지와 인챈트 이름을 `client.mabinogiHeroes.meta.getEnchant()` 에 넣어 조회한다.
    *
    * @param params.ocid - `getOcid()` 로 찾은 캐릭터 식별자
    * @throws {NexonBadRequestError} `ocid` 가 비어 있거나, 넥슨이 파라미터 오류(`OPENAPI00004`)로 응답했을 때

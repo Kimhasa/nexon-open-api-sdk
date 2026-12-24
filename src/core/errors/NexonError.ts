@@ -11,7 +11,7 @@ export interface NexonErrorPayload {
 /**
  * 이 SDK가 던지는 모든 에러의 기반 클래스.
  *
- * 타임아웃, 네트워크 오류, 본문이 JSON이 아닌 성공 응답, 응답코드 표에 없는 에러는 하위 클래스 없이 이 클래스로 던진다.
+ * 타임아웃, 네트워크 오류, 본문이 JSON이 아닌 성공 응답, 에러 코드와 HTTP 상태로 분류할 수 없는 에러는 하위 클래스 없이 이 클래스로 던진다.
  *
  * @example
  * ```ts
@@ -27,12 +27,15 @@ export interface NexonErrorPayload {
  */
 export class NexonError extends Error {
   /**
-   * 서버가 준 HTTP 상태 코드.
+   * HTTP 상태 코드. SDK가 요청 전에 막은 입력은 400이다.
    * 타임아웃이나 네트워크 오류처럼 응답을 끝까지 받지 못했으면 `undefined` 다.
    */
   readonly status: number | undefined;
 
-  /** NEXON Open API 에러 코드 (예: `'OPENAPI00007'`). 넥슨이 코드를 주지 않았으면 `undefined` 다. */
+  /**
+   * NEXON Open API 에러 코드 (예: `'OPENAPI00007'`). SDK가 요청 전에 막은 입력은 `'OPENAPI00004'` 다.
+   * 넥슨의 응답에 코드가 없으면 `undefined` 다. HTTP 429는 코드가 없어도 `'OPENAPI00007'` 로 채운다.
+   */
   readonly code: NexonErrorCode | undefined;
 
   /** 넥슨이 준 에러 메시지 원문. 넥슨이 주지 않았으면 `undefined` 다. */

@@ -172,7 +172,7 @@ try {
 문서: https://github.com/Kimhasa/nexon-open-api-sdk/blob/main/docs/maplestory-sea.md
 
 - `client.maplestorySEA.getOcid(characterName: string): Promise<OCID>`: 캐릭터 이름으로 캐릭터 식별자(ocid)를 조회한다.
-- `client.maplestorySEA.character.getBasic(params: OcidDateRequest): Promise<SEACharacterBasic>`: 캐릭터 기본 정보(Basic character information)로 레벨, 직업, 월드, 소속 길드, 외형 이미지를 조회한다.
+- `client.maplestorySEA.character.getBasic(params: OcidDateRequest): Promise<SEACharacterBasic>`: 캐릭터 기본 정보(Basic character information)의 레벨, 직업, 월드, 소속 길드, 외형 이미지를 조회한다.
 - `client.maplestorySEA.character.getPopularity(params: OcidDateRequest): Promise<SEACharacterPopularity>`: 캐릭터 인기도(Popularity)를 조회한다.
 - `client.maplestorySEA.character.getStat(params: OcidDateRequest): Promise<SEACharacterStat>`: 캐릭터 정보창의 스탯(종합 능력치, Comprehensive stats)을 조회한다.
 - `client.maplestorySEA.character.getHyperStat(params: OcidDateRequest): Promise<SEACharacterHyperStat>`: 하이퍼 스탯(Hyper Stat)의 프리셋별 레벨과 상승량, 남은 포인트를 조회한다.
@@ -196,14 +196,14 @@ try {
 - `client.maplestorySEA.union.getArtifact(params: OcidDateRequest): Promise<SEAUnionArtifact>`: 유니온 아티팩트(Union Artifact)의 효과 레벨과 크리스탈 옵션을 조회한다.
 - `client.maplestorySEA.union.getChampion(params: OcidDateRequest): Promise<SEAUnionChampion>`: 유니온 챔피언(Union Champion)의 캐릭터와 등급, 휘장 효과를 조회한다.
 - `client.maplestorySEA.guild.getId(guildName: string, worldName: SEAWorldName | (string & {})): Promise<GuildId>`: 길드 이름과 월드 이름으로 길드 식별자(oguild_id)를 조회한다.
-- `client.maplestorySEA.guild.getBasic(params: GuildIdDateRequest): Promise<SEAGuildBasic>`: 길드 기본 정보(Guild basic information)로 레벨, 길드 마스터, 길드원 목록, 길드 스킬을 조회한다.
+- `client.maplestorySEA.guild.getBasic(params: GuildIdDateRequest): Promise<SEAGuildBasic>`: 길드 기본 정보(Guild basic information)의 레벨, 길드 마스터, 길드원 목록, 길드 스킬을 조회한다.
 
 ## MapleStoryTaiwan (`client.maplestoryTW`)
 
 문서: https://github.com/Kimhasa/nexon-open-api-sdk/blob/main/docs/maplestory-tw.md
 
 - `client.maplestoryTW.getOcid(characterName: string): Promise<OCID>`: 캐릭터 이름으로 캐릭터 식별자(ocid)를 조회한다.
-- `client.maplestoryTW.character.getBasic(params: TWOcidDateRequest): Promise<TWCharacterBasic>`: 캐릭터 기본 정보(基本資訊)로 레벨, 직업, 월드, 소속 길드, 외형 이미지를 조회한다.
+- `client.maplestoryTW.character.getBasic(params: TWOcidDateRequest): Promise<TWCharacterBasic>`: 캐릭터 기본 정보(基本資訊)의 레벨, 직업, 월드, 소속 길드, 외형 이미지를 조회한다.
 - `client.maplestoryTW.character.getPopularity(params: TWOcidDateRequest): Promise<TWCharacterPopularity>`: 캐릭터 인기도(名聲)를 조회한다.
 - `client.maplestoryTW.character.getStat(params: TWOcidDateRequest): Promise<TWCharacterStat>`: 캐릭터 정보창의 스탯(종합 능력치, 綜合能力值)을 조회한다.
 - `client.maplestoryTW.character.getHyperStat(params: TWOcidDateRequest): Promise<TWCharacterHyperStat>`: 하이퍼 스탯(極限屬性)의 프리셋별 레벨과 상승량, 남은 포인트를 조회한다.
@@ -228,7 +228,7 @@ try {
 - `client.maplestoryTW.union.getArtifact(params: TWOcidDateRequest): Promise<TWUnionArtifact>`: 유니온 아티팩트(戰地神器)의 효과 레벨과 크리스탈 옵션을 조회한다.
 - `client.maplestoryTW.union.getChampion(params: TWOcidDateRequest): Promise<TWUnionChampion>`: 유니온 챔피언(聯盟冠軍)의 캐릭터와 등급, 휘장 효과를 조회한다.
 - `client.maplestoryTW.guild.getId(guildName: string, worldName: TWWorldName): Promise<GuildId>`: 길드 이름과 월드 이름으로 길드 식별자(oguild_id)를 조회한다.
-- `client.maplestoryTW.guild.getBasic(params: TWGuildIdDateRequest): Promise<TWGuildBasic>`: 길드 기본 정보(公會基本資訊)로 레벨, 길드 마스터, 길드원 목록, 길드 스킬을 조회한다.
+- `client.maplestoryTW.guild.getBasic(params: TWGuildIdDateRequest): Promise<TWGuildBasic>`: 길드 기본 정보(公會基本資訊)의 레벨, 길드 마스터, 길드원 목록, 길드 스킬을 조회한다.
 
 ## 퍼스트 디센던트 (`client.firstDescendant`)
 

@@ -28,7 +28,10 @@ export interface V4Honor {
   readonly honor_type_name: string;
   /** 명예 이름 */
   readonly honor_name: string;
-  /** 명예 만료 시각 (UTC, 예: `"2023-12-14T08:28:35Z"`). 만료 시각이 없으면 null */
+  /**
+   * 명예 만료 시각 (UTC, 예: `"2023-12-14T08:28:35Z"`). 만료가 없는 명예는 null일 수 있다.
+   * 포털 스펙에는 null 표기가 없고, 실제로 null이 오는지는 확인하지 못했다.
+   */
   readonly date_expire: string | null;
 }
 
@@ -46,7 +49,10 @@ export interface V4HonorEquipment {
   readonly honor_type_name: string;
   /** 장착 명예 이름 */
   readonly honor_name: string;
-  /** 장착 명예 만료 시각 (UTC). 만료 시각이 없으면 null */
+  /**
+   * 장착 명예 만료 시각 (UTC). 만료가 없는 명예는 null일 수 있다.
+   * 포털 스펙에는 null 표기가 없고, 실제로 null이 오는지는 확인하지 못했다.
+   */
   readonly date_expire: string | null;
 }
 

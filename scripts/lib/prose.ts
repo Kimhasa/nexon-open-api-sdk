@@ -33,12 +33,15 @@ const HYPHEN = '\\x20-\\x20';
 const SPLIT_HINT = '문장을 나누거나 쌍점, 괄호, 쉼표로 바꿔 주세요.';
 
 const RULES: readonly Rule[] = [
-  { name: '가운뎃점', hint: '쉼표나 "와/과", "및"으로 바꿔 주세요.', pattern: /\u00B7/gu },
+  { name: '가운뎃점', hint: '쉼표나 "와/과", "및"으로 바꿔 주세요.', pattern: /[\u00B7\u318D]/gu },
   { name: '줄표', hint: SPLIT_HINT, pattern: /[\u2012-\u2015]/gu },
   {
     name: '낱말 사이 붙임표',
     hint: SPLIT_HINT,
-    pattern: new RegExp(`(?<=[${HANGUL}])${HYPHEN}(?=\\S)|(?<=\\S)${HYPHEN}(?=[${HANGUL}])`, 'gu'),
+    pattern: new RegExp(
+      `(?<=[${HANGUL}])${HYPHEN}(?=\\S)|(?<=\\S)${HYPHEN}(?=[${HANGUL}])|(?<=\\})${HYPHEN}(?=\\$\\{)`,
+      'gu',
+    ),
   },
   { name: '줄표로 쓴 한글 자모', hint: SPLIT_HINT, pattern: /(?<=^|\s)\u3161+(?=\s|$)/gu },
   {
