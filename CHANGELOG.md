@@ -11,6 +11,8 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
 ### Added
 
 - **마비노기** 포털 스펙 변경(2026-12-11) 반영 (API 5개 → 8개). 포털 스펙 기준이며 실 API는 아직 확인하지 않았다.
@@ -372,7 +374,8 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
 - Sub-path export: `nexon-open-api/maplestory`
 - MSW 기반 단위 테스트 (67개)
 
-[Unreleased]: https://github.com/Kimhasa/nexon-open-api-sdk/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Kimhasa/nexon-open-api-sdk/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Kimhasa/nexon-open-api-sdk/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Kimhasa/nexon-open-api-sdk/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/Kimhasa/nexon-open-api-sdk/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Kimhasa/nexon-open-api-sdk/releases/tag/v0.1.0
