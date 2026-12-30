@@ -1,7 +1,7 @@
 {
   "name": "nexon-open-api",
   "version": "0.3.0",
-  "description": "Type-safe SDK for every game on the NEXON Open API portal (14 games + notices). Zero dependencies, CJS + ESM.",
+  "description": "NEXON Open API 비공식 JavaScript, TypeScript 라이브러리. 메이플스토리, EA SPORTS FC 온라인, 마비노기 등 14개 게임을 지원합니다.",
   "author": "Kimhasa",
   "license": "MIT",
   "keywords": [
