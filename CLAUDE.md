@@ -538,7 +538,7 @@ yarn specs:fetch        포털 → specs/openapi/{slug}/{categoryId}.yaml, index
 | `tsup.config.ts`                | `entry` 에 `'{subpath}': 'src/games/{game}/index.ts'` 추가     |
 | `package.json`                  | `exports` 에 `./{subpath}` 추가 (기존 엔트리와 같은 조건 구성) |
 | `tests/mocks/handlers/index.ts` | 게임 핸들러 등록                                               |
-| `README.md`, `CLAUDE.md`        | 지원 게임 표와 그리드 갱신                                     |
+| `README.md`, `CLAUDE.md`        | README의 지원 게임 그리드와 이 파일의 지원 게임 표 갱신        |
 
 이 파일들은 모든 게임 작업이 함께 건드리는 **공용 파일**이다. 여러 게임을 병렬로 작업할 때는 게임 디렉토리(`src/games/{game}/`, `tests/fixtures/{game}/`, `{game}.handlers.ts`, `{game}-client.test.ts`, `docs/{game}.md`)를 먼저 완성하고, 공용 파일 변경은 추가 전용으로 최소화한다. 작업 지시에 공용 파일 담당이 따로 정해져 있으면 그 지시를 따른다.
 

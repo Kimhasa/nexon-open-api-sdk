@@ -326,9 +326,26 @@ try {
 
 `tsc`로 직접 컴파일한다면 `tsconfig.json`의 `module`을 `NodeNext`(또는 번들러를 쓸 때 `moduleResolution: "Bundler"`)로 둡니다.
 
+### 필요한 게임만 가져오기
+
+번들 크기를 줄이려면 `nexon-open-api/{게임}` 경로에서 필요한 게임만 가져옵니다. CommonJS의 `require`에서도 쓸 수 있고, 타입도 같은 경로에서 가져옵니다. `NexonNotFoundError` 같은 에러 클래스는 `nexon-open-api`에서 가져옵니다.
+
+```js
+import { HttpClient, MapleStoryClient } from 'nexon-open-api/maplestory';
+
+const maplestory = new MapleStoryClient(
+  new HttpClient({ apiKey: process.env.NEXON_API_KEY ?? '' }),
+);
+const ocid = await maplestory.getOcid('캐릭터명');
+const basic = await maplestory.character.getBasic({ ocid });
+console.log(basic.character_level);
+```
+
+경로 이름은 `maplestory`, `maplestory-m`, `maplestory-sea`, `maplestory-tw`, `fconline`, `first-descendant`, `mabinogi-heroes`, `sudden-attack`, `kartrider`, `baram`, `mabinogi`, `baram-yeon`, `v4`, `hit2`, `platform`입니다.
+
 ## 8. 다음 단계
 
-- **게임별 문서**: 게임마다 조회할 수 있는 항목과 예제가 있습니다. [README의 문서 표](../README.md#문서)에서 게임을 선택해 주세요.
+- **게임별 문서**: 게임마다 조회할 수 있는 항목과 예제가 있습니다. [README의 지원 게임](../README.md#지원-게임)에서 게임을 선택해 주세요.
 - **[FAQ](faq.md)**: "캐릭터를 못 찾아요", "오늘 데이터가 안 나와요", "너무 자주 호출했다고 나와요"처럼 자주 겪는 상황의 해결 방법입니다.
 - **[실행 예제](../examples/README.md)**: 복사해서 바로 실행할 수 있는 예제 모음입니다.
 - **[에러 처리](../README.md#에러-처리)**: 상황별로 어떤 에러가 발생하는지 안내합니다.
