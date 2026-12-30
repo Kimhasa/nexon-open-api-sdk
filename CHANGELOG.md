@@ -11,6 +11,19 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-30
+
+코드와 타입은 0.3.0과 같다. npm에 표시되는 문서와 설명만 바꿨다.
+
+### Changed
+
+- README를 짧게 다시 썼다. 게임별 진입점으로 가져오는 방법은 시작 가이드로, 재시도 대기 시간과 읽을 수 없는 응답의 설명은 FAQ로 옮겼다
+- npm 패키지 설명을 한국어로 바꿨다
+
+### Fixed
+
+- README의 설정 옵션 표에서 `logger` 를 함수라고 적은 설명을 고쳤다. `logger` 는 `{ onRequest, onResponse }` 처럼 함수를 담은 객체이며, 함수를 바로 넣으면 아무 일도 일어나지 않는다
+
 ## [0.3.0] - 2026-12-28
 
 ### Added
@@ -374,7 +387,8 @@ See [SEMVER.md](SEMVER.md) for versioning rules specific to this API wrapper SDK
 - Sub-path export: `nexon-open-api/maplestory`
 - MSW 기반 단위 테스트 (67개)
 
-[Unreleased]: https://github.com/Kimhasa/nexon-open-api-sdk/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Kimhasa/nexon-open-api-sdk/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/Kimhasa/nexon-open-api-sdk/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Kimhasa/nexon-open-api-sdk/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Kimhasa/nexon-open-api-sdk/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/Kimhasa/nexon-open-api-sdk/compare/v0.1.0...v0.1.1
