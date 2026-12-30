@@ -203,6 +203,8 @@ try {
 
 라이브러리는 HTTP 429 응답을 받으면 간격을 늘려 자동으로 재시도합니다(기본 3회). 재시도 후에도 요청이 실패하면 `NexonRateLimitError`가 발생합니다. 초당 호출 허용량을 초과했다면 잠시 뒤 다시 조회할 수 있습니다. 1일 호출 허용량에 도달했다면 잠시 뒤 다시 시도해도 해결되지 않습니다.
 
+라이브러리가 계산하는 대기 시간은 최대 30초입니다. 넥슨 서버가 기다릴 시간(`Retry-After`)을 알려 주면 그 시간만큼 기다립니다. 60초보다 길면 기다리지 않고 바로 에러를 던집니다.
+
 **해결**
 
 - **조회 결과를 캐시합니다.** 같은 캐릭터를 몇 분 안에 다시 조회하면 저장한 결과를 반환해 API 호출량을 줄일 수 있습니다. [시작 가이드의 봇 예제](getting-started.md#6-디스코드-봇에서-사용하기)에 간단한 구현이 있습니다.
@@ -320,6 +322,8 @@ console.log(await checking.maplestory.character.getBasic({ ocid }));
 `debug: true`와 함께 켜면 따로 `logger`를 적지 않아도 콘솔에 경고가 나옵니다. `debug: true`와 `logger`를 함께 쓰면 `logger`에 넣은 함수가 해당 로그의 콘솔 출력을 대신하고, 넣지 않은 로그는 그대로 콘솔에 나옵니다.
 
 - **응답과 타입 불일치**: 이 라이브러리는 NEXON Open API 포털 스펙을 기준으로 구현했고, 여러 캐릭터의 실서버 응답과 타입을 대조했습니다. 장비, 펫, 스킬 구성에 따라 검증에서 관찰하지 못한 값이 반환될 수 있습니다. [실서버 검증 내용](why.md#실서버-검증-내용)을 참고해 주세요. 응답과 타입이 다르면 게임 이름, 호출한 코드(예: `client.maplestory.character.getStat`), 기대한 값과 실제 값을 적어 [GitHub 이슈](https://github.com/Kimhasa/nexon-open-api-sdk/issues)에 남겨 주세요. API Key와 실제 캐릭터명, 계정 닉네임은 제외해 주세요.
+
+- **읽을 수 없는 응답**: HTTP 200으로 온 응답이 비어 있거나 JSON이 아니면 `NexonError`가 납니다. 원래 오류는 `err.cause`에 있습니다. 잠시 뒤 다시 조회하고, 계속되면 프록시나 보안 프로그램이 응답을 바꾸고 있지 않은지 확인해 주세요.
 
 NEXON Open API 자체의 점검과 변경 소식은 [NEXON Open API 공지](platform.md)(`client.platform.getNoticeList()`)로 확인할 수 있습니다.
 

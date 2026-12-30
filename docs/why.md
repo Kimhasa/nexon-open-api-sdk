@@ -249,4 +249,4 @@ AI 코딩 도구에 이 라이브러리를 알려 주는 방법은 [AI 코딩 �
 
 **한계**: 캐릭터마다 가진 데이터가 달라서, 검증 때 없던 장비, 펫, 스킬 구성에서는 또 다른 `null`이 나올 수 있습니다. 넥슨이 응답을 바꿀 수도 있습니다. 응답이 타입과 다르면 [이슈](https://github.com/Kimhasa/nexon-open-api-sdk/issues)로 알려 주세요 ([FAQ](faq.md#응답이-실제-게임과-달라요)).
 
-검증 절차는 [CONTRIBUTING.md](../CONTRIBUTING.md#실서버-확인)에 있습니다.
+게임별로 실제 응답이나 포털 스펙과 마지막으로 대조한 날짜와 방법은 `nexon-open-api`의 `getApiMetadata('maplestory')`로 볼 수 있습니다. 괄호 안에는 API 주소에 쓰는 게임 이름을 넣습니다. 예를 들어 메이플스토리M은 `maplestorym`, 퍼스트 디센던트는 `tfd`입니다. 검증 절차는 [CONTRIBUTING.md](../CONTRIBUTING.md#실서버-확인)에 있습니다.
