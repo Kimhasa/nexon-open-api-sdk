@@ -177,8 +177,8 @@ jobs:
 
           # 신뢰하는 기본 브랜치의 프롬프트에 보고서 경로만 넘긴다.
           {
-            printf 'diff: %s\ndrift: %s\n요약 저장 경로: %s\n\n' \
-              "$RUNNER_TEMP/portal-diff.md" "$RUNNER_TEMP/portal-drift.md" "$RUNNER_TEMP/claude-summary.md"
+            printf 'diff: %s\ndiff JSON: %s\ndrift: %s\n요약 저장 경로: %s\n\n' \
+              "$RUNNER_TEMP/portal-diff.md" "$RUNNER_TEMP/portal-diff.json" "$RUNNER_TEMP/portal-drift.md" "$RUNNER_TEMP/claude-summary.md"
             git show origin/main:.github/prompts/sdk-auto-update.md
           } > "$RUNNER_TEMP/sdk-prompt.md"
           {
@@ -298,6 +298,8 @@ jobs:
             elif [ "$PASSED" = true ]; then
               if [ "$remaining" -gt 0 ]; then
                 printf 'SDK 변경은 검증 게이트를 통과했지만 baseline 밖 drift가 %s건 남았습니다. CI의 Spec Drift 검사는 이 항목 때문에 실패하므로 아래 "남은 drift"를 사람이 마무리해 주세요.\n' "$remaining"
+              elif [ ! -s "$RUNNER_TEMP/sdk.patch" ]; then
+                echo '자동으로 고친 내용이 없어 커밋을 추가하지 않았습니다. 검증 게이트는 통과했습니다. 이유와 사람이 할 일은 아래 요약을 확인해 주세요.'
               else
                 echo 'SDK 자동 반영 검증을 통과했습니다.'
               fi

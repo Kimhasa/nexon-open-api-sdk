@@ -395,7 +395,7 @@ Base URL: `https://open.api.nexon.com/`
 - **포털 스펙은 실제 응답과 다를 수 있다.** 실측에서 null 허용 누락 500여 곳, 이름이 다른 필드(예: `scroll_upgradable_count` ↔ 실제 `scroll_upgradeable_count`), 타입 차이가 나왔다. 타입은 실제 응답을 따르고 근거는 `specs/drift-baseline.json` 에 둔다. 키가 있으면 새 타입도 `yarn test:deep` 으로 확인한다.
 - **없는 이름 조회:** 넥슨은 `OPENAPI00004` 를 돌려준다. 이름 조회 메서드는 `src/core/errors/name-lookup.ts` 의 `lookupByName` 으로 감싸 `NexonNotFoundError` 를 던진다. 새 게임의 이름 조회도 같은 방식을 쓴다.
 
-**포털 변경 대응**: 주간 API Monitor가 변경을 감지하면 스펙 갱신 PR을 열고, `sdk-auto-update.yml` 이 MINOR와 DEPRECATE 변경을 SDK에 자동 반영한다. MAJOR와 신규 게임은 사람이 판단한다 ("포털 변경 대응" 참고).
+**포털 변경 대응**: 주간 API Monitor가 변경을 감지하면 스펙 갱신 PR을 열고, `sdk-auto-update.yml` 이 MINOR와 DEPRECATE, 설명 변경을 SDK에 자동 반영한다. 설명만 바뀐 경우에도 실행된다. MAJOR와 신규 게임은 사람이 판단한다 ("포털 변경 대응" 참고).
 
 **후속 과제 (선택)**
 

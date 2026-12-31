@@ -231,6 +231,46 @@ ${fields}
     expect(reverted.changes.every(({ kind }) => kind === 'field-removed')).toBe(true);
   });
 
+  it('reports a changed file guide once, even when the file has several operations', () => {
+    const guide = (minutes: number): Snapshot =>
+      parseSnapshot(
+        'fixture/1.yaml',
+        `
+openapi: 3.0.3
+info:
+  title: 예시 API
+  description: |
+    게임 데이터는 평균 ${minutes}분 후 확인 가능합니다.
+    과거 데이터는 원하는 일자를 입력해 조회할 수 있습니다.
+paths:
+  /fixture/v1/basic:
+    get: { summary: 기본 정보 조회 }
+  /fixture/v1/stat:
+    get: { summary: 능력치 조회 }
+`,
+      );
+    expect(compareSnapshots(guide(15), guide(15))).toEqual({ changes: [], notes: [] });
+    const result = compareSnapshots(guide(15), guide(30));
+    expect(result).toEqual({
+      changes: [],
+      notes: [
+        {
+          game: 'fixture',
+          operation: 'fixture/1.yaml',
+          path: 'info',
+          kind: 'description-changed',
+          before:
+            '게임 데이터는 평균 15분 후 확인 가능합니다. 과거 데이터는 원하는 일자를 입력해 조회할 수 있습니다.',
+          after:
+            '게임 데이터는 평균 30분 후 확인 가능합니다. 과거 데이터는 원하는 일자를 입력해 조회할 수 있습니다.',
+        },
+      ],
+    });
+    expect(renderDiff(result.changes, result.notes)).toMatch(
+      /### 참고 \(1\)[\s\S]*` fixture\/1\.yaml ` ` info `: description-changed/,
+    );
+  });
+
   it('renders notes in their own section and shows the changed part of long descriptions', () => {
     const long = '가'.repeat(400);
     const report = renderDiff(changes, [

@@ -56,7 +56,7 @@ SDK 코드는 NEXON Open API 포털이 공개하는 OpenAPI YAML(`specs/openapi/
 
 1. **주간 모니터:** `api-monitor.yml` 이 매주 월요일 09:00(KST)에 포털을 저장된 스펙과 비교합니다.
 2. **스펙 PR:** 변경이 있으면 스펙 갱신 PR(`specs/auto-update` → `main`)을 엽니다.
-3. **Claude 자동 반영:** `sdk-auto-update.yml` 이 호환되는 변경(필드 추가, deprecation)을 SDK에 반영하고, 검증을 통과한 패치만 PR에 올립니다.
+3. **Claude 자동 반영:** `sdk-auto-update.yml` 이 호환되는 변경(필드 추가, deprecation, 설명 변경)을 SDK에 반영하고, 검증을 통과한 패치만 PR에 올립니다.
 4. **사람의 리뷰:** 호환되지 않는 변경(MAJOR)과 새 게임은 사람이 판단합니다. 머지, `CHANGELOG.md`, 버전, 배포도 사람이 합니다.
 
 수동으로 확인할 때는 `yarn specs:diff --base origin/main` 으로 분류를 보고 `yarn specs:drift --game <slug>` 로 반영 대상을 좁힙니다. 필요한 저장소 설정과 시크릿, 수동 절차는 [specs/README.md의 "포털 변경 대응 절차"](specs/README.md#포털-변경-대응-절차)에 있습니다.

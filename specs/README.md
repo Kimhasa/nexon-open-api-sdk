@@ -125,7 +125,7 @@ diff는 200 응답의 미디어 유형별로 배열 원소와 중첩 속성까�
 예제, 요청 본문, 합성 스키마(`oneOf`, `allOf` 등) 자체의 변경은 manifest 보고서에서 확인한다.
 같은 게임에 동일한 method와 path가 여러 카테고리에 나오면 파일 경로순 첫 문서를 사용한다.
 
-설명(`description`)과 요약(`summary`), 값 범위(`minimum`, `maximum`), 기본값(`default`) 변경과 `deprecated` 표시 삭제는 SEMVER 등급 없이 보고서의 "참고" 절에 나온다. 포털은 구조를 그대로 두고 설명 문장으로만 미사용이나 null 응답을 알리기도 하므로(2026-12-17 메이플스토리 유니온 아티팩트) 이 절도 읽는다. 안내가 SDK에 반영됐는지는 drift의 "확인 필요"가 알려 준다.
+오퍼레이션, 파라미터, 응답 필드의 설명(`description`)과 요약(`summary`), 파일 전체 안내문(`info.description`. 경로는 `info`, 오퍼레이션 자리에는 파일 이름), 값 범위(`minimum`, `maximum`), 기본값(`default`) 변경과 `deprecated` 표시 삭제는 SEMVER 등급 없이 보고서의 "참고" 절에 나온다. 포털은 구조를 그대로 두고 설명 문장으로만 미사용이나 null 응답을 알리기도 하므로(2026-12-17 메이플스토리 유니온 아티팩트) 이 절도 읽는다. 안내가 SDK에 반영됐는지는 drift의 "확인 필요"가 알려 준다.
 
 drift는 직접 HTTP 호출이 있는 SDK 메서드를 JSON 200 응답과 비교한다. 의도적으로 변환하는 반환 타입은 JSON 결과의 `operation`, `path`, `kind` 값을 복사하고 확인한 `reason`을 필수로 작성한다.
 
@@ -177,9 +177,9 @@ drift가 비교하는 범위는 다음과 같다.
 ## 포털 변경 대응 절차
 
 1. 월요일 00:00 UTC의 **API Monitor** 실행 요약과 `specs/auto-update` → `main` PR을 확인한다. PR을 만들거나 갱신하지 못했으면 `api-change` 이슈에서 보고서와 비교 링크를 확인한다. 공지 목록은 [NEXON Open API 공지](https://openapi.nexon.com/ko/support/notice/) 페이지가 사용하는 공개 JSON으로 수집한다.
-2. PR 본문의 `specs:diff` 결과를 심각도별로 읽는다. 로컬에서 재검토할 때는 `yarn specs:diff --base origin/main`을 실행한다. "참고" 절의 설명 변경도 읽고 미사용 안내, JSDoc의 코드값 설명, SDK 입력 검증 범위를 맞춘다. 참고 항목만 있는 변경에는 SDK Auto Update가 실행되지 않으므로 사람이 반영한다.
+2. PR 본문의 `specs:diff` 결과를 심각도별로 읽는다. 로컬에서 재검토할 때는 `yarn specs:diff --base origin/main`을 실행한다. "참고" 절의 설명 변경도 읽고 미사용 안내, JSDoc의 코드값 설명, SDK 입력 검증 범위를 맞춘다. 참고 항목만 있는 변경에도 SDK Auto Update가 실행된다. 오타 수정처럼 SDK에서 고칠 내용이 없으면 커밋 없이 PR 코멘트에 이유만 남는다. 공지 목록이나 예제처럼 diff가 비교하지 않는 부분만 바뀌어 네 건수가 모두 0이면 실행되지 않는다.
 3. 스펙 갱신 커밋이 있는 브랜치에서 `yarn specs:drift --game <slug>`로 SDK 반영 대상을 확인한다. `yarn specs:coverage`로 누락된 엔드포인트를 점검한다. 보고서의 "확인 필요"는 설명을 읽고 반영하고, "낡은 baseline"에 나온 항목은 `specs/drift-baseline.json`에서 지운다.
-4. SDK Auto Update가 제안한 MINOR와 DEPRECATE 수정을 검토한다. MAJOR와 새 게임의 공용 진입점 변경은 직접 판단하고 수정한다.
+4. SDK Auto Update가 제안한 MINOR, DEPRECATE, 설명 수정을 검토한다. MAJOR와 새 게임의 공용 진입점 변경은 직접 판단하고 수정한다.
 5. `CHANGELOG.md`와 [SEMVER.md](../SEMVER.md)에 따른 버전을 검토하고 사람이 머지한다.
 
 CI의 **Spec Drift** 게이트는 커밋된 스펙과 SDK 코드를 로컬에서 읽어 `yarn specs:drift --strict`를 실행한다. 새 drift는 수정하거나 의도적인 차이의 사유를 `specs/drift-baseline.json`에 기록해야 한다. 응답 타입에서 스펙보다 넓게 `null`을 허용하는 경우는 허용한다. 포털에서 제거됐거나 그 경로에 명세되지 않았지만 공개 타입 호환을 위해 `@deprecated`로 유지하는 필드, 쿼리, 오퍼레이션도 허용하고 보고서에서 따로 집계한다 (다음 MAJOR에서 삭제). 도구는 `@deprecated` 표시만 보고 그 필드가 예전 스펙에 있었는지는 확인하지 않는다. 그러므로 넓은 타입을 다시 쓰면서 딸려 온 새 필드를 `@deprecated`로 내보내지 말고 `Omit`으로 뺀다.
