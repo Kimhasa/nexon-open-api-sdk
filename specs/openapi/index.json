@@ -141,7 +141,7 @@
             "ko"
           ],
           "file": "fconline/2.yaml",
-          "fileUrl": "https://openapi.nexon.com/static/api/fconline/2_script00000000000000.yaml",
+          "fileUrl": "https://openapi.nexon.com/static/api/fconline/2_ko_script20261228053211.yaml",
           "id": 2,
           "language": "ko",
           "name": "계정 정보 조회",
@@ -180,8 +180,8 @@
           "servers": [
             "https://open.api.nexon.com"
           ],
-          "sha256": "2fdce6b8d53b2f3288f34a5f0dcc71742282003c270069496819d5bceee900cb",
-          "timestamp": "00000000000000"
+          "sha256": "23d1101ac0966292d7167b4c9186b3f62aecb023a6cc72721a381684e3c11e3a",
+          "timestamp": "20261228053211"
         },
         {
           "availableLanguages": [

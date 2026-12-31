@@ -255,7 +255,7 @@ paths:
       description: |
         거래 종류{tradetype}로 유저의 이적시장 거래 종류별 기록을 조회합니다. (본인 거래 기록만 조회 가능)
         * 유저가 거래한 선수의 아이디와 등급, 가치가 반환됩니다
-        * 반환되는 매치 정보는 가장 최근 거래이력부터 내림차순입니다
+        * 반환되는 거래 정보는 가장 최근 거래이력부터 내림차순입니다
         * {offset} 과 {limit}을 사용하여 pagination이 가능합니다
       operationId: fconline_get_market_by_tradetype
       parameters:
@@ -405,4 +405,4 @@ components:
             message:
               type: string
               description: 에러 설명
-              example: stirng
+              example: string
