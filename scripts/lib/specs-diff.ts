@@ -1,5 +1,5 @@
 import { compareText, fieldPath, markdownCode } from './specs-schema.js';
-import type { Operation, Shape } from './specs-schema.js';
+import type { Operation, Shape, SourceDocument } from './specs-schema.js';
 import type { Snapshot } from './specs-snapshot.js';
 
 export const SEVERITIES = ['MAJOR', 'DEPRECATE', 'MINOR'] as const;
@@ -127,7 +127,7 @@ function compareShapes(
     });
   }
   compareDocumentation(before, after, path, reporter);
-  // 값 범위와 기본값은 SDK 입력 검증과 JSDoc에 옮겨 적은 값이라 바뀌면 사람이 함께 고쳐야 한다.
+  // 값 범위와 기본값은 SDK 입력 검증과 JSDoc에 옮겨 적은 값이라 바뀌면 함께 고쳐야 한다.
   for (const [kind, oldValue, newValue] of [
     ['minimum-changed', before.minimum, after.minimum],
     ['maximum-changed', before.maximum, after.maximum],
@@ -232,6 +232,36 @@ function compareOperations(before: Operation, after: Operation, reporter: Report
   }
 }
 
+/**
+ * 파일 전체 안내문(`info.description`)의 변경을 파일마다 한 번씩 보고한다.
+ *
+ * 특정 오퍼레이션의 변경이 아니므로 `operation` 자리에 파일 이름을 넣고 `path` 는 `info` 로 둔다.
+ * 한쪽에만 있는 파일은 오퍼레이션 추가나 삭제로 드러난다.
+ */
+function compareSources(
+  game: string,
+  before: ReadonlyMap<string, Operation>,
+  after: ReadonlyMap<string, Operation>,
+): Note[] {
+  const sources = (operations: ReadonlyMap<string, Operation>): Map<string, SourceDocument> =>
+    new Map([...operations.values()].map(({ source }) => [source.file, source]));
+  const oldSources = sources(before);
+  const newSources = sources(after);
+  return keys(oldSources, newSources).flatMap((file) => {
+    const oldSource = oldSources.get(file);
+    const newSource = newSources.get(file);
+    if (!oldSource || !newSource || oldSource.description === newSource.description) return [];
+    return {
+      game,
+      operation: file,
+      path: 'info',
+      kind: 'description-changed',
+      before: oldSource.description ?? UNSET,
+      after: newSource.description ?? UNSET,
+    };
+  });
+}
+
 /** 두 스냅샷을 비교해 SEMVER 등급이 있는 변경과 등급이 없는 참고 항목을 함께 돌려준다. */
 export function compareSnapshots(
   before: Snapshot,
@@ -242,6 +272,7 @@ export function compareSnapshots(
   for (const game of keys(before, after)) {
     const oldOps = before.get(game) ?? new Map<string, Operation>();
     const newOps = after.get(game) ?? new Map<string, Operation>();
+    notes.push(...compareSources(game, oldOps, newOps));
     for (const operation of keys(oldOps, newOps)) {
       const oldOp = oldOps.get(operation);
       const newOp = newOps.get(operation);
@@ -300,7 +331,7 @@ export function renderDiff(changes: readonly Change[], notes: readonly Note[] = 
     lines.push(
       `### 참고 (${notes.length})`,
       '',
-      'SEMVER 등급이 없는 설명, 요약, 값 범위, 기본값 변경입니다. 미사용 안내, 코드값 설명, 입력 범위가 바뀌었는지 사람이 확인해 주세요.',
+      'SEMVER 등급이 없는 설명, 요약, 값 범위, 기본값 변경입니다. 미사용 안내, 코드값 설명, 입력 범위가 바뀌었는지 확인해 주세요.',
       '',
       ...notes.map((note) => renderItem(clipNote(note))),
       '',

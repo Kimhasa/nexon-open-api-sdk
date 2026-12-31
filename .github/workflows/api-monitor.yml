@@ -98,12 +98,13 @@ jobs:
           MAJOR: ${{ steps.diff.outputs.major_count }}
           DEPRECATE: ${{ steps.diff.outputs.deprecate_count }}
           MINOR: ${{ steps.diff.outputs.minor_count }}
+          NOTE: ${{ steps.diff.outputs.note_count }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
             printf '<!-- specs-auto-fingerprint:%s -->\n\n' "$FINGERPRINT"
             printf '[워크플로 실행 로그](%s)\n\n' "$RUN_URL"
-            printf '스키마 변경: **MAJOR %s, DEPRECATE %s, MINOR %s**\n\n' "$MAJOR" "$DEPRECATE" "$MINOR"
+            printf '스키마 변경: **MAJOR %s, DEPRECATE %s, MINOR %s**, 설명 등 참고 %s\n\n' "$MAJOR" "$DEPRECATE" "$MINOR" "$NOTE"
             cat "$RUNNER_TEMP/specs-gates.md"
             printf '\n## SDK 반영 체크리스트\n\n'
             printf '%s\n' \
@@ -142,7 +143,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           FINGERPRINT: ${{ steps.check.outputs.fingerprint }}
-          STRUCTURAL: ${{ steps.diff.outputs.major_count != '0' || steps.diff.outputs.deprecate_count != '0' || steps.diff.outputs.minor_count != '0' }}
+          # 포털은 미사용이나 null 응답을 설명 문장으로만 알리기도 하므로 설명만 바뀌어도(note_count) SDK 반영을 돌린다.
+          # 공지 목록이나 예제처럼 specs:diff가 비교하지 않는 부분만 바뀌면 네 건수가 모두 0이라 스펙 PR만 연다.
+          IMPLEMENT: ${{ steps.diff.outputs.major_count != '0' || steps.diff.outputs.deprecate_count != '0' || steps.diff.outputs.minor_count != '0' || steps.diff.outputs.note_count != '0' }}
         run: |
           body="$RUNNER_TEMP/specs-body.md"
           title='chore(specs): 넥슨 포털 스펙 갱신'
@@ -180,7 +183,7 @@ jobs:
             pr=
           fi
           if [[ "$pr" =~ ^[0-9]+$ ]]; then
-            if [ "$STRUCTURAL" = true ]; then
+            if [ "$IMPLEMENT" = true ]; then
               printf 'pr_number=%s\nbranch=%s\nsha=%s\n' "$pr" "$UPDATE_BRANCH" "$remote_sha" >> "$GITHUB_OUTPUT"
             fi
             exit 0

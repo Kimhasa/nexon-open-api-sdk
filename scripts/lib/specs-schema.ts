@@ -30,9 +30,16 @@ export interface Parameter extends Field {
   readonly location: string;
 }
 
+/** 오퍼레이션이 들어 있는 YAML 파일. `description` 은 파일 전체 안내문(`info.description`)으로, 데이터 갱신 시점과 조회 가능 기간이 여기에 적힌다. */
+export interface SourceDocument {
+  readonly file: string;
+  readonly description: string | undefined;
+}
+
 export interface Operation {
   readonly game: string;
   readonly key: string;
+  readonly source: SourceDocument;
   readonly parameters: ReadonlyMap<string, Parameter>;
   readonly responses: ReadonlyMap<string, Shape>;
   readonly deprecated: boolean;
@@ -247,6 +254,11 @@ export function jsonResponse(operation: Operation): Shape | undefined {
 export function readOperations(game: string, label: string, yaml: Buffer | string): Operation[] {
   const { root, paths } = parseOpenApi(yaml, label);
   const document = new OpenApiDocument(root, label);
+  const info = root['info'];
+  const source: SourceDocument = {
+    file: label,
+    description: isObject(info) ? documentText(info['description']) : undefined,
+  };
   const result: Operation[] = [];
   for (const path of Object.keys(paths).sort(compareText)) {
     const item = paths[path];
@@ -258,6 +270,7 @@ export function readOperations(game: string, label: string, yaml: Buffer | strin
       result.push({
         game,
         key: `${method.toUpperCase()} ${path.trim()}`,
+        source,
         parameters: document.parameters(item, operation),
         responses: document.responses(operation),
         deprecated: operation['deprecated'] === true,
